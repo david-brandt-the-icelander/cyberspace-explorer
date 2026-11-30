@@ -1,0 +1,1130 @@
+{
+  "kind": "component",
+  "title": "zspace-explorer",
+  "description": "The parts of the page, which is one HTML file: what the reader sees, how a repository is read, how views are drawn and written, and the services it reaches from the reader's browser; and the Worker in worker/ that serves it and signs readers in with GitHub; and the crawler in crawler/, a second Worker that collects what the explorer shows of websites and of repositories without views.",
+  "sources": [
+    {
+      "path": "index.html",
+      "symbol": "load"
+    },
+    {
+      "path": "index.html",
+      "symbol": "route"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showFolder"
+    },
+    {
+      "path": "index.html",
+      "symbol": "drawDiagram"
+    },
+    {
+      "path": "index.html",
+      "symbol": "recordCard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "openTokenPanel"
+    },
+    {
+      "path": "index.html",
+      "symbol": "detectService"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showSignIn"
+    },
+    {
+      "path": "index.html",
+      "symbol": "parseSpaceHash"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showSpace"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceStage"
+    },
+    {
+      "path": "index.html",
+      "symbol": "loadThree"
+    },
+    {
+      "path": "index.html",
+      "symbol": "sheetOf"
+    },
+    {
+      "path": "index.html",
+      "symbol": "cityWorldFrom"
+    },
+    {
+      "path": "index.html",
+      "symbol": "cityWorld"
+    },
+    {
+      "path": "index.html",
+      "symbol": "buildCity"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceRig"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceLook"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceReveal"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerReach"
+    },
+    {
+      "path": "index.html",
+      "symbol": "orbitTarget"
+    },
+    {
+      "path": "index.html",
+      "symbol": "faceAngles"
+    },
+    {
+      "path": "index.html",
+      "symbol": "turnMs"
+    },
+    {
+      "path": "index.html",
+      "symbol": "leastMove"
+    },
+    {
+      "path": "index.html",
+      "symbol": "leastTurn"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceLabels"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceHud"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showInfo"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceSelect"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerWorldFrom"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerWorld"
+    },
+    {
+      "path": "index.html",
+      "symbol": "buildTower"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerLabels"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerHud"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerScene"
+    },
+    {
+      "path": "index.html",
+      "symbol": "flyDown"
+    },
+    {
+      "path": "index.html",
+      "symbol": "flyUp"
+    },
+    {
+      "path": "index.html",
+      "symbol": "streetPose"
+    },
+    {
+      "path": "index.html",
+      "symbol": "walkStep"
+    },
+    {
+      "path": "index.html",
+      "symbol": "groundAt"
+    },
+    {
+      "path": "index.html",
+      "symbol": "enterStreet"
+    },
+    {
+      "path": "index.html",
+      "symbol": "riseToCity"
+    },
+    {
+      "path": "index.html",
+      "symbol": "streetHud"
+    },
+    {
+      "path": "index.html",
+      "symbol": "streetMap"
+    },
+    {
+      "path": "index.html",
+      "symbol": "streetFrame"
+    },
+    {
+      "path": "index.html",
+      "symbol": "streetCard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "streetHover"
+    },
+    {
+      "path": "index.html",
+      "symbol": "floorOrder"
+    },
+    {
+      "path": "index.html",
+      "symbol": "skylineWorldFrom"
+    },
+    {
+      "path": "index.html",
+      "symbol": "skylineWorld"
+    },
+    {
+      "path": "index.html",
+      "symbol": "buildingCorners"
+    },
+    {
+      "path": "index.html",
+      "symbol": "layerOffsets"
+    },
+    {
+      "path": "index.html",
+      "symbol": "districtWorld"
+    },
+    {
+      "path": "index.html",
+      "symbol": "buildDistrict"
+    },
+    {
+      "path": "index.html",
+      "symbol": "buildSkyline"
+    },
+    {
+      "path": "index.html",
+      "symbol": "skylineScene"
+    },
+    {
+      "path": "index.html",
+      "symbol": "skylineLabels"
+    },
+    {
+      "path": "index.html",
+      "symbol": "layersHud"
+    },
+    {
+      "path": "index.html",
+      "symbol": "layerViews"
+    },
+    {
+      "path": "index.html",
+      "symbol": "folderCard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "skylineHud"
+    },
+    {
+      "path": "index.html",
+      "symbol": "placeCard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceParts"
+    },
+    {
+      "path": "index.html",
+      "symbol": "partOrder"
+    },
+    {
+      "path": "index.html",
+      "symbol": "cityCalls"
+    },
+    {
+      "path": "index.html",
+      "symbol": "layerFits"
+    },
+    {
+      "path": "index.html",
+      "symbol": "layersPop"
+    },
+    {
+      "path": "index.html",
+      "symbol": "towerStep"
+    },
+    {
+      "path": "index.html",
+      "symbol": "walkKey"
+    },
+    {
+      "path": "index.html",
+      "symbol": "fly"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceTheme"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceSky"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceFloor"
+    },
+    {
+      "path": "index.html",
+      "symbol": "glass"
+    },
+    {
+      "path": "index.html",
+      "symbol": "glowLines"
+    },
+    {
+      "path": "index.html",
+      "symbol": "ribbons"
+    },
+    {
+      "path": "index.html",
+      "symbol": "RIBBON"
+    },
+    {
+      "path": "index.html",
+      "symbol": "routeTraces"
+    },
+    {
+      "path": "index.html",
+      "symbol": "skylineTraces"
+    },
+    {
+      "path": "index.html",
+      "symbol": "traceAt"
+    },
+    {
+      "path": "index.html",
+      "symbol": "lanes"
+    },
+    {
+      "path": "index.html",
+      "symbol": "TRACE"
+    },
+    {
+      "path": "index.html",
+      "symbol": "spaceFog"
+    },
+    {
+      "path": "index.html",
+      "symbol": "applyTheme"
+    },
+    {
+      "path": "index.html",
+      "symbol": "modeSwitch"
+    },
+    {
+      "path": "index.html",
+      "symbol": "local"
+    },
+    {
+      "path": "vscode/src/extension.js",
+      "symbol": "activate"
+    },
+    {
+      "path": "crawler/src/index.js",
+      "symbol": "default"
+    },
+    {
+      "path": "index.html",
+      "symbol": "crawled"
+    },
+    {
+      "path": "index.html",
+      "symbol": "dockShow"
+    },
+    {
+      "path": "index.html",
+      "symbol": "faceText"
+    },
+    {
+      "path": "index.html",
+      "symbol": "fitSection"
+    },
+    {
+      "path": "index.html",
+      "symbol": "floorText"
+    },
+    {
+      "path": "index.html",
+      "symbol": "buildingText"
+    },
+    {
+      "path": "index.html",
+      "symbol": "floorNames"
+    },
+    {
+      "path": "index.html",
+      "symbol": "infoSections"
+    },
+    {
+      "path": "index.html",
+      "symbol": "cityFaces"
+    },
+    {
+      "path": "index.html",
+      "symbol": "faceAtlas"
+    },
+    {
+      "path": "index.html",
+      "symbol": "faceCodes"
+    }
+  ],
+  "components": [
+    {
+      "id": "screen",
+      "name": "Screen",
+      "responsibility": "Everything the reader sees: a bar across the top, a status line, a column of folders and the folder being read, with panels that open over it.",
+      "area": "."
+    },
+    {
+      "id": "bar",
+      "name": "Bar",
+      "responsibility": "The strip across the top: the brand (a link to the landing page), the repository and its ref, the Flat / Cyberspace switch (offered where WebGL works), the Tokens button and Choose another repository.",
+      "area": "."
+    },
+    {
+      "id": "landing",
+      "name": "Landing page",
+      "responsibility": "Shown when no repository is given: a headline, what the browser does, the address field, an example repository and a tile for each kind of view.",
+      "area": "."
+    },
+    {
+      "id": "status-line",
+      "name": "Status line",
+      "responsibility": "One line under the bar saying what is happening (listing, reading), what went wrong, or what was skipped, with at most one button for the one thing worth doing about it.",
+      "area": "."
+    },
+    {
+      "id": "side",
+      "name": "Folder column",
+      "responsibility": "The filter, the Waiting link and the tree of folders that have .dev files, each with small icons for the kinds of view it holds.",
+      "area": "."
+    },
+    {
+      "id": "folder-view",
+      "name": "Folder view",
+      "responsibility": "One folder: its crumbs, name and purpose, the folders inside it as chips, a tab per kind of view and the open tab's content.",
+      "area": "."
+    },
+    {
+      "id": "inspector",
+      "name": "Inspector",
+      "responsibility": "A panel at the right that holds everything a drawing says about the selected part, with its neighbours as links; in Cyberspace a floating card with the same body.",
+      "area": "."
+    },
+    {
+      "id": "token-panel",
+      "name": "Token panel",
+      "responsibility": "A small dialog under the Tokens button: the tokens kept, a field for a new one, what it is for, and whether to keep it after the tab closes.",
+      "area": "."
+    },
+    {
+      "id": "waiting-view",
+      "name": "Waiting view",
+      "responsibility": "Every open decision and blocker in the repository, as two tables linked to the records.",
+      "area": "."
+    },
+    {
+      "id": "reading",
+      "name": "Repository reading",
+      "responsibility": "Turns an address into the repository's .dev files, from the reader's browser.",
+      "area": "."
+    },
+    {
+      "id": "address",
+      "name": "Address parser",
+      "responsibility": "Splits an address into a host, a repository, a ref and a folder; anything not on github.com is tried as GitLab.",
+      "area": "."
+    },
+    {
+      "id": "github-adapter",
+      "name": "GitHub adapter",
+      "responsibility": "Lists a GitHub repository's files and reads them, through the API with a token or from raw.githubusercontent.com without.",
+      "area": "."
+    },
+    {
+      "id": "gitlab-adapter",
+      "name": "GitLab adapter",
+      "responsibility": "Lists a GitLab project's files, a hundred to a page, and reads them through the GitLab API.",
+      "area": "."
+    },
+    {
+      "id": "workspace-adapter",
+      "name": "Workspace adapter",
+      "responsibility": "Lists and reads the views a host page hands over in window.cyberspaceWorkspace (the VS Code extension's workspace folder), with no token and no ?url=.",
+      "area": "."
+    },
+    {
+      "id": "crawled-adapter",
+      "name": "Crawler adapter",
+      "responsibility": "Lists and reads the views the crawler made of a website, through the Worker's /api/space, and tells the Worker a player approached the address so stale data is rescanned.",
+      "area": "."
+    },
+    {
+      "id": "loader",
+      "name": "Loader",
+      "responsibility": "Finds the .dev/*.json files under the folder asked for (or, where the root has a .cyberspace-explorer folder, the files in it, and nothing else), reads twelve at a time, keeps the views and knowledge files it knows and sorts each folder's files by kind.",
+      "area": "."
+    },
+    {
+      "id": "token-store",
+      "name": "Token store",
+      "responsibility": "Keeps the reader's tokens by scope (a host, an owner or group, or one repository) in this tab or this browser, and picks the narrowest one around a repository.",
+      "area": "."
+    },
+    {
+      "id": "router",
+      "name": "Router",
+      "responsibility": "Reads the part of the address after # and shows that folder, part, view, record or the Waiting view; with ~space as its last segment, Cyberspace.",
+      "area": "."
+    },
+    {
+      "id": "drawing",
+      "name": "Drawing",
+      "responsibility": "Turns diagrams, use cases and journeys into SVG drawings the reader can pan, zoom and click through.",
+      "area": "."
+    },
+    {
+      "id": "models",
+      "name": "Diagram models",
+      "responsibility": "Turns each kind of drawn view into parts, clusters and lines with their tooltips and inspector content: component, deployment, class, state, use case and user journey.",
+      "area": "."
+    },
+    {
+      "id": "layout",
+      "name": "Layout",
+      "responsibility": "Places the parts with dagre, makes room for cluster headers, packs separate pieces into rows and smooths the lines, keeping dagre's own points on each line for Cyberspace's floor traces.",
+      "area": "."
+    },
+    {
+      "id": "renderer",
+      "name": "Renderer",
+      "responsibility": "Writes the drawing as SVG: plates, clusters, lines, arrowheads, labels and the grid of crosses behind them.",
+      "area": "."
+    },
+    {
+      "id": "interaction",
+      "name": "Part interaction",
+      "responsibility": "Lights a part's neighbours on hover, shows tooltips, selects a part into the inspector and grows a part into the page when it opens another folder.",
+      "area": "."
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "responsibility": "Fits a drawing to its width, and pans and zooms it with a drag, the wheel with ⌘ or Ctrl, a pinch or the buttons in its corner.",
+      "area": "."
+    },
+    {
+      "id": "written",
+      "name": "Written views",
+      "responsibility": "Cards for capabilities, features, use cases and journeys, the table of operations, and each view's full tables, related views and sources.",
+      "area": "."
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge renderer",
+      "responsibility": "Groups a folder's knowledge files as the catalogue does and shows each record as a card: badges, summary, safe Markdown, every field, origin, relationships, sources and links.",
+      "area": "."
+    },
+    {
+      "id": "cyberspace",
+      "name": "Cyberspace",
+      "responsibility": "The second way in: the repository in 3D, under a black-to-indigo sky on a glossy black floor, in place of the folder column and view; always dark, whatever the theme switch, the system or a host says, with the whole window in the page's dark colours while it shows, and the theme switch disabled. A folder opens as a tower of glass floors, one per .dev file, with a drawn view pulled out and its city small on it; entering that floor flies down into the city, and Esc flies back up. A drawn view stands as a city of cyan glass towers with glowing edges in its kind's colour and magenta beacons on the flat layout's ground plan, each tower's faces carrying its own record from the inspector in glowing monospace that thins to a haze with distance, and everything mirrored faintly in the floor; every relationship a glowing circuit trace on the floor between pads at the parts' bases; clicking a tower, plate or beacon selects it, lights its traces in place and raises them as arcs of light, brightens its neighbours' pads, opens the inspector on it and puts it in the address. Above the towers, a repository with several folders is a skyline of buildings, one per folder, that the reader rises to and flies into. A city can stand other drawn views of its folder beside it. Opened by an address whose last segment is ~space; without WebGL 2 or three.js it says why and Flat shows instead.",
+      "area": "."
+    },
+    {
+      "id": "stage",
+      "name": "Stage",
+      "responsibility": "The WebGL renderer, scene and camera, in Cyberspace's palette read once (spaceTheme): a sky sphere round the eye and a glossy floor, fog in every material, unlit premultiplied glass (teal at a tower's base to cyan at its roof) whose faces carry text, drawn from a glyph atlas made with the sky and the floor (faceAtlas, in the page's monospace stack, mipmapped so that far text thins to its average) and a texture of each city's cells (faceCodes), with the echo under a short record and the fade with distance, and every edge a glow line drawn with its own falloff, no post-processing; multisampling only below a pixel ratio of 2. Stands a city's meshes (instanced glass plates, towers and beacons; one set of glow lines, beacons' uplinks among them; and one geometry of flat ribbons on the floor, blended by their maximum, holding every trace with the bright run where it arrives, every pad, a final state's second ring, a start point's ring and dot and the selection's dashed ring, recoloured in place as the selection and the pointer change; and the towers' glass and the glow lines again, mirrored in the floor: 5 to 7 draw calls a city, and one more while a part is selected: its lit arcs, one set of glow lines along the lit beams' points, a white core in the trace's halo colour, not run past their joints but mitred with their neighbours, so that they have neither beads nor gaps) or a folder tower's (the floors as one instanced glass mesh, each floor's top carrying its view, their rims and the rails as glow lines, both mirrored in the floor, the pulled-out floor sliding its own slab and rims with the city on it scaled down, and its ghost slot and drawer lines as dashed ribbons) on the floor, or every city standing in a city scene, side by side, or the skyline's buildings (their floor slabs and shells instanced, the shells carrying their folders on their faces and mirrored in the floor, their edges and slab outlines one set of glow lines, and the lines to parent folders as traces with every building's pad one geometry of ribbons: seven draw calls with the sky and the floor), finds what is under the pointer (a part by its glass, a trace where the ray meets the floor or a plate's top, a lit arc by a hidden tube, never drawn), slides floors out and back, fades the tower out behind the city that takes its place and in again, and out as the skyline fades in and back, fades an unticked city to dim before it goes, draws a frame only when something changed and none while hidden, follows the window's size, times each frame to the GPU's finish with a pixel read back under ?spacestats, lets go of the scene, the atlas among it, on leaving and of the context a minute later, and offers Restore it when the context is lost.",
+      "area": "."
+    },
+    {
+      "id": "world-builders",
+      "name": "World builders",
+      "responsibility": "Turn a drawn view into a city in world units, from the layout Flat draws it with (or a grid without one): groups as plates, parts as towers as tall as their relationships make them, a component's or deployment's outside services as beacons, start points as rings with a dot, and every edge as a circuit trace on the floor, routed along the points dagre gave it in the flat drawing, squared off, in lanes where traces share an avenue, slid clear of towers and up and down plates' walls, between pins on pads at the parts' bases (and as an arc while it is lit, those between the same two parts fanned out); find the trace under a point of the floor. Lay out what a tower's faces carry, the part's own record as the inspector shows it, read from the inspector's HTML: its name framed, its kind and plate, description, headings and file for two faces, its relationships for the other two, wrapped to the face's columns and cut to its rows with an ellipsis, a glyph the atlas lacks drawn as its bare letter or a dot. Turn a folder's files into a tower of floors in three groups (drawn, written, knowledge), each floor carrying on its top its kind and title, its file and what it holds: a drawn view's parts, a written view's cards, a knowledge file's records. Turn the repository's folders into a skyline: a building per folder on the radial tree of folders, each subtree given the angle its buildings need, the rings widened until they fit, a floor per file in its tower's order, its faces carrying the folder's title, path and purpose and its views, each folder's line to its parent a trace square to the rings, siblings in lanes. Place the cities standing side by side, each 12 units right of the last, and join them into one world to walk in and map. Pure functions, tested in Node; built once per view and direction, once per folder, and once for the skyline.",
+      "area": "."
+    },
+    {
+      "id": "camera-rig",
+      "name": "Camera rig",
+      "responsibility": "The camera in orbit, pan and walk modes: fits the city into the room the panels leave, framing the corners of what stands and the lit arcs (those of the part the address names, for a city stood from an address), with the projection centred on it, and turns, pans and flies with a drag, the wheel, a pinch, the arrow keys, + and −, and F, within limits. In the tower it takes the design's opening pose, framed in the whole window and climbed for a stack taller than 24 floors, and the wheel climbs; it flies between the tower and a city, and between a city and its street, on an arc, at once with reduced motion. In the street it walks: it puts the eye 12 units from a part across the layout's flow, looking up at it, then moves it with W A S D, the arrows, Space and Z at a pace that doesn't depend on the frame rate, turns it with Alt and a drag, slides it along towers, steps it onto plates and keeps it within the city's bounds grown by 30; the city's lit arcs are drawn at the street's widths while it walks (core 1.0 px, halo 9 px, against the city's 0.9 and 6). In the skyline it opens 6.25 rings from the address folder's building, 24° up, framed in the whole window, and Fit everything shows every building; it flies between the skyline and a tower. A camera the reader hasn't moved fits again, over 300 ms, to everything standing when a city is stood beside the others or taken away. It turns toward what the reader selects: in a city the point it turns about glides to the part's middle, which comes to the centre of the room the inspector leaves, distance and angles kept; in the street the eye turns where it stands to face the part, for 250 ms and 3 more a degree, at most 700; in the tower it climbs to the floor selected. Each glides as a flight does, without the arc, stops at the reader's input and is at once with reduced motion; clearing the selection moves nothing. A part, floor or building focused from the keyboard out of view or under a panel is brought just inside the room: across the ground in a city and the skyline, by turning the eye in the street, by climbing in the tower, as ↑ and ↓ go from floor to floor. The street's walking keys work wherever the focus is but where they mean something else: W A S D and Z but in a text field, the arrows and Space on the canvas or with nothing focused. A flight that lands at once, with reduced motion, is never left as the trip under way.",
+      "area": "."
+    },
+    {
+      "id": "labels",
+      "name": "Labels",
+      "responsibility": "HTML labels over the canvas: a pill for each part, cut at 150 px, with Flat's badge or the step's glyph, and each plate's name, glowing in its colour, with its number of parts; placed nearest first, pushed clear of each other, the selected tower and the plate names, and off the panels, with leaders, and faded out with distance. In the street a tower nearer than 18 units has no pill, since its faces carry its name; the selected part keeps its pill. In a state machine or a deployment, each lit arc's label (the trigger, the link's kind) at its crest, never hidden. By a tower: each floor's kind and title left of its slot, and a bracket for each group with its name and count. With several cities standing, each label belongs to its city and its part. Over the skyline: a pill per building, its folder's title and last segment, for the address folder, its ancestors, the folders two levels below it and the one under the pointer, at any distance. A label the canvas's edge would cut slides inside it, by at most half its width, or is hidden.",
+      "area": "."
+    },
+    {
+      "id": "hud",
+      "name": "HUD",
+      "responsibility": "The panels over the scene, in Cyberspace's own colours (--space-panel, --space-rule, --space-pill, --space-hot) over the page's dark ones: over a city, the camera controls (orbit, pan, walk, zoom in and out, fit everything) and the legend, worded for the kind of view in its traces and arcs (its trace and arc icons; the arc while a part is selected), its badge and then every item an icon alone where its words would run past the window's right edge less 20 px; over the tower, the folder's card (its name, path, purpose, counts of drawn, written and knowledge files, and the folders inside it) and the pulled-out floor's (its view, what its city holds, Enter the city and Slide back); in the street, in place of the city's, the breadcrumb (folder, view, plate and the part selected or ahead), the key hints, the map (plates, the traces as hairlines with the selection's lit, towers, beacons and the eye with its view cone; a click flies the eye there), the hover card by the part under the pointer (never under the inspector), a crosshair and a vignette. Over a city, the Layers panel on the left: the folder's views by kind, a tick box for a drawn view with a city of its own, radio buttons for a file's use cases or journeys, written and knowledge views listed but disabled. Over the tower, See the skyline, and the folders inside folded into a chip that opens it. Over the skyline, the address folder's card with what the repository holds and Enter <its title>, the camera controls with Walk off, the legend, and the street's hover card by a building, clear of the folder card. From the keyboard: a visually hidden list after the canvas, a button per part, floor or building, named after it, which Tab walks in the order of the flow and which lights what it names and does what a click does on Enter; and, per scene, what the scene shows and how to move in it, for screen readers. The Layers panel disables a view whose city would take the scene past 40 draw calls; below 1280 px wide it folds into a 40 px button that opens it as a popover, and the legend shows its icons alone.",
+      "area": "."
+    },
+    {
+      "id": "dock",
+      "name": "Dock",
+      "responsibility": "Cyberspace's left edge: Back, Forward, History, bookmarks, and a button per kind of drawn view that draws it in neon over the blurred scene; its parts lead there through the warp.",
+      "area": "."
+    },
+    {
+      "id": "theme",
+      "name": "Theme switch",
+      "responsibility": "System, Light or Dark in the bar, for Flat: sets html[data-theme] before the first paint and whenever the choice or the system changes, keeps a choice in localStorage, and hides when a host owns the theme. Cyberspace is always dark: its buttons are disabled while it shows.",
+      "area": "."
+    },
+    {
+      "id": "icons",
+      "name": "Icons",
+      "responsibility": "The page's own icon set on a 24-unit grid, and the rules that pick a component's icon from its name.",
+      "area": "."
+    },
+    {
+      "id": "sign-in",
+      "name": "Sign-in and my repositories",
+      "responsibility": "On the landing page: asks the Worker whether it signs readers in, offers Sign in with GitHub (or, without the Worker, a pasted GitHub token), and fills the address box's drop-down with the reader's repositories.",
+      "area": "."
+    },
+    {
+      "id": "worker",
+      "name": "Worker",
+      "responsibility": "Serves the page at cyberspace-explorer.com, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page.",
+      "area": "worker",
+      "diagram": "worker#component"
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code extension",
+      "responsibility": "Shows this page in a VS Code webview for a workspace folder, hands it the folder's views and the editor's theme, and opens the files it links to.",
+      "area": "vscode",
+      "diagram": "vscode#component"
+    },
+    {
+      "id": "crawler",
+      "name": "Crawler",
+      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what the explorer needs to draw them.",
+      "area": "crawler",
+      "diagram": "crawler#component"
+    },
+    {
+      "id": "dagre",
+      "name": "dagre 3.1.3",
+      "responsibility": "The graph layout library, loaded from jsDelivr. Without it every view is shown as tables.",
+      "external": true
+    },
+    {
+      "id": "three",
+      "name": "three.js 0.187.0",
+      "responsibility": "The 3D library, core only, loaded from jsDelivr on first entry to Cyberspace. Without it Cyberspace says so and Flat shows.",
+      "external": true
+    },
+    {
+      "id": "fonts",
+      "name": "Barlow typefaces",
+      "responsibility": "Barlow, Barlow Semi Condensed and Barlow Condensed, loaded from jsDelivr; system fonts stand in without them.",
+      "external": true
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "responsibility": "api.github.com and raw.githubusercontent.com: the repository's tree and its files.",
+      "external": true
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "responsibility": "gitlab.com or a self-hosted GitLab that allows the page's origin: the repository tree and raw file endpoints.",
+      "external": true
+    },
+    {
+      "id": "storage",
+      "name": "Browser storage",
+      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens are kept.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "screen",
+      "to": "bar",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "landing",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "status-line",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "side",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "folder-view",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "inspector",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "token-panel",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "screen",
+      "to": "waiting-view",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "reading",
+      "to": "address",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "reading",
+      "to": "github-adapter",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "reading",
+      "to": "gitlab-adapter",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "reading",
+      "to": "loader",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "reading",
+      "to": "token-store",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "drawing",
+      "to": "models",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "drawing",
+      "to": "layout",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "drawing",
+      "to": "renderer",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "drawing",
+      "to": "interaction",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "drawing",
+      "to": "camera",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "cyberspace",
+      "to": "stage",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "cyberspace",
+      "to": "world-builders",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "cyberspace",
+      "to": "camera-rig",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "cyberspace",
+      "to": "labels",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "cyberspace",
+      "to": "hud",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "landing",
+      "to": "loader",
+      "kind": "depends-on",
+      "description": "Puts the address given into ?url=, which reloads the page and starts loading."
+    },
+    {
+      "from": "loader",
+      "to": "address",
+      "kind": "depends-on",
+      "description": "Splits the address."
+    },
+    {
+      "from": "loader",
+      "to": "github-adapter",
+      "kind": "depends-on",
+      "description": "Lists and reads a GitHub repository."
+    },
+    {
+      "from": "loader",
+      "to": "gitlab-adapter",
+      "kind": "depends-on",
+      "description": "Lists and reads a GitLab project."
+    },
+    {
+      "from": "github-adapter",
+      "to": "github",
+      "kind": "depends-on",
+      "description": "Lists the recursive tree with one API call and reads each file."
+    },
+    {
+      "from": "gitlab-adapter",
+      "to": "gitlab",
+      "kind": "depends-on",
+      "description": "Lists the tree page by page and reads each file."
+    },
+    {
+      "from": "loader",
+      "to": "token-store",
+      "kind": "depends-on",
+      "description": "Sends the narrowest token around the repository, to its own host only."
+    },
+    {
+      "from": "token-store",
+      "to": "storage",
+      "kind": "depends-on",
+      "description": "Keeps tokens in this tab or this browser."
+    },
+    {
+      "from": "token-panel",
+      "to": "token-store",
+      "kind": "depends-on",
+      "description": "Adds, replaces and forgets tokens."
+    },
+    {
+      "from": "bar",
+      "to": "token-panel",
+      "kind": "depends-on",
+      "description": "The Tokens button opens it."
+    },
+    {
+      "from": "status-line",
+      "to": "token-panel",
+      "kind": "depends-on",
+      "description": "The Add a token button opens it when a host refuses."
+    },
+    {
+      "from": "loader",
+      "to": "status-line",
+      "kind": "depends-on",
+      "description": "Reports progress, refusals and what was skipped."
+    },
+    {
+      "from": "router",
+      "to": "folder-view",
+      "kind": "depends-on",
+      "description": "Shows the folder the address names, and the part, view or record after |."
+    },
+    {
+      "from": "router",
+      "to": "waiting-view",
+      "kind": "depends-on",
+      "description": "Shows it for #~waiting."
+    },
+    {
+      "from": "router",
+      "to": "cyberspace",
+      "kind": "depends-on",
+      "description": "Shows it for an address whose last segment is ~space, and Flat again for one without."
+    },
+    {
+      "from": "folder-view",
+      "to": "drawing",
+      "kind": "depends-on",
+      "description": "Draws the open tab's diagrams, use cases and journeys."
+    },
+    {
+      "from": "folder-view",
+      "to": "written",
+      "kind": "depends-on",
+      "description": "Writes out the views that are not drawn, and every view in full."
+    },
+    {
+      "from": "folder-view",
+      "to": "knowledge",
+      "kind": "depends-on",
+      "description": "Writes out the knowledge tab."
+    },
+    {
+      "from": "layout",
+      "to": "dagre",
+      "kind": "depends-on",
+      "description": "Places parts and routes lines."
+    },
+    {
+      "from": "stage",
+      "to": "three",
+      "kind": "depends-on",
+      "description": "Renders the scene with its WebGLRenderer; the sky, the floor, the glass and the glow lines are ShaderMaterials of its core."
+    },
+    {
+      "from": "world-builders",
+      "to": "models",
+      "kind": "depends-on",
+      "description": "Takes each part, group and edge of the view from its model."
+    },
+    {
+      "from": "world-builders",
+      "to": "layout",
+      "kind": "depends-on",
+      "description": "Stands every part where the flat layout puts it, turned top to bottom where Flat turns it (sheetOf)."
+    },
+    {
+      "from": "stage",
+      "to": "world-builders",
+      "kind": "depends-on",
+      "description": "Draws the worlds they build as meshes."
+    },
+    {
+      "from": "camera-rig",
+      "to": "stage",
+      "kind": "depends-on",
+      "description": "Moves its camera and asks it for a frame."
+    },
+    {
+      "from": "labels",
+      "to": "fonts",
+      "kind": "depends-on",
+      "description": "Measures its labels in the Barlow typefaces, again when a late one arrives."
+    },
+    {
+      "from": "hud",
+      "to": "icons",
+      "kind": "depends-on",
+      "description": "Draws its buttons and legend with the page's icons."
+    },
+    {
+      "from": "hud",
+      "to": "camera-rig",
+      "kind": "depends-on",
+      "description": "Its buttons turn, zoom and fit the camera."
+    },
+    {
+      "from": "cyberspace",
+      "to": "status-line",
+      "kind": "depends-on",
+      "description": "Says why it can't run, and offers Restore it when the 3D view stops."
+    },
+    {
+      "from": "cyberspace",
+      "to": "inspector",
+      "kind": "depends-on",
+      "description": "Writes the selected part into it through showInfo, with the text Flat shows; and reads the same HTML, each part's, for what its tower's faces carry (infoSections)."
+    },
+    {
+      "from": "models",
+      "to": "icons",
+      "kind": "depends-on",
+      "description": "Picks each part's icon from its name or kind."
+    },
+    {
+      "from": "renderer",
+      "to": "fonts",
+      "kind": "depends-on",
+      "description": "Measures labels in the Barlow typefaces, and draws again once they arrive."
+    },
+    {
+      "from": "interaction",
+      "to": "inspector",
+      "kind": "depends-on",
+      "description": "Fills it with the selected part."
+    },
+    {
+      "from": "interaction",
+      "to": "router",
+      "kind": "depends-on",
+      "description": "Opens another folder by changing the address."
+    },
+    {
+      "from": "knowledge",
+      "to": "router",
+      "kind": "depends-on",
+      "description": "Links records as #folder|entity:file#id."
+    },
+    {
+      "from": "landing",
+      "to": "sign-in",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "sign-in",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "Asks /auth/me who is signed in, starts and ends a sign-in, and lists the reader's repositories through /api/github."
+    },
+    {
+      "from": "sign-in",
+      "to": "github",
+      "kind": "depends-on",
+      "description": "Without the Worker, lists the reader's repositories with their pasted token."
+    },
+    {
+      "from": "sign-in",
+      "to": "token-store",
+      "kind": "depends-on",
+      "description": "Without the Worker, keeps the pasted GitHub token for the whole of github.com."
+    },
+    {
+      "from": "github-adapter",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "For a reader signed in through the Worker, lists and reads GitHub through /api/github instead of api.github.com and raw.githubusercontent.com."
+    },
+    {
+      "from": "status-line",
+      "to": "sign-in",
+      "kind": "depends-on",
+      "description": "On the Worker, a GitHub refusal offers Sign in with GitHub, or Include private repositories, instead of a token."
+    },
+    {
+      "from": "worker",
+      "to": "github",
+      "kind": "depends-on",
+      "description": "Signs readers in at github.com and reads api.github.com with their token."
+    },
+    {
+      "from": "bar",
+      "to": "theme",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "theme",
+      "to": "storage",
+      "kind": "depends-on",
+      "description": "Keeps a Light or Dark choice."
+    },
+    {
+      "from": "cyberspace",
+      "to": "theme",
+      "kind": "depends-on",
+      "description": "Disables it while Cyberspace shows, and enables it again on leaving."
+    },
+    {
+      "from": "reading",
+      "to": "workspace-adapter",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "loader",
+      "to": "workspace-adapter",
+      "kind": "depends-on",
+      "description": "Lists and reads a workspace a host serves."
+    },
+    {
+      "from": "vscode",
+      "to": "screen",
+      "kind": "depends-on",
+      "description": "Shows the page in a webview, with the workspace and the theme."
+    },
+    {
+      "from": "crawled-adapter",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "GET /api/space and its files; POST approach."
+    },
+    {
+      "from": "loader",
+      "to": "crawled-adapter",
+      "kind": "depends-on",
+      "description": "For a website address, when the page is served by the Worker."
+    },
+    {
+      "from": "dock",
+      "to": "router",
+      "kind": "depends-on",
+      "description": "Every trip is a new address."
+    },
+    {
+      "from": "dock",
+      "to": "drawing",
+      "kind": "depends-on",
+      "description": "Draws a view with Flat's sheetOf and drawSvg, restyled in neon."
+    },
+    {
+      "from": "dock",
+      "to": "camera-rig",
+      "kind": "depends-on",
+      "description": "Turns and plunges the camera for the warp."
+    }
+  ]
+}

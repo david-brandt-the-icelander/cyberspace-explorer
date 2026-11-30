@@ -1,0 +1,86 @@
+{
+  "kind": "verification",
+  "title": "How the browser is checked",
+  "entities": [
+    {
+      "id": "manual-pass",
+      "title": "A pass through a real repository",
+      "summary": "There are no automated tests of the page; it is checked by hand in a browser.",
+      "subject": [
+        {
+          "ref": ".#feature"
+        },
+        {
+          "ref": ".#requirements"
+        },
+        {
+          "ref": ".#quality-requirements"
+        }
+      ],
+      "criteria": [
+        "Every kind of view and knowledge file in the repository shows, and nothing is listed as skipped that should not be.",
+        "Every drawing lays out, pans, zooms, lights neighbours, inspects and drills.",
+        "Links between views and records land where they say.",
+        "There are no errors in the browser's console."
+      ],
+      "checks": [
+        {
+          "type": "manual",
+          "description": "Open a public repository with every kind of view, such as retro-games, and walk each folder and tab."
+        },
+        {
+          "type": "manual",
+          "description": "Open the same page in dark mode, with reduced motion, and in full browser windows at about 1440 × 900, 2560 × 1440 and 3440 × 1440."
+        },
+        {
+          "type": "manual",
+          "description": "Block cdn.jsdelivr.net and check that every view falls back to its tables."
+        },
+        {
+          "type": "manual",
+          "description": "Open a private repository, add a token, browse, then forget it."
+        },
+        {
+          "type": "manual",
+          "description": "On cyberspace-explorer.com, sign in with GitHub with and without private repositories, pick a repository from the drop-down, open a private one, and sign out."
+        }
+      ],
+      "evidenceStatus": "documented",
+      "details": "The Worker has automated tests of its own (worker verification); the page has none."
+    },
+    {
+      "id": "own-description",
+      "title": "This description stays valid",
+      "summary": "The validators check this folder's .dev files against the skills' and the catalogue's schemas.",
+      "subject": [
+        {
+          "ref": ".#area"
+        },
+        {
+          "ref": "worker#area"
+        },
+        {
+          "ref": "test#area"
+        }
+      ],
+      "criteria": [
+        "Every .dev file in the repository matches its schema, and every path it cites exists; every actor named has a file in Actors/, and every file there is linked."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "Meta/Agents/Skills/validate_diagrams.py",
+          "symbol": "validate",
+          "command": "python3 Meta/Agents/Skills/validate_diagrams.py"
+        },
+        {
+          "type": "automated",
+          "path": "Meta/Agents/Knowledge/validate_knowledge.py",
+          "symbol": "main",
+          "command": "python3 Meta/Agents/Knowledge/validate_knowledge.py"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ]
+}

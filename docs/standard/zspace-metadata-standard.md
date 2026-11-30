@@ -498,6 +498,6 @@ The format version is the entry document's `zspace`: `1`. **Version 1 is under d
 
 ## 12. Open points
 
-None at present. A question for the owner is a `decisions` record with `status` `open`, in this repository's [`.dev/decisions.json`](../../.dev/decisions.json), and shows on the explorer's *Waiting* list.
+None at present. A question for the owner is a `decisions` record with `status` `open`, in this repository's [`decisions`](../../.zazzcat-com/parts/decisions.json) document, and shows on the explorer's *Waiting* list.
 
 ---

@@ -1,0 +1,178 @@
+{
+  "kind": "actor",
+  "title": "Actors",
+  "description": "The people and outside systems this system is for.",
+  "sources": [
+    {
+      "path": "worker/space.js",
+      "symbol": "isAdmin"
+    },
+    {
+      "path": "worker/app.js",
+      "symbol": "createHandler"
+    },
+    {
+      "path": "worker/admin.html",
+      "symbol": "admin.html"
+    },
+    {
+      "path": "index.html",
+      "symbol": "load"
+    },
+    {
+      "path": "worker/app.js",
+      "symbol": "callback"
+    },
+    {
+      "path": "crawler/src/web.js",
+      "symbol": "scanWeb"
+    },
+    {
+      "path": "/.well-known/cyberspace.json",
+      "symbol": "declared"
+    },
+    {
+      "path": "crawler/src/robots.js",
+      "symbol": "parseRobots"
+    },
+    {
+      "path": "crawler/src/httpcache.js",
+      "symbol": "freshness"
+    },
+    {
+      "path": "crawler/src/wellknown.js",
+      "symbol": "readDeclaration"
+    }
+  ],
+  "entities": [
+    {
+      "id": "admin",
+      "name": "Admin",
+      "description": "Person in a role. Evidence: `worker/space.js` (`isAdmin` lets in a user signed in to icelander.net who holds the role `explorer:admin`; `spaceRoutes` serves `/admin` and the admin API only to them), `worker/app.js` (`createHandler` asks the login service who is signed in), `worker/admin.html` (the page they use)",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        },
+        {
+          "path": "worker/admin.html",
+          "symbol": "admin.html"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "To choose what the crawler explores: add repositories and websites, stop crawling or remove one, and allow the addresses cooperating sites suggest (contracts, `admin-api`; decisions, `related-wait`).",
+        "To set how often each address is rescanned and how old its data may be when a player approaches it (contracts, `admin-api`; configuration, `default-interval`, `default-max-stale`).",
+        "To see what the crawler did with each address: its status, last and next scan, where its views came from, and why a scan failed."
+      ],
+      "reach": [
+        "`https://cyberspace-explorer.com/admin` in a browser, after signing in to icelander.net (its login service, app `explorer`). The Worker knows them by that sign-in, never by the explorer's GitHub OAuth App, which only reads repositories. Who holds `explorer:admin` is set in the login service (its owners hold every role; anyone else is granted it on its admin page), not something the explorer's admin page can change."
+      ],
+      "notToBeConfusedWith": [
+        "The reader. An admin is also a reader, with the same sign-in. What makes them an admin is the role `explorer:admin`, and the Worker asks the login service for it on every admin request. A reader approaching an address in Cyberspace can trigger a rescan, but only within the staleness limits the admin set."
+      ]
+    },
+    {
+      "id": "reader",
+      "name": "Reader",
+      "description": "Person in a role. Evidence: `index.html` (`load` reads whatever repository `?url=` names, with no sign-in; `openTokenPanel` and `saveToken` take the reader's own access token for a private repository, kept in their browser; `showSignIn` offers an optional GitHub sign-in; `walkTo` takes them down into a Cyberspace city's street), `worker/app.js` (`callback`: a signed-in reader is a GitHub account, known by its login and avatar in the sealed session; `session`)",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "load"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "callback"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "To see how a repository is put together, what it does and what it knows about itself, without cloning or running it (use cases, `browse-repository`, `inspect-part`, `follow-knowledge`; journeys, `first-look`).",
+        "To read a private repository with their own access, and nobody else's (use cases, `add-token`, `sign-in-with-github`; journeys, `private-repository`, `signed-in-on-github`).",
+        "To open their own repositories without copying addresses (use cases, `sign-in-with-github`; features, `github-sign-in`).",
+        "To find what is waiting on someone, and to judge how far to trust what agents wrote (use cases, `see-waiting`; journeys, `review-agent-work`).",
+        "To walk through a repository's parts in 3D, and read one where it stands among those round it (use cases, `walk-to-part`; journeys, `walk-a-district`)."
+      ],
+      "reach": [
+        "The page at cyberspace-explorer.com in any current browser, on a laptop or a desktop monitor: by giving an address on its landing page, by picking one of their repositories once signed in with GitHub, or by opening a link that already carries `?url=` and often a `#` naming a folder, part or record. The same page also works opened as a plain file, without the sign-in. The page knows nothing about who they are beyond a GitHub login when they sign in; the repository's host decides what their token or sign-in can read."
+      ],
+      "notToBeConfusedWith": [
+        "The agents that write the `.dev` files. They work in the repository, not through this page, and the page has no way to tell a reader who is an owner, a developer, a reviewer or a designer apart: all are readers, signed in or not."
+      ]
+    },
+    {
+      "id": "website",
+      "name": "Website",
+      "description": "External system with goals of its own. Evidence: `crawler/src/web.js` (`scanWeb` reads a site's `/.well-known/cyberspace.json`, robots.txt, sitemaps and pages; `declared` takes what a cooperating site says about itself), `crawler/src/robots.js` (`parseRobots`, `allowed`: the site decides what the crawler may read), `crawler/src/httpcache.js` (`freshness`: the site's caching headers decide how often it is read again), `crawler/src/wellknown.js` (`readDeclaration`, `noAi`)",
+      "sources": [
+        {
+          "path": "crawler/src/web.js",
+          "symbol": "scanWeb"
+        },
+        {
+          "path": "/.well-known/cyberspace.json",
+          "symbol": "declared"
+        },
+        {
+          "path": "crawler/src/robots.js",
+          "symbol": "parseRobots"
+        },
+        {
+          "path": "crawler/src/httpcache.js",
+          "symbol": "freshness"
+        },
+        {
+          "path": "crawler/src/wellknown.js",
+          "symbol": "readDeclaration"
+        }
+      ],
+      "actorKind": "external-system",
+      "goals": [
+        "To be shown as they describe themselves, when they publish `/.well-known/cyberspace.json`: their own views, the repository that describes them and the addresses they belong with (contracts, `well-known`; [protocol](../docs/cyberspace-protocol.md)).",
+        "To keep the crawler out of what they don't want read, and away from model reading altogether for some sections (robots.txt for the crawler, `noAi` for the AI step) (decisions, `robots-and-budget`, `no-ai-sections`).",
+        "Not to be loaded more than their caching allows (decisions, `client-caching`)."
+      ],
+      "reach": [
+        "They don't call the crawler. The crawler calls them, over HTTPS, with the user agent `cyberspace-crawler/1.0 (+https://cyberspace-explorer.com/crawler)`. They answer through what they serve: the well-known file, robots.txt, caching headers, sitemaps and pages, or a refusal such as 403, which the crawler takes as final."
+      ],
+      "notToBeConfusedWith": [
+        "The repositories the crawler reads. Those are read through GitHub's or GitLab's API, which is infrastructure the crawler uses, not an actor. A website that names a repository in its well-known file is still the actor; the repository is what it points to."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "worker#contracts",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": "crawler#decisions",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": "crawler#configuration",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": ".#use-case",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": ".#user-journey",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": ".#feature",
+      "relationship": "Serves this actor."
+    },
+    {
+      "ref": "crawler#contracts",
+      "relationship": "Serves this actor."
+    }
+  ]
+}

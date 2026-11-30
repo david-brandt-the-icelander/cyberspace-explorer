@@ -1,5 +1,5 @@
 # The `check` step of cyberspace-explorer's `generator` pipeline: the Rust checks of the legacy runner's ci.sh
-# (cargo fmt, clippy, test, cyberspace-generator validate), with Python's jsonschema for the parity tests.
+# (cargo fmt, clippy, test) and the zspace check, with Python's jsonschema for the parity tests and the check.
 # Pinned: Rust 1.100.0 (the legacy runner's), jsonschema 4.26.0 (with referencing).
 FROM rust:1.100.0-slim-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv git ca-certificates \

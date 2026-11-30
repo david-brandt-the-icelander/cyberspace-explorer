@@ -1,0 +1,221 @@
+{
+  "kind": "state",
+  "id": "The page",
+  "title": "From opening the page to reading a folder",
+  "description": "What the page shows from the moment it opens, including every message the status line can give on the way. Each state is a screen a design has to cover.",
+  "sources": [
+    {
+      "path": "index.html",
+      "symbol": "load"
+    },
+    {
+      "path": "index.html",
+      "symbol": "route"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showSpace"
+    },
+    {
+      "path": "index.html",
+      "symbol": "status"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showSignIn"
+    }
+  ],
+  "machine": "The page",
+  "initialState": "opened",
+  "states": [
+    {
+      "id": "opened",
+      "description": "The page has loaded, asks /auth/me whether a Worker serves it and signs readers in, and looks for ?url= in its address. Nothing is shown yet."
+    },
+    {
+      "id": "choosing",
+      "description": "The landing page: headline, what the browser does, the address field with Browse, an example repository, a note on tokens and a tile for each of the ten kinds of view. The bar shows only the brand. Under the address field, Sign in with GitHub (optional): on the Worker with include my private repositories, without it a field for a GitHub token. Signed in, it says who they are, with Sign out, and the address field gets a drop-down of their repositories; after a failed or cancelled sign-in it says so in red."
+    },
+    {
+      "id": "listing",
+      "description": "The bar shows the repository's name; the status line reads 'Listing owner/repository on GitHub…' with a small square that ticks round. Nothing else is shown."
+    },
+    {
+      "id": "refused",
+      "description": "The status line, in red: 'Couldn't list the repository.' and why: the address is not a repository, the host refused the token, the token does not cover the repository, GitHub's 60 requests an hour are used up, no such repository or it is private, or no such branch, tag or commit. After a 401, 403 or 404 a button offers 'Add a token', or 'Replace or add a token'. The button after it is Sign in with GitHub, or Include private repositories, for a GitHub repository on the Worker; elsewhere Add a token, or Replace or add a token."
+    },
+    {
+      "id": "empty",
+      "description": "The status line, in red: the repository (or folder) 'has no views or knowledge files in' .dev/*.json (or .cyberspace-explorer/ where the root has it) 'at' its ref, and that the skills describe how to add them.",
+      "terminal": true
+    },
+    {
+      "id": "reading",
+      "description": "The bar adds the ref as a pill; the status line reads 'Reading N view and knowledge files…' with the ticking square."
+    },
+    {
+      "id": "folder",
+      "description": "The folder column and the folder view. The status line is empty, or notes that the repository was too large to list in full, which files were skipped and why, or that the drawing library couldn't load and views are shown as tables."
+    },
+    {
+      "id": "waiting",
+      "description": "The Waiting view in place of a folder: open decisions and blockers across the repository. The Waiting link in the folder column is marked."
+    },
+    {
+      "id": "cyberspace",
+      "description": "Cyberspace in place of the folder column and the view: a black-to-indigo sky and a glossy black floor under the bar, and the whole window dark whatever the system's setting, with the status line floating over them. On a first entry the status line reads 'Loading Cyberspace's 3D library…' with the ticking square; if the WebGL context is lost it reads 'The 3D view stopped.' with a Restore it button."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "opened",
+      "to": "choosing",
+      "trigger": "no ?url= in the address"
+    },
+    {
+      "from": "opened",
+      "to": "choosing",
+      "trigger": "?url= cannot be read as an address",
+      "action": "the status line says why, in red: 'Give an http or https address.', 'A GitHub address needs an owner and a repository.' or 'Give the address of a GitHub or GitLab repository.'"
+    },
+    {
+      "from": "choosing",
+      "to": "opened",
+      "trigger": "Browse",
+      "guard": "the page was opened without ?url=",
+      "action": "the address goes into ?url= and the page reloads"
+    },
+    {
+      "from": "choosing",
+      "to": "choosing",
+      "trigger": "Browse",
+      "guard": "the page was opened with an address it couldn't read",
+      "action": "the form is not wired up in this case, so it reloads the landing page without the address (a backlog defect)"
+    },
+    {
+      "from": "opened",
+      "to": "listing",
+      "trigger": "?url= is a GitHub or GitLab address"
+    },
+    {
+      "from": "listing",
+      "to": "refused",
+      "trigger": "the host refuses or has no such repository or ref"
+    },
+    {
+      "from": "refused",
+      "to": "opened",
+      "trigger": "a token is saved in the token panel",
+      "action": "the page reloads"
+    },
+    {
+      "from": "listing",
+      "to": "empty",
+      "trigger": "no .dev/*.json file (or .cyberspace-explorer/*.json file) under the folder asked for"
+    },
+    {
+      "from": "listing",
+      "to": "reading",
+      "trigger": "the files are listed"
+    },
+    {
+      "from": "reading",
+      "to": "folder",
+      "trigger": "every file is read or skipped",
+      "action": "the tree is built and the folder the address names, or the shallowest one, is shown"
+    },
+    {
+      "from": "reading",
+      "to": "waiting",
+      "trigger": "every file is read or skipped",
+      "guard": "the address ends in #~waiting"
+    },
+    {
+      "from": "reading",
+      "to": "cyberspace",
+      "trigger": "every file is read or skipped",
+      "guard": "the address's last segment is ~space, and the browser has WebGL 2",
+      "action": "three.js is imported from jsDelivr, once"
+    },
+    {
+      "from": "folder",
+      "to": "cyberspace",
+      "trigger": "an address whose last segment is ~space",
+      "guard": "the browser has WebGL 2"
+    },
+    {
+      "from": "waiting",
+      "to": "cyberspace",
+      "trigger": "an address whose last segment is ~space",
+      "guard": "the browser has WebGL 2",
+      "action": "the root folder is shown: Waiting has no 3D form"
+    },
+    {
+      "from": "folder",
+      "to": "folder",
+      "trigger": "an address whose last segment is ~space",
+      "guard": "the browser has no WebGL 2",
+      "action": "the place before the marker is shown flat, and the status line says 'Cyberspace needs WebGL, which this browser has turned off. Showing the flat view.'"
+    },
+    {
+      "from": "cyberspace",
+      "to": "folder",
+      "trigger": "an address without ~space, or three.js can't load",
+      "action": "the folder is drawn again; when three.js couldn't load the status line says 'Cyberspace couldn't load its 3D library. Showing the flat view.' The scene is let go of at once, the WebGL context a minute later."
+    },
+    {
+      "from": "cyberspace",
+      "to": "waiting",
+      "trigger": "#~waiting"
+    },
+    {
+      "from": "cyberspace",
+      "to": "cyberspace",
+      "trigger": "Restore it, or the browser gives the context back",
+      "action": "the stage is built again on a fresh canvas"
+    },
+    {
+      "from": "folder",
+      "to": "folder",
+      "trigger": "a folder, part, view or record is opened",
+      "action": "the address changes after #; the drawings are laid out again if a web font arrives late"
+    },
+    {
+      "from": "folder",
+      "to": "waiting",
+      "trigger": "the Waiting link"
+    },
+    {
+      "from": "waiting",
+      "to": "folder",
+      "trigger": "a folder or a record is opened"
+    },
+    {
+      "from": "folder",
+      "to": "opened",
+      "trigger": "Choose another repository, or the brand",
+      "action": "the address loses ?url= and the page reloads to the landing page"
+    },
+    {
+      "from": "choosing",
+      "to": "opened",
+      "trigger": "a repository picked from the drop-down",
+      "guard": "the reader is signed in with GitHub",
+      "action": "its address goes into ?url= and the page reloads"
+    },
+    {
+      "from": "choosing",
+      "to": "opened",
+      "trigger": "Sign in with GitHub",
+      "guard": "a Worker serves the page with sign-in set up",
+      "action": "the reader goes to GitHub through the Worker and comes back to the landing page, signed in or with the reason it failed"
+    },
+    {
+      "from": "refused",
+      "to": "opened",
+      "trigger": "Sign in with GitHub, or Include private repositories",
+      "guard": "a Worker serves the page with sign-in set up, and the repository is on GitHub",
+      "action": "the reader goes to GitHub through the Worker and comes back to the same address"
+    }
+  ]
+}

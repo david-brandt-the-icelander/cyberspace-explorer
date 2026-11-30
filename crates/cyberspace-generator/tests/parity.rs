@@ -1,4 +1,4 @@
-// Breaks a copy of this repository in known ways and checks that cyberspace-generator and, when installed, the Python validators both report it.
+// Breaks a copy of a made-up fixture repository in known ways and checks that cyberspace-generator and, when installed, the Python validators both report it.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -30,14 +30,19 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
-// A fresh copy of the repository in a temporary folder named after the case.
+// The fixture repository: a made-up one in tests/fixture, whose `dev` folder becomes `.dev`, with this repository's Meta.
 fn fixture(case: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
         "cyberspace-generator-parity-{}-{case}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&dir);
-    copy(&repo(), &dir);
+    copy(&repo().join("Meta"), &dir.join("Meta"));
+    copy(
+        &repo().join("crates/cyberspace-generator/tests/fixture"),
+        &dir,
+    );
+    std::fs::rename(dir.join("dev"), dir.join(".dev")).unwrap();
     dir
 }
 
@@ -103,11 +108,19 @@ fn case(name: &str, edits: &[(&str, &str, &str)], expected: &str) {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
-// The repository as it stands passes both.
+// The fixture as it stands passes both.
 #[test]
-fn clean_repository_passes() {
-    let (ok, out) = rust(&repo());
+fn clean_fixture_passes() {
+    let root = fixture("clean");
+    let (ok, out) = rust(&root);
     assert!(ok, "{out}");
+    if let Some(py) = python(&root) {
+        assert!(
+            !py.contains("Traceback") && py.contains(" 0 problems"),
+            "{py}"
+        );
+    }
+    std::fs::remove_dir_all(&root).unwrap();
 }
 
 // A repeated key is refused.

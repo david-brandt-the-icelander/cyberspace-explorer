@@ -1,0 +1,597 @@
+{
+  "kind": "backlog",
+  "title": "Work wanted on the browser",
+  "entities": [
+    {
+      "id": "design-pass",
+      "title": "Design pass",
+      "type": "design",
+      "status": "accepted",
+      "priority": "high",
+      "summary": "A designer reviews and improves the browser's design, from the description of the product in this folder.",
+      "details": "Everything the browser does is described in this folder's `.dev/` files, which the browser itself shows. A suggested order:\n\n1. The vision and the stakeholders: who it is for and why.\n2. The journeys and use cases: what readers set out to do, and what happens when it goes another way.\n3. The page states, the token panel and a drawing under the pointer: every screen and state a design has to cover, with the messages shown in each.\n4. The features: what each part of the screen offers, with its limits.\n5. The decisions: the current look and the reasons for it, colours, type and icons included.\n6. The limitations: what readers run into today.\n7. The requirements, quality requirements and contracts: what any design must keep.\n\nThe current decisions on look and layout are where the page is now, not limits on the pass. The requirements, quality requirements and contracts hold whatever the design.",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-10",
+        "description": "Describe the product fully in its .dev folder so that a designer can make a good pass at it."
+      },
+      "acceptanceCriteria": [
+        "Covers every state in the three state diagrams, the landing page, refusals and empty results included.",
+        "Covers every feature on a 15-inch laptop, and makes good use of 27-inch and 34-inch and wider monitors, in light and dark.",
+        "Keeps every requirement, quality requirement and contract in this folder.",
+        "Says which limitations it addresses."
+      ],
+      "relationships": [
+        {
+          "ref": ".#requirements",
+          "relation": "depends-on"
+        },
+        {
+          "ref": ".#quality-requirements/screen-sizes",
+          "relation": "depends-on"
+        },
+        {
+          "ref": ".#contracts",
+          "relation": "depends-on"
+        }
+      ],
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "cyberspace-mode",
+      "title": "Cyberspace: the repository in 3D",
+      "type": "feature",
+      "status": "done",
+      "priority": "medium",
+      "summary": "A second way to read a repository beside the flat page: a folder as a tower of floors, a drawn view as a city of glass towers, and a walk through it at street level.",
+      "details": "The [implementation spec](docs/cyberspace-mode-spec.md) says how to build it: where the code goes in `index.html`, how a view becomes a 3D world, the exact look, the address forms, the fallbacks, the build order and the tests. The design it follows is the canvas *Cyberspace explorer in 3D*, linked from the spec and copied in [docs/cyberspace-design](docs/cyberspace-design/README.md).\n\nThe plan builds it in eight pull requests and says how each is checked. It changes one recorded decision, `one-motion`, which the spec amends with a new decision `cyberspace-motion`. The questions still open are decisions: `per-entity-cities` and `cross-browser-checks`.\n\nDone on 2026-11-15 (plan cyberspace-mode, step 8). What it delivered is described by the feature and capability *Fly through a repository in 3D*, the use case *Walk to a part and read it* and the journey *Walking through a district*, the state machine of Cyberspace's scenes, the Cyberspace group of the component diagram, decisions cyberspace-mode and cyberspace-motion, requirement works-without-webgl and quality requirement space-frame-rate. The spec's acceptance checklist passed in Chrome on that day, in the look Cyberspace was built with; its Safari and Firefox part is backlog item safari-firefox-checks, and the items for the Gibson look wait for plan cyberspace-gibson.",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-13",
+        "description": "Design a visual cyberspace in 3D for the explorer, then write an implementation spec for the agent that builds it, kept in the repository."
+      },
+      "acceptanceCriteria": [
+        "Everything on the spec's acceptance checklist passes for this repository in current Chrome, Safari and Firefox, in light and dark.",
+        "Without WebGL or three.js, everything is still readable in the flat view, which says why.",
+        "Every existing form of the page's address keeps its meaning; Cyberspace links opened by an older copy of the page land on the same folder and part.",
+        "Each step's pull request updates the `.dev` files for what it built, and when the last step lands the files listed in the spec's last section describe Cyberspace."
+      ],
+      "relationships": [
+        {
+          "path": "docs/cyberspace-mode-spec.md",
+          "relation": "documents",
+          "description": "The implementation spec."
+        },
+        {
+          "ref": ".#plan/cyberspace-mode",
+          "relation": "relates-to",
+          "description": "The plan that builds it."
+        },
+        {
+          "ref": ".#decisions/one-motion",
+          "relation": "depends-on",
+          "description": "Amended by the new decision cyberspace-motion."
+        },
+        {
+          "ref": ".#contracts/page-address",
+          "relation": "depends-on"
+        },
+        {
+          "ref": ".#quality-requirements",
+          "relation": "depends-on"
+        },
+        {
+          "ref": ".#feature/cyberspace",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#capability/fly-through",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#use-case/walk-to-part",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#user-journey/walk-a-district",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#Cyberspace's scenes",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#component",
+          "relation": "resolved-by",
+          "description": "The Cyberspace group and the three.js beacon."
+        },
+        {
+          "ref": ".#decisions/cyberspace-mode",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#requirements/works-without-webgl",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#quality-requirements/space-frame-rate",
+          "relation": "resolved-by"
+        },
+        {
+          "ref": ".#backlog/safari-firefox-checks",
+          "relation": "relates-to",
+          "description": "The acceptance checklist in Safari and Firefox, left open."
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showSpace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "towerScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "skylineScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "enterStreet"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layersHud"
+        }
+      ]
+    },
+    {
+      "id": "cyberspace-gibson",
+      "title": "Cyberspace in the Gibson look",
+      "type": "feature",
+      "status": "done",
+      "priority": "medium",
+      "summary": "Cyberspace always dark, like the Gibson in Hackers: cyan glass towers carrying their own record, circuit traces on a glossy black floor, arcs when lit.",
+      "details": "Decision space-gibson-look says what the look is, and the [spec](docs/cyberspace-mode-spec.md)'s Rendering section how it is drawn; artboards 11 to 15 in [docs/cyberspace-design](docs/cyberspace-design/README.md) draw it. Plan cyberspace-gibson builds it in four pull requests.\n\nDone on 2026-11-19, in four pull requests: G1 (#25, 2026-11-15), always dark, with the sky, the glossy floor, fog, the cyan glass, glowing edges and magenta beacons; G2 (#26, 2026-11-16), every relationship a circuit trace on the floor between pads, lit in place and picked on the floor; G3 (#29, 2026-11-18), every tower's faces carrying its own record, the folder tower's floors their views and the skyline's buildings their folders, all of it reflected in the floor; and G4 (2026-11-19), the selected part's relationships rising as arcs of light (one set of glow lines, one draw call, with a hidden pick tube), the fit framing what stands and the lit arcs, the street's towers within 18 units named on their faces rather than by pills, plate names glowing in their colour, the legend's `trace` and `arc` icons and words, and *traces* and *arcs* in every word a reader sees where Cyberspace said *beams*. The spec's acceptance checklist was run again in Chrome in the new look on 2026-11-19; its Safari and Firefox part stays with backlog item safari-firefox-checks. Between G2 and G3 the owner ruled that Cyberspace stays dark whatever Flat's theme switch says (#27, #28).",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-15",
+        "description": "Make Cyberspace always dark, styled like the Gibson in Hackers, with a design pass approved before any build."
+      },
+      "acceptanceCriteria": [
+        "Every scene looks as artboards 11 to 15 draw it, whatever the system's colour scheme, and Flat follows the system as before.",
+        "Every word on a tower's face is the part's own, and nothing moves unless the camera does.",
+        "No trace passes through a tower, for every drawn view of this repository and retro-games.",
+        "The budgets in quality requirement space-frame-rate still hold, measured with a pixel read back."
+      ],
+      "relationships": [
+        {
+          "ref": ".#decisions/space-gibson-look",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#plan/cyberspace-gibson",
+          "relation": "relates-to"
+        }
+      ]
+    },
+    {
+      "id": "landing-form-after-bad-address",
+      "title": "The landing page forgets a new address after a bad one",
+      "type": "defect",
+      "status": "open",
+      "summary": "After a ?url= the page can't read, Browse reloads an empty landing page instead of opening the new address.",
+      "expected": "Typing a good address and pressing Browse opens it.",
+      "observed": "The landing page reloads with an empty field. The form's submit handler and the field's focus are set up only when the page opens without ?url=, so the form submits as a plain form with no named field.",
+      "reproduction": [
+        "Open the page with ?url=example",
+        "Type a GitHub repository's address into the field",
+        "Press Browse"
+      ],
+      "origin": {
+        "kind": "code",
+        "reference": "index.html",
+        "description": "Found while describing the page's states."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "address"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        }
+      ]
+    },
+    {
+      "id": "sign-in-comment",
+      "title": "The comment over the sign-in code describes only the pasted token",
+      "type": "debt",
+      "status": "open",
+      "summary": "index.html's comment above OLDEST_FIRST says a static page can't finish GitHub's OAuth flow, so signing in means giving a token; the code below it also signs in through the Worker.",
+      "details": "The comment was right before the Worker. It now describes the fallback only: showSignIn signs in through the Worker when detectService found one.",
+      "origin": {
+        "kind": "code",
+        "reference": "index.html",
+        "description": "Found while reconciling this folder with the Worker."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "OLDEST_FIRST"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showSignIn"
+        }
+      ]
+    },
+    {
+      "id": "side-by-side-entities",
+      "title": "Stand a file's use cases or journeys side by side in Cyberspace",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "A city stands one use case or journey of a file at a time, chosen by a radio button in its Layers panel; decision per-entity-cities is whether several can stand together, as tick boxes.",
+      "details": "What steps 6 and 7 found. Standing a file's use cases side by side needs no new rules: every city standing is placed by its bounds, 12 units right of the last (`layerOffsets`), and picked, labelled, walked and mapped by its view and part (`districtWorld`), as the folder's other views already are. What limits it is the draw-call cap. Each city standing is its own meshes, 4 to 10 draw calls (`cityCalls`: 9 for this repository's component city, 5 for a state machine), and the scene keeps 7 for the ground and the most a selection adds, so the Layers panel (`layerFits`) lets about four to six cities stand at once within the 40 calls a city scene may take: this repository's component diagram with its deployment diagram and three of its four state machines (33 calls, 40 with Loader selected and a beam under the pointer). Tick boxes for a file's use cases would work within that cap, disabled as the other views' are when one more would pass it; standing all six of this repository's use cases beside the component city would not fit. From step G2 of plan cyberspace-gibson (2026-11-16) until G3 adds each city's two reflections, a city's traces, pads and rings are one geometry of ribbons and a selection's rings and a trace under the pointer cost no call: a city takes 3 to 5 calls (5 for the component city, 3 for a state machine or a use case) and the scene keeps 4, so all six of this repository's drawn views stand together in 26 calls with Loader selected and a trace under the pointer, and six use cases beside the component city would take 27; with G3's reflections and G4's arcs, 40. Standing more would need cities merged into shared meshes, at the cost of picking, marking and fading by city, which each city now does on its own meshes.",
+      "origin": {
+        "kind": "document",
+        "reference": "docs/cyberspace-mode-spec.md",
+        "date": "2026-11-15",
+        "description": "The spec's Records to update: a backlog item for each open question that stays open."
+      },
+      "acceptanceCriteria": [
+        "The owner has decided per-entity-cities.",
+        "If they stand side by side: a file's use cases or journeys are tick boxes in the Layers panel, each standing as the folder's other views do, and the scene stays within 40 draw calls whatever is ticked, selected or under the pointer."
+      ],
+      "relationships": [
+        {
+          "ref": ".#decisions/per-entity-cities",
+          "relation": "depends-on"
+        },
+        {
+          "ref": ".#quality-requirements/space-frame-rate",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "layersHud"
+        },
+        {
+          "path": "index.html",
+          "symbol": "cityCalls"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layerFits"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layerOffsets"
+        },
+        {
+          "path": "index.html",
+          "symbol": "districtWorld"
+        }
+      ]
+    },
+    {
+      "id": "safari-firefox-checks",
+      "title": "Run Cyberspace's acceptance checklist in Safari and Firefox",
+      "type": "chore",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "The checklist has passed in Chrome; Safari and Firefox are unchecked until decision cross-browser-checks says who runs it there.",
+      "details": "The spec's acceptance checklist was run in Chrome for Testing, driven through the DevTools protocol, on 2026-11-15, and everything on it passed in the look Cyberspace was built with; the items for the Gibson look wait for plan cyberspace-gibson, whose last step runs the checklist again. The machine the work is checked on has no WebKit or Firefox build an agent can drive, so the checklist's Safari and Firefox part waits for decision cross-browser-checks: the owner runs it, or approves installing Playwright's WebKit and Firefox builds so that an agent can. Worth watching there: WebGL 2 (Safari has had it since 15), `:has()` (the ?spacestats readout steps left of an open inspector with it), `backdrop-filter`, and pointer and wheel events for orbiting, pinching and the trackpad.",
+      "origin": {
+        "kind": "document",
+        "reference": "docs/cyberspace-mode-spec.md",
+        "date": "2026-11-15",
+        "description": "The spec's Records to update: a backlog item for each open question that stays open."
+      },
+      "acceptanceCriteria": [
+        "Every item of the spec's acceptance checklist passes in current Safari and Firefox, in light and dark, on a 15-inch laptop and a 27-inch monitor."
+      ],
+      "relationships": [
+        {
+          "ref": ".#decisions/cross-browser-checks",
+          "relation": "depends-on"
+        },
+        {
+          "path": "docs/cyberspace-mode-spec.md",
+          "relation": "documents",
+          "description": "Its acceptance checklist."
+        }
+      ],
+      "evidenceStatus": "documented"
+    },
+    {
+      "id": "slid-back-tower-address",
+      "title": "Give a tower with every floor in an address of its own",
+      "type": "improvement",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "Slide back leaves #<folder>|~space in the address, which also means the folder's first drawn view pulled out, so a reload, a shared link or Back brings a floor out again. #<folder>|view:|~space, an empty view, would say it without breaking any copy of the page.",
+      "details": "Found in step 8, in Chrome on 2026-11-15.\n\nToday, Slide back replaces the history entry with `#<folder>|~space` and keeps every floor in only while the reader stays (`space.shut`). Reloaded, `#|~space` pulls the component diagram out again; after the reader moves on, Back to that entry stands the tower with whatever floor the tower had out. So the address doesn't hold what the reader sees, as decision address-is-state asks.\n\nAn empty view is the form to use:\n\n- Today's Flat reads `#<folder>|view:` as `#<folder>`: `focusPart` finds no section with an empty file name and leaves the folder as it opened (checked on the root and on `worker`). A copy of the page from before Cyberspace reads it the same way (its `focusPart` is the same), and ignores the `|~space` after it.\n- Today's Cyberspace reads `#<folder>|view:|~space` as `#<folder>|~space`: `towerAsk` finds no floor with an empty file name and asks for nothing, so a fresh load pulls the first drawn view out, and a tower already standing keeps the floor it has out (checked on the root and on `worker`).\n\nSo no copy of the page misreads it, and the grammar needs no new segment. The change would be: `towerAsk` reads an empty `view:` as no floor out, `towerSlideBack` writes `#<folder>|view:|~space`, contract page-address gains the form, and test/space.test.js a row. `#<folder>|~space` keeps its meaning, the first drawn view out. If the owner would rather a slid-back tower stay a passing state, nothing is needed: the tower is the same either way, and only the drawer differs.",
+      "origin": {
+        "kind": "agent",
+        "date": "2026-11-15",
+        "reference": "index.html",
+        "description": "Step 7's session suggested the empty view; step 8 checked what today's page does with it."
+      },
+      "acceptanceCriteria": [
+        "After Slide back the address is #<folder>|view:|~space, and reloading it, or coming back to it with Back or Forward, stands the tower with every floor in.",
+        "#<folder>|~space still pulls the folder's first drawn view out, and #<folder>|view: still opens the folder in Flat."
+      ],
+      "relationships": [
+        {
+          "ref": ".#contracts/page-address",
+          "relation": "affects"
+        },
+        {
+          "ref": ".#decisions/address-is-state",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "towerSlideBack"
+        },
+        {
+          "path": "index.html",
+          "symbol": "towerAsk"
+        },
+        {
+          "path": "index.html",
+          "symbol": "towerScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "focusPart"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseSpaceHash"
+        }
+      ]
+    },
+    {
+      "id": "dock-navigation",
+      "title": "Move about Cyberspace from a dock",
+      "type": "feature",
+      "status": "done",
+      "priority": "high",
+      "summary": "The dock, diagrams over the scene, the warp, Back and Forward, history and bookmarks (decision dock-and-warp).",
+      "details": "Checked on 2026-11-19 in headless Chromium (SwiftShader) at 1440 × 900 and 1280 × 800 on this repository: the root's use case over its component city lit 9 parts; choosing its first step warped to that use case's city with the step selected; Back returned and Forward was enabled; a bookmark and the history listed the places; Esc closed the list and the diagram. From the root's tower, the Worker's part in the component diagram warped to the worker tower; with reduced motion the address changed at once (28 ms).",
+      "acceptanceCriteria": [
+        "A kind's button draws the view over the blurred scene; Esc, the close button or the button again takes it away.",
+        "A part leads to itself in its view's city, or to its folder's tower; Back returns.",
+        "Reduced motion: the address changes at once."
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-19"
+      }
+    },
+    {
+      "id": "step-touches",
+      "title": "Let a use case step name the parts it touches",
+      "type": "improvement",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "Propose a field in describe-use-case (and describe-user-journey) upstream, such as touches: [{ path, kind, id }], so Cyberspace can light exactly what a step affects instead of inferring it (decision inferred-reach).",
+      "details": "The skills come from human-assisted-software-development; the change is made there and copied here (AGENTS.md).",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-19"
+      }
+    },
+    {
+      "id": "zizd-pipelines",
+      "title": "Move CI, deploys and releases to zizd's step pipelines",
+      "type": "chore",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "Register the pipelines site, crawler and generator (.zazzle/zizd/README.md) with zazzle's builders and deployers, then retire the legacy container in continuous_integration_and_delivery.",
+      "details": "The step containers are in `.zazzle/zizd/`, with the pipeline files and the config key names in its README. Left to do: the parent session registers the pipeline files and config in the orchestrator; a deployer serves `:site`, `:crawler` and `:generator@release`; once they have deployed, the legacy runner's folder goes (apart from `release-macos.sh`, until zazzle has a Tart VM step for the macOS half of a release), and README.md \"Deploying\", `.#pipeline` and the runbooks `set-up-ci` and `release-generator` are rewritten for zizd. A release then comes from the branch `release/generator` instead of a pushed `generator-v*` tag: its release step creates the tag itself.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-24"
+      }
+    },
+    {
+      "id": "conformance-fixtures",
+      "title": "Conformance fixtures for the metadata standard",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "Write the conformance cases of the validation companion as files, run them against the reference validator and any other, and run the examples in the container's checks.",
+      "details": "The cases are listed in [the validation companion](docs/standard/companion-validation.md). A case is a patch over a valid zspace, such as the examples in `docs/standard/examples`. `docs/standard/tools/check.py` is the reference validator.",
+      "acceptanceCriteria": [
+        "Every case in the validation companion has a file or a note",
+        "`check.py` gives the expected verdict on each",
+        "The examples and the schema are checked by the container on every commit"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "proposed",
+      "relationships": [
+        {
+          "path": "docs/standard/companion-validation.md",
+          "relation": "depends-on"
+        }
+      ],
+      "sources": [
+        {
+          "path": "crates/cyberspace-generator/tests/parity.rs",
+          "symbol": "copy"
+        }
+      ]
+    },
+    {
+      "id": "metadata-standard-adopt",
+      "title": "Make the zspace-explorer, the crawler and the generator read zspace",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "Make the page read `zspace.json` (single and directory form), then the crawler, the VS Code extension and the generator, and rebuild this repository's `.dev` files with the reference generator.",
+      "details": "`docs/standard/generators/dev.py` rebuilds `.dev` files as a zspace. Split this item when work starts: the loader, the `actor` view, `ref` links, references between zspaces, the crawler's handling, the extension's workspace host, a generator in the generator crate. Until the zspace-explorer reads zspace, it cannot show this repository's own description, and neither can the crawler or the VS Code extension.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "proposed",
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        },
+        {
+          "ref": ".#decisions/standard-schema-url",
+          "relation": "depends-on"
+        }
+      ]
+    },
+    {
+      "id": "csharp-attribute-generator",
+      "title": "A reference generator for C# attributes",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "Read attributes on C# classes and members and write a zspace, with the namespace or project as the area and the qualified type name as the symbol of a source and the basis of a stable id.",
+      "details": "The standard includes reference generators; `docs/standard/generators/dev.py` is the first, this the second. Which attributes exist, and which kinds of document they produce, is to be designed with the owner.",
+      "acceptanceCriteria": [
+        "Attributes on a sample project give a zspace that passes `docs/standard/tools/check.py`",
+        "The generator writes the directory form, one file per document, and leaves unchanged documents alone"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "proposed",
+      "relationships": [
+        {
+          "path": "docs/standard/generators/README.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "zspace-pipeline-check",
+      "title": "Check the zspace in the pipelines",
+      "type": "debt",
+      "status": "open",
+      "priority": "high",
+      "summary": "The pipelines' `cyberspace-generator validate` step checks `.dev` files and now reports \"No diagrams found\"; they have to check the zspace instead.",
+      "details": "The step container `generator/check` in `.zazzle/zizd` runs `python3 docs/standard/tools/check.py .zazzcat-com/zspace.json` in its place. The CI/CD container in the private continuous_integration_and_delivery repository still runs `cyberspace-generator validate`, and needs the same change before this lands on `main`.",
+      "acceptanceCriteria": [
+        "Every pipeline that validated `.dev` files validates `.zazzcat-com/zspace.json`",
+        "No pipeline runs `cyberspace-generator validate` on this repository"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Found when this repository's `.dev` folders were replaced by its zspace."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/generator/check/run.sh",
+          "symbol": "check"
+        }
+      ]
+    },
+    {
+      "id": "zspace-links-in-text",
+      "title": "A way to link from text to another document",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "The standard has no way to link from the Markdown of a `details` or a goal to another document, so 21 links in details and 19 in actors became plain text.",
+      "details": "The `.dev` files linked from prose to other documents with `[text](path/.dev/kind.json)`. In a zspace a link in text that is not a URL is a locator, and a document is not a locator. A rule that a link whose target is a reference (`api#decisions/one-file`) is a reference, written into the standard, would let the generator keep them. Until then the generator writes the text of the link and, where the text named a file, the reference as plain text.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Found when this repository's `.dev` folders were replaced by its zspace."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "docs/standard/generators/dev.py",
+          "symbol": "unlink"
+        }
+      ]
+    },
+    {
+      "id": "zspace-actor-evidence",
+      "title": "A place for the note on an actor's evidence",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "An actor's evidence line said what the code does at each place it cites; the `actor` view has sources (path and symbol) and nowhere for that note, so it is in the description.",
+      "details": "Options: allow a `note` on a source, or a `details` field on the `actor` view's records as knowledge records have.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Found when this repository's `.dev` folders were replaced by its zspace."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "docs/standard/generators/dev.py",
+          "symbol": "actors"
+        }
+      ]
+    },
+    {
+      "id": "zspace-skills",
+      "title": "Skills that write zspace documents",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "The `describe-*` skills in `Meta/Agents/Skills` write and check `.dev` files; agents keep this repository's zspace by following the standard until they write zspace documents.",
+      "details": "The skills and the catalogue come from the upstream repository (AGENTS.md). Their output, their validators and `cyberspace-generator` belong to the `.dev` format; the standard's writing companion and `docs/standard/tools/check.py` are what agents use here. The change is made upstream and copied here.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Found when this repository's `.dev` folders were replaced by its zspace."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "Meta/Agents/Skills/README.md",
+          "symbol": "The .dev/ convention, and Actors/"
+        }
+      ]
+    }
+  ]
+}

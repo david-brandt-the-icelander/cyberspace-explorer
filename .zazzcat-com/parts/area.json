@@ -1,0 +1,66 @@
+{
+  "kind": "area",
+  "title": "The zspace-explorer",
+  "entities": [
+    {
+      "id": "cyberspace-explorer",
+      "title": "zspace-explorer",
+      "summary": "A web page that shows a repository's .dev folders (its diagrams drawn, its behavior views and knowledge files written out, or all of it in 3D, in Cyberspace), and the Worker that serves it at cyberspace-explorer.com.",
+      "purpose": "Lets a person read what agents keep in a repository's .dev folders (how it is built, what it does and what it knows about itself) in a browser, with nothing to install, clone or run.",
+      "boundaries": [
+        "It reads .dev files (or the one .cyberspace-explorer tree that can stand in for them); it never writes to a repository.",
+        "The page is one HTML file with no build step, and does its reading and drawing in the reader's browser. It also works served as a plain file, without sign-in.",
+        "The Worker in worker/ serves the page and, when set up, signs readers in with GitHub and reads GitHub for them; it holds no state of its own. The crawler in crawler/ is a second Worker, with state: the address list and what it collected (crawler#area).",
+        "What it reads is defined by the skills in Meta/Agents/Skills and the catalogue in Meta/Agents/Knowledge; when they change, the page follows them.",
+        "The copy people use is deployed to cyberspace-explorer.com from main; this repository is its source."
+      ],
+      "details": "The root holds `index.html`, the whole page; `wrangler.jsonc`, which deploys the Worker in `worker/` with the page inside it; `package.json`, whose only script runs the tests in `test/`; `vscode/`, the VS Code extension that shows the page in the editor; `crawler/`, the second Worker, which explores websites and repositories for the explorer (`docs/cyberspace-protocol.md` is what cooperating sites publish); and `README.md`, which says how to use it and how it works. Its `.dev/` folder describes the browser itself, as fully as a designer needs to make a pass at it: start with the design pass item, which says what to read in what order.",
+      "relationships": [
+        {
+          "path": "Meta/Agents/Skills/README.md",
+          "relation": "depends-on",
+          "description": "The views it draws and writes out."
+        },
+        {
+          "path": "Meta/Agents/Knowledge/README.md",
+          "relation": "depends-on",
+          "description": "The knowledge files it writes out, and their groups."
+        },
+        {
+          "ref": "worker#area",
+          "relation": "contains",
+          "description": "The Worker that serves the page."
+        },
+        {
+          "ref": "vscode#area",
+          "relation": "contains",
+          "description": "The VS Code extension that shows the page in the editor."
+        },
+        {
+          "ref": "crawler#area",
+          "relation": "contains",
+          "description": "The crawler that collects what the explorer shows of addresses without views."
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "zspace-explorer"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "main"
+        },
+        {
+          "path": "README.md",
+          "symbol": "The service"
+        }
+      ]
+    }
+  ]
+}

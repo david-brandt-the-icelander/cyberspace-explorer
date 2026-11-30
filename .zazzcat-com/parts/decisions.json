@@ -1,0 +1,1698 @@
+{
+  "kind": "decisions",
+  "title": "How the browser is built and looks",
+  "entities": [
+    {
+      "id": "one-file",
+      "title": "One HTML file, no build",
+      "summary": "The page is a single file that runs in the reader's browser; the Worker serves it as it is.",
+      "status": "accepted",
+      "context": "The browser has to be easy to host, copy and trust with a private repository.",
+      "decision": "Markup, styles, script and icons are in index.html. It talks to the repository's host straight from the browser, and loads only dagre, the typefaces and, on first entry to Cyberspace, three.js from jsDelivr. The Worker at cyberspace-explorer.com imports the file as text and serves it unchanged; it adds GitHub sign-in, and nothing the page needs to work.",
+      "rationale": "There is nothing to build, any static host can serve it, and a reader who doesn't sign in gives no server their repository or token.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "How it works"
+        },
+        {
+          "path": "index.html",
+          "symbol": "DAGRE"
+        },
+        {
+          "path": "index.html",
+          "symbol": "THREE_URL"
+        },
+        {
+          "path": "index.html",
+          "symbol": "detectService"
+        },
+        {
+          "path": "worker/index.js",
+          "symbol": "default"
+        }
+      ],
+      "details": "Earlier the decision was \"no server\" too. The Worker, with its sign-in, came later (its decisions); served as a plain file the page still works, with pasted tokens.",
+      "relationships": [
+        {
+          "ref": "worker#decisions/token-off-the-page",
+          "relation": "related-to"
+        }
+      ]
+    },
+    {
+      "id": "own-drawing",
+      "title": "The page draws its own diagrams",
+      "summary": "dagre places parts; the page draws everything.",
+      "status": "accepted",
+      "context": "Each kind of diagram reads best with its own shapes, and a general diagramming library would set the look.",
+      "decision": "dagre 3.1.3 only positions parts and routes lines. Shapes, lines, arrowheads, labels and icons are SVG written by the page, one drawing per kind, sharing one layout and one renderer.",
+      "rationale": "The drawings look like one family and like the rest of the page, and only one library is needed.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "layoutOne"
+        },
+        {
+          "path": "index.html",
+          "symbol": "drawSvg"
+        },
+        {
+          "path": "index.html",
+          "symbol": "MODELS"
+        }
+      ]
+    },
+    {
+      "id": "survey-sheet",
+      "title": "A survey sheet: cool paper and slate ink",
+      "summary": "The page's look is a surveyor's sheet.",
+      "status": "accepted",
+      "context": "The page is read for long stretches and is mostly drawings and tables.",
+      "decision": "Light: paper #edf1f1, sheet #f8fafa, plates #ffffff, ink #1d2b33 with #56666e and #84949b for secondary and faint text, rules #c9d3d5. Dark: paper #10181d, sheet #152128, plates #1b2a32, ink #dce5e5. Drawings sit on the sheet with a small cross at every 24-unit grid point, and parts are white plates with a soft shadow in their kind's colour.",
+      "rationale": "Quiet surfaces let the one colour per kind carry the meaning.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": ":root"
+        },
+        {
+          "path": "index.html",
+          "symbol": "p-grid"
+        }
+      ]
+    },
+    {
+      "id": "colour-per-kind",
+      "title": "One colour per kind",
+      "summary": "Each kind of view has one colour, used everywhere that kind appears.",
+      "status": "accepted",
+      "context": "A reader moves between ten kinds of view and needs to know at a glance which one they are in.",
+      "decision": "Component #2c6e8e, deployment #a26a14, class #527a31, state #8b4a8c, use case #bb5430, capability #4f58b0, feature #b0456f, operation #5b6a72, user journey #1f7f74, knowledge #7a5f36, each with a lighter value for dark mode. The colour marks the kind's icon, pips, tab underline, plate outlines and tints, card edges and the inspector.",
+      "rationale": "The kind is recognisable from any part of the page without reading.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "--k-component"
+        },
+        {
+          "path": "index.html",
+          "symbol": "kind-component"
+        }
+      ],
+      "details": "In Cyberspace the kind colour is an accent (decision space-gibson-look): towers are cyan glass whatever their kind, and the kind colour marks their edges, pads, labels, plates' rims and names, the frames and headings on their faces, and the floors of the folder tower and the skyline. Cyberspace uses the dark values, being always dark, whatever the theme switch says (decision theme-switch).",
+      "relationships": [
+        {
+          "ref": ".#decisions/space-gibson-look",
+          "relation": "amended-by"
+        }
+      ]
+    },
+    {
+      "id": "barlow",
+      "title": "Barlow in three widths",
+      "summary": "One type family, in three widths, with a system monospace.",
+      "status": "accepted",
+      "context": "The page sets long names in narrow places: tree rows, plates, tabs, table headers.",
+      "decision": "Barlow (400, 500) for reading text at 16 px; Barlow Semi Condensed (500, 600) for labels, tabs, headings, the tree and inside drawings; Barlow Condensed (600, 700) for the brand, the landing headline and a folder's name, set large. Paths, IDs and symbols are in the system monospace.",
+      "rationale": "Condensed widths fit more of a name in a plate or a row while staying one family.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "--sans"
+        },
+        {
+          "path": "index.html",
+          "symbol": "F_NAME"
+        }
+      ]
+    },
+    {
+      "id": "own-icons",
+      "title": "Icons drawn for the page",
+      "summary": "Every icon is drawn for this page on a 24-unit grid.",
+      "status": "accepted",
+      "context": "Icons mark kinds, groups and parts, and a part's icon should say what it is.",
+      "decision": "Strokes of 1.6 with round ends, and one tinted shape per glyph so each reads as a small solid object. A component's icon is chosen from its name (an engine gets a gear, a renderer a screen, a database a cylinder, and so on, with a cube when nothing matches); a deployment node's from its kind; a type's from its kind.",
+      "rationale": "The drawings say something before they are read, and the icons match the drawings.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "ICONS"
+        },
+        {
+          "path": "index.html",
+          "symbol": "GLYPH_RULES"
+        },
+        {
+          "path": "index.html",
+          "symbol": "glyphFor"
+        }
+      ]
+    },
+    {
+      "id": "tabs-by-kind",
+      "title": "A folder shows one kind at a time",
+      "summary": "Tabs by kind, with all knowledge under one tab.",
+      "status": "accepted",
+      "context": "A folder can have a dozen views and knowledge files, and drawings need room.",
+      "decision": "A tab per kind, in a fixed order; the open kind stays open from folder to folder. Every knowledge file shares one tab, grouped as the catalogue groups them.",
+      "rationale": "A reader sees one kind at full width, and following one kind through the tree keeps them on it.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "selectKind"
+        },
+        {
+          "path": "index.html",
+          "symbol": "knowledgePanel"
+        }
+      ]
+    },
+    {
+      "id": "tables-always",
+      "title": "Every view is also tables",
+      "summary": "A drawing is a way in, not the only way.",
+      "status": "accepted",
+      "context": "A drawing can fail to load, be too dense, or hide a detail.",
+      "decision": "Under each drawing a disclosure holds the view in full as tables: parts, relationships or transitions, related views and sources, with the file itself linked.",
+      "rationale": "Nothing a view says is only in a picture.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "details"
+        }
+      ]
+    },
+    {
+      "id": "one-motion",
+      "title": "One moment of motion",
+      "summary": "Opening a folder through a drawing is the page's one animation.",
+      "status": "accepted",
+      "context": "Motion should say something.",
+      "decision": "The badged part grows into the page as its folder opens. Beyond that the page only pulses a part or flashes a record it has moved to, fades what is not lit and ticks while loading; all of it is off with reduced motion.",
+      "rationale": "The one movement explains where the reader has gone: into the part.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "drill"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": ".#decisions/cyberspace-motion",
+          "relation": "amended-by"
+        }
+      ]
+    },
+    {
+      "id": "cyberspace-motion",
+      "title": "In Cyberspace, motion takes the reader where they asked",
+      "summary": "Cyberspace's camera moves are motion beyond one-motion: they only take the reader where they asked to go, and reduced motion turns them all off.",
+      "status": "accepted",
+      "context": "Decision one-motion allows the page one animation, the drill. Cyberspace needs camera moves: flying to a part, sliding a floor out of the folder tower, rising from the street back to the city.",
+      "decision": "In Cyberspace, motion only moves the camera, or a floor, to where the reader asked to go: flights between poses, a floor sliding out and back, and the fades that go with a change of scene. Nothing moves on its own. With prefers-reduced-motion: reduce every flight, slide and fade is instant; walking still moves, because the reader drives it. This amends one-motion; Flat keeps its one moment of motion.",
+      "rationale": "A move the reader asked for shows where they went, as the drill does in Flat; motion nobody asked for would only distract.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-13",
+        "reference": "docs/cyberspace-mode-spec.md"
+      },
+      "relationships": [
+        {
+          "ref": ".#decisions/one-motion",
+          "relation": "amends"
+        },
+        {
+          "ref": ".#quality-requirements/reduced-motion",
+          "relation": "relates-to"
+        }
+      ],
+      "details": "Built (plan cyberspace-mode, steps city, selection, tower and street): the camera moves while the reader drags, scrolls, pinches or presses a key, and when the inspector they opened or closed changes the room left for the city, over 300 ms; a floor of the folder tower slides out and back over 450 ms when the reader pulls another out or slides it back; and the camera flies between the tower and a city (600 ms) when they enter a floor or go up with Esc, Back or Forward, the tower fading out or in over 200 ms. Each is at once with reduced motion, and input during a flight stops it where it is. The camera also flies from a city down to its street and back up (400 ms and 12 more a unit the eye travels, from 500 to 1200, on an arc), and the eye flies to where the reader clicks on the street's map; a plate under the walking eye is a step it eases onto over 150 ms. Walking itself moves only while the reader holds a key or drags, and it moves with reduced motion too, because the reader drives it. The camera flies between the skyline and a folder's tower (600 ms) as one fades out and the other in, and flies to another folder's building when the skyline's address changes. An unticked layer fades to the dim state over 200 ms before it goes, and a camera the reader hasn't moved fits to what stands over 300 ms when a layer comes or goes. Each is at once with reduced motion. Checked again in Chrome on 2026-11-15 (step 8), counting the animation frames asked for in the 1.6 s after each move: 36 to 148 with motion for tower to city, a selection's refit, city to street and back, city to tower, a floor sliding out, tower to skyline, building to building and skyline to tower; 2 for each with reduced motion. Since 2026-11-15, at the owner's request, the view turns toward a selection (docs/cyberspace-mode-spec.md, Camera and input, Looking at the selection): in a city the point the camera turns about glides to the part's middle, which comes to the centre of the room the inspector leaves, distance and angles kept, for as long as a flight over the distance; in the street the eye turns where it stands to face the part, for 250 ms and 3 more a degree, at most 700; in the tower the camera climbs to the floor selected. Keyboard focus moves the camera only to bring what it names just inside the room. Input stops a turn where it is; each is at once with reduced motion, and clearing the selection moves nothing.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "fly"
+        },
+        {
+          "path": "index.html",
+          "symbol": "flyUp"
+        },
+        {
+          "path": "index.html",
+          "symbol": "flyDown"
+        },
+        {
+          "path": "index.html",
+          "symbol": "enterStreet"
+        },
+        {
+          "path": "index.html",
+          "symbol": "riseToCity"
+        },
+        {
+          "path": "index.html",
+          "symbol": "riseToSkyline"
+        },
+        {
+          "path": "index.html",
+          "symbol": "flyIntoTower"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceStage"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layerOff"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceLook"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceReveal"
+        }
+      ]
+    },
+    {
+      "id": "address-is-state",
+      "title": "The address is the state",
+      "summary": "Once a repository is open, the address says what is shown.",
+      "status": "accepted",
+      "context": "Links are how readers share what they see.",
+      "decision": "The repository is in ?url= and the place in it after #. The landing page's form only sets ?url=; there is no address field once a repository is open, and Choose another repository returns to the landing page.",
+      "rationale": "Every place can be linked to, and back and forward work.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "address"
+        },
+        {
+          "path": "index.html",
+          "symbol": "route"
+        }
+      ]
+    },
+    {
+      "id": "tokens-in-browser",
+      "title": "Tokens stay in the reader's browser, by scope",
+      "summary": "Each token is kept under the host and scope it is for.",
+      "status": "accepted",
+      "context": "Readers have private repositories on several hosts and accounts, and must not leak a token to the wrong host.",
+      "decision": "Tokens are kept in sessionStorage, or localStorage when asked, under a scope; the narrowest scope around a repository wins. GitHub files are read from raw.githubusercontent.com without a token and through the API with one, because raw.githubusercontent.com turns away an Authorization header.",
+      "rationale": "No server holds a pasted token, and several accounts work side by side.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "TOKENS"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenScope"
+        },
+        {
+          "path": "index.html",
+          "symbol": "github"
+        }
+      ],
+      "details": "A reader signed in with GitHub through the Worker uses that sign-in for GitHub instead, and the Worker holds that token (token-off-the-page)."
+    },
+    {
+      "id": "one-tree",
+      "title": "A repository may keep all its views in .cyberspace-explorer",
+      "summary": "A .cyberspace-explorer folder at the root can hold what the .dev folders would, folder by folder.",
+      "status": "accepted",
+      "context": "A .dev folder in every folder spreads views through the source tree, which some repositories would rather keep out of it.",
+      "decision": "foo/.dev/x.json and .cyberspace-explorer/foo/x.json mean the same, and .cyberspace-explorer/x.json is the root folder's x.json. If the root has a .cyberspace-explorer folder the page reads only that and does not look for .dev folders. A path written either way in a view finds the same view.",
+      "rationale": "One folder at the root holds every view, and a repository that has not moved is read as before.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "placeOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "devPath"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        }
+      ]
+    },
+    {
+      "id": "cyberspace-launch",
+      "title": "When the Cyberspace switch appears",
+      "summary": "Each step of Cyberspace is merged and deployed as it is built. The Flat / Cyberspace switch was to appear when step 7 was done; the owner had it shown on 2026-11-15, after step 6.",
+      "status": "accepted",
+      "context": "Merging to main deploys to cyberspace-explorer.com, and the Worker has no preview URLs. Cyberspace is built in eight pull requests (plan cyberspace-mode).",
+      "options": [
+        {
+          "title": "Merge every step, the switch hidden until step 7",
+          "consequences": "Small changes that never drift from main, and nothing half-built for readers. The changes to route() and select() reach readers before the launch, so every step checks the flat page again."
+        },
+        {
+          "title": "Merge every step, the switch shown from step 1",
+          "consequences": "Readers find a mode that at first shows only a grid, and that lacks keyboard, reduced-motion and light-mode support until step 7."
+        },
+        {
+          "title": "One long-lived branch, merged once",
+          "consequences": "Nothing reaches readers early, but the branch drifts while others change index.html, and one large merge is hard to review."
+        }
+      ],
+      "decision": "One pull request per step into main. The switch is built in step 1 and stays hidden until step 7 meets the recorded quality requirements: keyboard, reduced motion, light and dark, fallbacks. Until then only an address with ~space in it opens Cyberspace. On 2026-11-15, after step 6, the owner had the switch shown ahead of step 7, which still brings the keyboard, reduced motion, light and dark, screen sizes and the budgets up to the quality requirements.",
+      "rationale": "Changes stay small enough to review, and readers see Cyberspace only when it is whole.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "relationships": [
+        {
+          "ref": ".#plan/cyberspace-mode",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#quality-requirements/space-frame-rate",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "The switch was shown on 2026-11-15, after step 6 (pull request 20), ahead of the work this decision had it wait for. Step 7 then brought Cyberspace up to the quality requirements, checked in Chrome on 2026-11-15: keyboard (every part of this repository's component city, every floor of its root tower, every building of its skyline and a part in its street reached and selected from the keyboard alone), reduced motion (every flight, slide, fade and refit at once; walking still moves), light and dark (every scene beside artboards 1 to 6, a change of scheme re-colouring without new geometry, and a contrast test of the labels in test/space.test.js), fallbacks (WebGL off, three.js and dagre blocked, dagre failing on a view, a folder with nothing drawn, a view the models can't build, a lost context restored), screen sizes (every scene at 1280 × 800 to 3440 × 1440), disposal, and the budgets (quality requirement space-frame-rate). With the switch, every row of the spec's Switching modes keeps the place was pressed both ways, and aria-pressed followed the mode; it is hidden on the landing page and without WebGL 2, and stays where three.js couldn't load, so that a later press can work. Safari and Firefox wait for decision cross-browser-checks.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "SPACE_SWITCH"
+        },
+        {
+          "path": "index.html",
+          "symbol": "modeSwitch"
+        },
+        {
+          "path": "index.html",
+          "symbol": "switchHash"
+        }
+      ]
+    },
+    {
+      "id": "cyberspace-mode",
+      "title": "Cyberspace: a second way in, in 3D",
+      "summary": "Beside Flat, the same .dev files can be read as a WebGL scene laid out on the flat drawing's ground plan, drawn with three.js core and the page's own controls and labels.",
+      "status": "accepted",
+      "context": "Flat shows a folder's views as drawings, cards and tables. The design canvas Cyberspace explorer in 3D (copied in docs/cyberspace-design/) shows the same views as a tower of floors, a city of glass towers and a street to walk.",
+      "decision": "Cyberspace is a second way into the same data, never the only one: everything it shows stays readable in Flat, which shows instead wherever Cyberspace can't run. Its ground plan is the flat layout: a part stands where dagre puts its plate on the flat sheet. It is drawn with three.js core only (no OrbitControls, CSS2DRenderer or any other addon, and no post-processing); the camera controls and the labels are the page's own. three.js is pinned to one version and imported from jsDelivr on first entry, as dagre is. An address whose last segment is ~space opens it.",
+      "rationale": "A reader who switches modes finds everything in the same place. Core three.js is the one new download, and controls and labels written for the page look like the page.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-13",
+        "reference": "docs/cyberspace-mode-spec.md"
+      },
+      "relationships": [
+        {
+          "ref": ".#plan/cyberspace-mode",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#decisions/own-drawing",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#decisions/tables-always",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#requirements/works-without-webgl",
+          "relation": "relates-to"
+        }
+      ],
+      "details": "Built (plan cyberspace-mode, done 2026-11-15): the address, the Flat / Cyberspace switch (shown in the bar since 2026-11-15) and the fallbacks; four scenes. The folder tower, a folder's .dev files as floors with a drawn view pulled out and its city small on it. The city: a drawn view standing on the flat layout's ground plan, with its labels, legend and camera controls; a tower, plate or beacon can be selected, which lights its beams, opens the inspector on it with the text Flat shows and puts it in the address. The street: eye level by a part, walking with the keys among towers that are solid and plates that are steps, with a map, a breadcrumb and a hover card. The skyline: a repository with several folders as a building per folder, which the reader rises to from a tower and flies into. A city can stand the folder's other drawn views beside it, ticked in its Layers panel, as many as keep the scene within 40 draw calls. Everything works from the keyboard and with reduced motion.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "THREE_URL"
+        },
+        {
+          "path": "index.html",
+          "symbol": "loadThree"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseSpaceHash"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showSpace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceStage"
+        },
+        {
+          "path": "index.html",
+          "symbol": "cityWorldFrom"
+        },
+        {
+          "path": "index.html",
+          "symbol": "buildCity"
+        },
+        {
+          "path": "index.html",
+          "symbol": "towerScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "skylineScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "enterStreet"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layersHud"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceRig"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceLabels"
+        }
+      ]
+    },
+    {
+      "id": "design-copies",
+      "title": "The Cyberspace design is copied into the repository",
+      "summary": "docs/cyberspace-design/ holds the canvas's fifteen artboards and a render of each; the canvas stays the source.",
+      "status": "accepted",
+      "context": "The design is a private claude.ai canvas. The agents who build Cyberspace, and anyone reviewing it, can't open it, so the spec's \"match the artboard\" couldn't be checked.",
+      "decision": "The artboards (static HTML) and a 1440 × 900 render of each are copied into docs/cyberspace-design/, with a README that says what they show and what they don't. The design changes on the canvas and is copied here again.",
+      "rationale": "The design can be seen wherever the repository can.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "links": [
+        {
+          "label": "The copies",
+          "path": "docs/cyberspace-design/README.md"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "There were three artboards when this was decided; the light-mode, skyline and other-kind artboards (4 to 10) joined them on 2026-11-13, and the Gibson look's (11 to 15, decision space-gibson-look) on 2026-11-15, each of those with the image of its scene beside it.",
+      "sources": [
+        {
+          "path": "docs/cyberspace-design/README.md"
+        }
+      ]
+    },
+    {
+      "id": "space-skyline",
+      "title": "What a repository with several folders looks like in Cyberspace",
+      "summary": "A repository with several folders has a skyline: a scene of its own above the folder towers, as artboard 7 on the canvas draws it.",
+      "status": "accepted",
+      "context": "In Cyberspace a folder is a tower of floors. The spec first stood every folder as a building in the tower scene, round the address folder drawn in full, on a radial tree with each subtree's angle in proportion to its number of folders and rings 14 units apart. Drawn for retro-games' 93 folders, that rule stood 15 pairs of buildings closer together than a building is wide, and a full 16 × 12 tower with its drawer did not fit a ring. Artboard 7 (docs/cyberspace-design/Skyline.dc.html) makes the skyline a scene of its own, one level above the towers (~space:skyline): every folder the same building, each subtree given the angle its buildings need, the rings as far apart as that takes (20 units for retro-games), the camera on the address folder with the outer rings running to the horizon. The spec now says the same, so a ~space address still opens a folder's tower.",
+      "options": [
+        {
+          "title": "Accept artboard 7 and the spec as it now stands",
+          "consequences": "Step 6 builds the skyline as a fourth scene. The tower scene, step 4 and the acceptance checklist's opening stay as they were."
+        },
+        {
+          "title": "Keep the skyline inside the tower scene",
+          "consequences": "The address folder's full tower stands among the buildings, which needs wider rings and another layout rule than either the spec's first or the artboard's."
+        }
+      ],
+      "decision": "The skyline is as artboard 7 draws it and the spec's sections Skyline world and The skyline say: a scene of its own above the folder towers (~space:skyline), every folder the same building on a radial tree, each subtree given the angle its buildings need, the rings widened until they fit, and the camera on the address folder. A ~space address opens a folder's tower.",
+      "rationale": "Drawn on retro-games' 93 folders, the artboard's rule leaves no building overlapping another, where the spec's first rule overlapped 15 pairs. The tower scene stays as artboard 1 has it.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "relationships": [
+        {
+          "ref": ".#plan/cyberspace-mode",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Built (plan cyberspace-mode, step layers): skylineWorldFrom stands every folder on the radial tree as the decision says; on retro-games' 93 folders of 2026-11-13 (test/fixtures/space/retro-folders.json) the rings are 20 units apart and no two footprints overlap, and this repository's five folders keep 14. buildSkyline draws them in six draw calls with the ground. The scene is ~space:skyline; ~space still opens a folder's tower, and a repository with one folder has no skyline.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "skylineWorldFrom"
+        },
+        {
+          "path": "index.html",
+          "symbol": "buildSkyline"
+        },
+        {
+          "path": "index.html",
+          "symbol": "skylineScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceSceneFor"
+        },
+        {
+          "path": "test/space.test.js",
+          "symbol": "skylineWorldFrom"
+        }
+      ]
+    },
+    {
+      "id": "space-light-mode",
+      "title": "Cyberspace in light mode",
+      "summary": "Light mode in Cyberspace is what the page's light tokens give, as artboards 4 to 6 on the canvas draw it.",
+      "status": "superseded",
+      "context": "Every colour in Cyberspace comes from the page's tokens (quality requirement light-dark), with four new ones for the sky and the major grid, so light mode follows from the light values. Artboards 4 to 6 (docs/cyberspace-design/StrataLight, MainLight and StreetLight) draw the three scenes from those values. What is lit turns ink-dark, because --hot is the ink colour in light mode: the selected tower's edges, the lit beams, the selected label. Flat's lit lines do the same.",
+      "options": [
+        {
+          "title": "Accept artboards 4 to 6",
+          "consequences": "Light mode is what the tokens give, and step 7 checks the page against the three artboards."
+        },
+        {
+          "title": "Give what is lit its own colour in light mode",
+          "consequences": "A new token beside --hot, which Flat does not have, and artboards 4 to 6 drawn again."
+        }
+      ],
+      "decision": "Light mode is what the page's light tokens give, as artboards 4 to 6 draw the three scenes. What is lit is drawn in --hot, the ink colour in light mode, as Flat's lit lines are.",
+      "rationale": "Cyberspace keeps to the page's tokens and has no colour of its own (quality requirement light-dark), and Flat and Cyberspace light a selection the same way.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "relationships": [
+        {
+          "ref": ".#plan/cyberspace-mode",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#decisions/space-gibson-look",
+          "relation": "superseded-by"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "details": "Superseded by space-gibson-look on 2026-11-15: Cyberspace is always dark, and artboards 4 to 6 are kept as history."
+    },
+    {
+      "id": "space-other-kinds",
+      "title": "How state machines, use cases and parts that open a folder stand in Cyberspace",
+      "summary": "State machines, use cases and parts that open a folder stand in Cyberspace as artboards 8 to 10 on the canvas draw them.",
+      "status": "accepted",
+      "context": "Cyberspace draws every drawn kind as a city. Artboards 8 to 10 (docs/cyberspace-design/StateCity, UseCaseCity and Worker) show this repository's page state machine, its first use case and the Worker. They keep the spec's first defaults for the start point (a disc on the ground), a use case's alternative outcome (a short tower with dashed edges, not a beacon) and a part with diagrams of its own (Flat's badge on its label). They change the rest, and the spec now says the same: a final state is ringed twice and has a solid top, since a second band could not be told from the floor bands; beams between the same two parts fan out; a lit transition shows its trigger; a label is the node's own short label; the Layers panel has a row for each view of a kind; and the inspector shows the folder a part opens, with Enter its folder, in place of Flat's Open link.",
+      "options": [
+        {
+          "title": "Accept artboards 8 to 10 and the spec as it now stands",
+          "consequences": "Steps 2, 3 and 6 build to them."
+        },
+        {
+          "title": "Change an artboard",
+          "consequences": "The spec follows the change before the step that builds it."
+        }
+      ],
+      "decision": "They stand as artboards 8 to 10 draw them and the spec says: the start point a disc on the ground; a final state ringed twice with a solid top; an alternative outcome a short tower with dashed edges; beams between the same two parts fanned out; a lit transition showing its trigger; labels from the node's own short label; a row in Layers for each view of a kind; and the folder a part opens shown in the inspector, with Enter its folder.",
+      "rationale": "Each was drawn from this repository's own page state machine, first use case and Worker, where the spec's first defaults could not be told apart or read.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-13",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "relationships": [
+        {
+          "ref": ".#plan/cyberspace-mode",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "details": "Built (plan cyberspace-mode, steps city, selection and layers), and checked in Chrome on 2026-11-15 on this repository's page state machine and component city: the start point a disc, empty the one final state, ringed twice with a solid top; the five transitions between opened and choosing on five arcs; listing's four triggers shown when it is selected; the Worker's label with Flat's badge, and its inspector with the Its folder block and Enter its folder, which opens the Worker's tower.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "cityWorldFrom"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceLabels"
+        },
+        {
+          "path": "index.html",
+          "symbol": "itsFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layersHud"
+        },
+        {
+          "path": "index.html",
+          "symbol": "cityLegend"
+        }
+      ]
+    },
+    {
+      "id": "space-gibson-look",
+      "title": "Cyberspace looks like the Gibson in Hackers",
+      "summary": "Cyberspace is always dark: cyan glass towers whose faces carry their own record, relationships as circuit traces on a black glossy floor that rise as arcs when lit, the kind colour as an accent, as artboards 11 to 15 on the canvas draw it.",
+      "status": "accepted",
+      "context": "On 2026-11-15 the owner asked for Cyberspace to look like the Gibson in the film Hackers (1995), from four reference stills: tall translucent cyan-to-teal glass towers densely covered in small glowing monospace text, long straight streets fading into black, a black glossy floor with glowing circuit traces in violet, blue and magenta that turn at right angles and end in pads at the towers' bases, and a black-to-indigo sky. On the stills the owner chose: circuit traces on the floor with arcs only when lit; cyan glass with the kind colour as an accent; tower faces carrying their own data, standing still; and a design pass first. Until then Cyberspace followed the system's colour scheme (decision space-light-mode), drew relationships as arcs of light and its towers as glass in their kind's colour.",
+      "options": [
+        {
+          "title": "Accept artboards 11 to 15 and the spec as it now stands",
+          "consequences": "Plan cyberspace-gibson builds the look in four pull requests: dark and palette, floor traces, faces, arcs, labels and HUD. Light mode goes from Cyberspace; Flat keeps it."
+        },
+        {
+          "title": "Change an artboard first",
+          "consequences": "The spec and the plan follow the change before step G1."
+        }
+      ],
+      "decision": "Cyberspace is always dark: while it shows, the whole window takes the page's dark tokens, and Cyberspace's own tokens colour the scene and its panels; Flat keeps its own theme (the system's setting, and since 2026-11-18 the bar's theme switch, decision theme-switch). Towers are cyan-to-teal glass; the kind colour accents their edges, pads, labels, plates and the frames on their faces. Each tower's faces carry its own record as the inspector shows it, in glowing monospace: its name, kind, description and file on two faces, its relationships on the other two; a short record repeats down its face, dimmed, and a long one is cut with an ellipsis; at a distance the text thins into a haze; nothing moves unless the camera does. Every relationship is a glowing circuit trace on the floor, routed at right angles along the streets dagre's own route takes, between pins on the two parts' pads, parallel traces in lanes; a selected part's relationships also rise as arcs of light, and the quiet arcs go. Beacons are magenta, as are the traces that reach them. The glows are geometry with a falloff in its own shader: no post-processing, three.js core only.",
+      "rationale": "It is the look the owner chose, and a prototype drawn from this repository's data with three.js core alone shows it holds the budgets: 9 draw calls for a city of any size (10 with a selection), 7 for the skyline, and frames of 1.5 to 3.6 ms on an M1 Pro at up to 3440 × 1440 and device pixel ratio 2, without multisampling at that pixel ratio. Every word on a face is the part's own, and every relationship stays on the floor whether or not anything is selected.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-15",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-15",
+        "description": "Make Cyberspace always dark, styled like the Gibson in Hackers; selecting something should turn the view toward it."
+      },
+      "relationships": [
+        {
+          "ref": ".#decisions/space-light-mode",
+          "relation": "supersedes"
+        },
+        {
+          "ref": ".#decisions/colour-per-kind",
+          "relation": "amends"
+        },
+        {
+          "ref": ".#quality-requirements/light-dark",
+          "relation": "amends"
+        },
+        {
+          "ref": ".#decisions/cyberspace-motion",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#plan/cyberspace-gibson",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#decisions/theme-switch",
+          "relation": "relates-to"
+        }
+      ],
+      "links": [
+        {
+          "label": "The spec's Rendering section",
+          "path": "docs/cyberspace-mode-spec.md"
+        },
+        {
+          "label": "Artboards 11 to 15 and their renders",
+          "path": "docs/cyberspace-design/README.md"
+        }
+      ],
+      "details": "The owner accepted artboards 11 to 15 on 2026-11-15, after asking for thinner lines at the buildings' edges. Measured in the scratch prototype that drew artboards 11 to 15 (2026-11-15, M1 Pro, Chrome for Testing): the face atlas is 512 × 1024 RGBA (2.7 MiB with its mips), built in 33 to 53 ms; a city's face text is 2 bytes a cell (47 KB for this repository's component city, 381 KB for the 400 parts of perf/400-parts); routing 474 traces takes 31 ms; no trace of this repository's 20 drawn views, retro-games' 142 or the 400-part city passes through a tower. Frame times are in the spec's Performance budgets, measured with a pixel read back: gl.finish() returned before the GPU had finished there. In the page, after step G1 (the dark, the palette, the sky, the floor, the glass and the glowing edges, without traces, faces or reflections yet), the same machine measured frames of 2.9 to 7.8 ms on average with a pixel read back, at 1440 × 900 and 3440 × 1440 and device pixel ratio 2: 1.9 to 3.6 times the prototype's, because the page's frame also places the labels, which the prototype's didn't; still within the budgets (quality requirement space-frame-rate). A city draws in 9 calls there with nothing selected, as in the prototype, and the skyline in 7. In the page, after step G3 (the faces, the floors' and buildings' text, the reflections; 2026-11-18): the atlas is the prototype's size and takes 34 ms the first time a stage draws it and about 10 ms after, against the prototype's 33 to 53; it holds 218 glyphs, not 205, since the repositories' records use arrows, mathematical signs and ⌘; this repository's component city is 24,740 cells (51 KB) and the 400-part city 195,466 (382 KB), the repository having grown since; laying out the 400-part city's faces takes 12.1 ms, reading each part's inspector HTML among it, against the prototype's 4.7 for faceText alone. A city drew in 9 calls with nothing selected, as in the prototype, and in 11 with a part selected until step G4 made the lit beams arcs; the skyline in 7. Walking by Loader at 3440 × 1440 and device pixel ratio 2 stood at its 8 ms target on an M1 Pro, the face text costing 1.2 to 1.5 ms of it, where the prototype put the face text at 0.1 ms of a frame that placed no labels.\n\nBuilt: plan cyberspace-gibson, done on 2026-11-19 in four pull requests (G1 #25, G2 #26, G3 #29 and G4). Since G4 a city draws in 9 calls and 10 with a part selected, as in the prototype, and the scene keeps 3 of its 40 for the sky, the floor and the arcs. Where what was built differs from what was decided, each said in the spec's section The Gibson look: G1 kept the first look's pill shape, 22 px with a radius of 4, which the artboards draw too, so G4 changed only the labels' rules and words; G2's router departs from the first rule in four places (its stubs, its streets, the pads it keeps clear of, and the fallback grid's Zs), each for a view of the two repositories where the first rule put a trace through a tower or two traces in one lane; G3's glyph set is 218, not 205, because the repositories' records use arrows, mathematical signs and ⌘, and its reflections draw the towers' back faces, because mirroring turns the triangles' winding; between G2 and G3 the owner ruled that Cyberspace stays dark whatever Flat's new theme switch says (decision theme-switch); G4 does not mirror the arcs (the stills' arcs rise over the floor alone, and a third reflection would take a selection to 11 calls), keeps a dashed relationship's arc as every other segment, as its tube was, measures the street's 18 units from the eye to the label's anchor (the prototype took the depth along the view), fits a city stood from an address to the arcs of the part it names, and folds the legend's badge, then all its words, into icons where they would run past the window's right edge less 20 px (with the arc and the badge, this repository's component legend is 1,095 px wide).",
+      "evidenceStatus": "documented"
+    },
+    {
+      "id": "per-entity-cities",
+      "title": "Use cases and journeys side by side in Cyberspace",
+      "summary": "A file of several use cases becomes one city per use case. Whether readers can stand them side by side is decided after step 6.",
+      "status": "open",
+      "context": "Flat draws one canvas per use case or journey, and the spec builds one city per entity, chosen in the address. Standing several side by side would be the Layers mechanism of step 6 applied to entities. What steps 6 and 7 found: cities side by side need no new rules, since every city is placed by its bounds and picked, labelled and walked by its view and part; but each is its own meshes, and the 40-call cap the Layers panel keeps lets about four to six cities stand at once.",
+      "waitingOn": "owner",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "evidenceStatus": "proposed",
+      "relationships": [
+        {
+          "ref": ".#backlog/side-by-side-entities",
+          "relation": "blocks"
+        }
+      ]
+    },
+    {
+      "id": "cross-browser-checks",
+      "title": "Who checks Cyberspace in Safari and Firefox",
+      "summary": "The acceptance checklist runs in Chrome, Safari and Firefox, and only Chrome can be driven by an agent on the machine the work is checked on.",
+      "status": "open",
+      "context": "That machine has Chrome for Testing, but no WebKit or Firefox build an agent can drive.",
+      "options": [
+        {
+          "title": "The owner runs the checklist in Safari and Firefox",
+          "consequences": "Nothing to download; the owner's time, once and after changes to Cyberspace."
+        },
+        {
+          "title": "Install Playwright's WebKit and Firefox builds",
+          "consequences": "About 200 MB downloaded once; an agent runs the checklist in all three."
+        }
+      ],
+      "waitingOn": "owner",
+      "blocks": [
+        {
+          "ref": ".#backlog/safari-firefox-checks",
+          "description": "The acceptance checklist in Safari and Firefox; it has passed in Chrome."
+        }
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-13"
+      },
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "theme-switch",
+      "title": "A light and dark switch for Flat; Cyberspace stays dark",
+      "summary": "The bar has a System / Light / Dark switch, kept in the browser, which picks Flat's theme. Cyberspace is always dark whatever it says, and the switch is disabled while Cyberspace shows.",
+      "status": "accepted",
+      "context": "Flat followed the system's colour scheme with no way to choose (limitation system-theme-only), and Cyberspace was always dark (decision space-gibson-look). On 2026-11-18 the owner asked for the explorer to fully support dark and light mode, and for a VS Code extension, which has to follow the editor's theme. Pull request #27 (merged 2026-11-18) built the switch for Flat and Cyberspace both: every --space-* token got a light value, glows were laid over a pale floor by day, and a MutationObserver on data-theme repainted Cyberspace in place. The same day the owner ruled that Cyberspace stays always dark, which amends the decision as #27 merged it: the switch is Flat's alone.",
+      "decision": "html[data-theme] is light or dark and picks Flat's token block: the light :root, or the dark block, which is written once under :root[data-theme=\"dark\"], :root.space. The bar's switch sets it: System follows prefers-color-scheme, live; Light and Dark are kept in localStorage under cyberspace-explorer:theme, read by a script in the head before the first paint. A host that marks html data-theme-host (the VS Code extension) owns the attribute, and the switch hides. Cyberspace is always dark, by the owner's ruling of 2026-11-18 (decision space-gibson-look): while it shows, html.space takes the dark block whatever html[data-theme] says, Cyberspace's own tokens have only their dark value, and nothing in Cyberspace listens to the theme. The switch stays in the bar while Cyberspace shows, its buttons disabled with the title \"Cyberspace is always dark: the theme is Flat's\", and leaving Cyberspace enables them again. A choice made in another tab, or a change of the system's setting, while Cyberspace shows still sets html[data-theme], and Flat shows it on return.",
+      "rationale": "A reader chooses what suits their room and screen for Flat, and a host can match its own theme; Cyberspace stays the Gibson by night that the owner chose, one look to keep and to measure.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-18",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-18",
+        "description": "Make the cyberspace explorer fully support dark and light mode, then create a VS Code extension for it."
+      },
+      "relationships": [
+        {
+          "ref": ".#decisions/space-gibson-look",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#quality-requirements/light-dark",
+          "relation": "amends"
+        },
+        {
+          "ref": ".#decisions/vscode-extension",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "applyTheme"
+        },
+        {
+          "path": "index.html",
+          "symbol": "modeSwitch"
+        },
+        {
+          "path": "index.html",
+          "symbol": ":root[data-theme=\"dark\"], :root.space"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showSpace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceTheme"
+        },
+        {
+          "path": "docs/cyberspace-mode-spec.md",
+          "symbol": "Palette"
+        }
+      ],
+      "options": [
+        {
+          "title": "Flat and Cyberspace both follow the switch (as pull request #27 built it)",
+          "consequences": "Cyberspace gets a day look of its own, a light value for every --space-* token, glows laid over the floor by day, and repaints in place on a change."
+        },
+        {
+          "title": "The switch is Flat's; Cyberspace stays always dark",
+          "consequences": "Cyberspace keeps the Gibson look of decision space-gibson-look and its tokens one value each; the switch rests while Cyberspace shows."
+        }
+      ],
+      "details": "As pull request #27 merged it (2026-11-18, merge 4daa9af), Cyberspace followed the switch too, with a light value for every --space-* token, retheme and stage.repaint, and the floor's traces blended by MinEquation by day. The owner's ruling of the same day undid that for Cyberspace only: its rendering is step G2's again (merge c51a6b5), and the switch, the head script, html[data-theme] and its two token blocks, the VS Code extension and its workspace source, --error and --verified stay."
+    },
+    {
+      "id": "vscode-extension",
+      "title": "A VS Code extension that hosts the page",
+      "summary": "The extension in vscode/ shows index.html itself in a webview, reading the workspace folder's files through a local source, rather than a second implementation.",
+      "status": "accepted",
+      "context": "The owner asked for a VS Code extension for the explorer on 2026-11-18. The page reads repositories from GitHub and GitLab; in the editor the views are on disk, often uncommitted.",
+      "decision": "vscode/ holds a plain-JavaScript extension with no build. It reads index.html (copied into media/ when packaged), adds a content security policy and a nonce to every script, and puts a first script before the page's that hands it window.cyberspaceWorkspace (the folder's view paths and a webview URL to fetch them under), the theme from VS Code's colour theme, and the address it was at. The page's local source lists and reads those, with no token and no ?url=. Paths in the page open files in the editor through a command link. The panel reloads when a view file changes and comes back after a restart.",
+      "rationale": "One page to maintain: everything the website gains, the extension gains, and decision one-file holds.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-18",
+      "origin": {
+        "kind": "request",
+        "by": "owner",
+        "date": "2026-11-18"
+      },
+      "relationships": [
+        {
+          "ref": ".#decisions/one-file",
+          "relation": "relates-to"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        },
+        {
+          "path": "vscode/src/page.js",
+          "symbol": "webviewHtml"
+        },
+        {
+          "path": "index.html",
+          "symbol": "local"
+        }
+      ]
+    },
+    {
+      "id": "dock-and-warp",
+      "title": "A dock, diagrams over the scene, and a warp between places",
+      "summary": "Cyberspace has a dock at the left edge: Back, Forward, History, a bookmark and the bookmarks, and a button per kind of drawn view. A kind's view is drawn in neon over the blurred scene, and its parts lead there through a turn, an afterglow, a warp and a moment of darkness.",
+      "status": "accepted",
+      "context": "The owner asked for this on 2026-11-19: a left sidebar with buttons for the diagram types; tapping one blurs the screen and overlays the diagram in neon; tapping a node that navigates shows the blurred scene turn to face the target, the diagram goes out leaving a little afterglow, the blur becomes a warp as the reader flies there at breakneck speed, and the warp ends with the screen opaque for a moment, except the HUD, fading to the cityscape. Also back and forward buttons, a history and bookmarks, as in a browser.",
+      "options": [
+        {
+          "title": "Build it on the address",
+          "consequences": "Every arrival is a new history entry, so the browser's Back and Forward are the dock's; history and bookmarks keep addresses. Nothing new to keep in step."
+        },
+        {
+          "title": "A navigation stack of its own",
+          "consequences": "Could remember camera poses, at the cost of a second source of truth beside the address."
+        }
+      ],
+      "decision": "Built on the address (decision address-is-state). The diagram is Flat's own drawing (sheetOf, drawSvg) restyled; a part that opens a folder leads to its tower, any other to itself in its view's city. With reduced motion there is no turn, warp or darkness: the address changes at once. The warp is motion the reader asked for, so it stays within cyberspace-motion. History and bookmarks are kept in this browser (localStorage), places as their address and hash. 'Leaving cyberspace' in the owner's words is read as leaving the warp, since what follows is the cityscape.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-19"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "dockShow"
+        },
+        {
+          "path": "index.html",
+          "symbol": "openDiagram"
+        },
+        {
+          "path": "index.html",
+          "symbol": "warpTo"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showPop"
+        }
+      ]
+    },
+    {
+      "id": "inferred-reach",
+      "title": "What a use case touches is inferred, and says so",
+      "summary": "A use case or journey brought over a city lights the parts its steps seem to touch, matched from the sources each step cites and its words, and the diagram's note says the match is inferred.",
+      "status": "accepted",
+      "context": "The owner asked that constructs such as use cases highlight the things they affect. No field in describe-use-case links a step to a part of another view: a step has an actor, an action and sources, and relatedViews names whole files.",
+      "options": [
+        {
+          "title": "Infer, and say so",
+          "consequences": "Works on every repository today; can light too much or too little."
+        },
+        {
+          "title": "Add a field to the skill upstream",
+          "consequences": "Exact, but every repository's use cases would need it written (backlog step-touches)."
+        }
+      ],
+      "decision": "Infer, and say so: a part counts when a step's source lies in its folder (not the root), or a step's source symbol or words name it or its id as whole words of three letters or more (affectedBy). Hovering a step lights only its own matches.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-19"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "affectedBy"
+        },
+        {
+          "path": "test/space.test.js",
+          "symbol": "moving about: what a use case seems to touch in a city"
+        }
+      ]
+    },
+    {
+      "id": "identity-sign-in",
+      "title": "Readers sign in through icelander.net; the GitHub OAuth App stays for repositories",
+      "summary": "The page and the GitHub routes need an icelander.net sign-in (REQUIRE_SIGN_IN); the explorer's own GitHub OAuth App is unchanged.",
+      "status": "accepted",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-11-21",
+      "context": "The owner decided that every app of his asks for the same sign-in and is unranked (icelander.net docs/identity-app-plan.md, D9), and that the explorer keeps its GitHub OAuth App for reading private repositories (D22), which the login service's GitHub sign-in cannot do (it asks for no repository access and hands out no token).",
+      "decision": "A vendored icelander-auth (app explorer, cookie explorer_identity, routes /identity/auth) and the ACCOUNTS service binding. REQUIRE_SIGN_IN=\"true\" gates the page, /auth/github/start and /api/github/*; /auth/me and the plain-file mode are untouched. The explorer_session cookie, the OAuth App, its callback and its secrets are not changed. Merged with the crawler's routes (PR #30, 2026-11-21): REQUIRE_SIGN_IN also gates the page's /api/space*, /crawler stays public for site owners, and /admin always needs this sign-in and the login service's role explorer:admin, whatever REQUIRE_SIGN_IN says (the worker's decision admin-door); a GitHub login no longer lets anyone into /admin.",
+      "rationale": "The explorer's identity and its permission to read GitHub are different things.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        },
+        {
+          "path": "test/identity.test.js",
+          "symbol": "the sign-in required"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "vars"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
+        }
+      ]
+    },
+    {
+      "id": "leave-github-actions",
+      "title": "CI, deploys and releases run in a container, not GitHub Actions",
+      "summary": "The two workflows are gone: a Docker container in continuous_integration_and_delivery tests every branch, deploys main and builds the Linux half of each cyberspace-generator release; the owner's Mac builds the macOS half.",
+      "status": "accepted",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-11-21",
+      "context": "The owner is moving their repositories' CI/CD off GitHub Actions into containers, one folder per project in the private repository continuous_integration_and_delivery. Here Actions ran two workflows: cyberspace-explorer.yml (the jobs test and rust on every pull request, and deploy on main) and cyberspace-generator-release.yml (four builds and a GitHub release on a generator-v* tag). The macOS builds can't run in a Linux container.",
+      "options": [
+        {
+          "title": "Keep GitHub Actions",
+          "consequences": "Nothing to set up; unlike the owner's other repositories."
+        },
+        {
+          "title": "A container that polls this repository, with the macOS builds on the owner's Mac",
+          "consequences": "The same checks and deploy, run on a machine the owner keeps on; a release needs the owner's Mac for its second half, and is a draft until then."
+        }
+      ],
+      "decision": "cyberspace-explorer/ in continuous_integration_and_delivery replaces each job. The jobs test and rust are its ci.sh, on every new branch tip, reporting the commit status ci/cyberspace-explorer. The job deploy is its deploy.sh: on a green main, while the container's DEPLOY_ENABLED is true, it checks the crawler's database id, deploys both Workers, smoke-tests the site, rolls back on a failure and reports deploy/cyberspace-explorer. cyberspace-generator-release.yml is split: on a new generator-v* tag, while RELEASE_ENABLED is true, the container checks the version, runs cargo test and builds the two static Linux binaries into a draft release; release-macos.sh on the owner's Mac builds the two macOS ones; whichever half completes the four binaries and SHA256SUMS publishes the release, with the same asset names as before. The Cloudflare token is the container's secret file, not a repository secret. DEPLOY_ENABLED and RELEASE_ENABLED are false until Actions is turned off in the repository.",
+      "rationale": "One way of running CI/CD across the owner's repositories, with the secrets on a machine the owner controls; a draft release keeps consumers from seeing one with binaries missing.",
+      "details": "What the owner does once (the container on an always-on machine, its tokens, Actions turned off, ci/cyberspace-explorer required in branch protection) is runbook set-up-ci; cutting a release is runbook release-generator. The pipeline is pipeline.json. There is no approval step before a deploy any more; the production environment's reviewer, if one was set, has no equivalent beyond leaving DEPLOY_ENABLED false. continuous_integration_and_delivery is a private repository.",
+      "evidenceStatus": "source-verified",
+      "links": [
+        {
+          "label": "The CI/CD container (private repository)",
+          "url": "https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": ".#pipeline",
+          "relation": "relates-to"
+        },
+        {
+          "ref": ".#runbooks/set-up-ci",
+          "relation": "relates-to"
+        }
+      ]
+    },
+    {
+      "id": "standard-name",
+      "title": "The format is zspace",
+      "summary": "The format and its tools are called zspace; the viewer is the zspace-explorer; Cyberspace is one rendering of it.",
+      "status": "accepted",
+      "context": "The format needed a name that is not also the name of a way of drawing it.",
+      "options": [
+        {
+          "title": "zspace",
+          "consequences": "The format has one name; Cyberspace stays the name of the 3D rendering."
+        },
+        {
+          "title": "The name of one rendering",
+          "consequences": "The same word would name the format and one way of drawing it."
+        }
+      ],
+      "decision": "The standard is the zspace metadata standard. A description of a system is a zspace, its entry document is `zspace.json`, its viewer is the zspace-explorer, and Cyberspace is a specific 3D rendering the zspace-explorer can do.",
+      "rationale": "Cyberspace is a way of drawing a system, not the thing drawn.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-layering",
+      "title": "One standard, with companion standards",
+      "summary": "The format, with its schema, is one standard; validation, reading and writing are companions.",
+      "status": "accepted",
+      "context": "The standard has to say what is correct. How programs check, read and write it is a different subject.",
+      "options": [
+        {
+          "title": "One standard with its schema, and companion standards for validation, reading and writing",
+          "consequences": "The standard stays short and exact; each companion can change on its own."
+        },
+        {
+          "title": "Everything in one document",
+          "consequences": "One place to read, but the standard is buried in the behaviour of programs."
+        },
+        {
+          "title": "Separate standards for finding, content and validation",
+          "consequences": "Each is precise, but a reader has to find and combine three."
+        }
+      ],
+      "decision": "One standard defines the format and carries its JSON Schema. Validating, reading and writing are companion standards. The entry document is also what a website publishes.",
+      "rationale": "The standard should define the correct form precisely; programs that check, read or write it are the subject of companions.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-layouts",
+      "title": "One way to find the files",
+      "summary": "One entry document at a default place, and a directory form for systems that change quickly.",
+      "status": "accepted",
+      "context": "A zspace may be generated from many sources, such as `.dev` files in other folders or attributes on C# classes, so the standard cannot depend on one source's layout.",
+      "options": [
+        {
+          "title": "One entry document at a default place, with a directory form",
+          "consequences": "One way to find a zspace everywhere; a quickly changing system rewrites one small file."
+        },
+        {
+          "title": "Several layouts, each recognised",
+          "consequences": "More ways to publish, and every reader has to know them all."
+        }
+      ],
+      "decision": "There is one way to find a zspace: the entry document `zspace.json`, at `.zazzcat-com/` in a git repository and `/.well-known/zazzcat-com/` on a website, or addressed directly when a source has several. A directory form (one file per document) exists for systems that change quickly.",
+      "rationale": "A single method of finding the files lets the content be made from anything.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2. Finding a zspace"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-root-marker",
+      "title": "The entry document is the root",
+      "summary": "No separate root marker: nothing is outside the entry document and the files below it.",
+      "status": "accepted",
+      "context": "Paths in a description need a root to be relative to.",
+      "options": [
+        {
+          "title": "Everything is internal to the entry document",
+          "consequences": "A subtree is an ordinary zspace; no root has to be found."
+        },
+        {
+          "title": "A marker file at the root",
+          "consequences": "A second file to find and to keep in step."
+        }
+      ],
+      "decision": "The entry document is the root. Every reference in a zspace is internal to it.",
+      "rationale": "Nothing may live outside the zspace, which removes the question of where its root is.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2.4 Nothing outside"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-schema-reference",
+      "title": "The schema is part of the standard",
+      "summary": "`$schema` is the standard's URL.",
+      "status": "accepted",
+      "context": "A schema has to be named by something that does not depend on where a file is kept.",
+      "options": [
+        {
+          "title": "The schema belongs to the standard and is named by its URL",
+          "consequences": "Any zspace can be validated anywhere."
+        },
+        {
+          "title": "A relative path to a copy of the schema",
+          "consequences": "A zspace validates only beside its copy."
+        }
+      ],
+      "decision": "The JSON Schema is part of the standard, published at a versioned URL, and `$schema` is that URL.",
+      "rationale": "The schema belongs to the standard, not to the place it is used.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "3. The entry document"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-actors-location",
+      "title": "Actors are an ordinary view",
+      "summary": "The `actor` view; no special document and no folder of actor files.",
+      "status": "accepted",
+      "context": "Actors appear in many areas, and a separate place for them would be content outside the zspace.",
+      "options": [
+        {
+          "title": "A view like any other, referred to by reference",
+          "consequences": "Actors are treated like use cases and journeys."
+        },
+        {
+          "title": "A special document at the root",
+          "consequences": "Actors are a different kind of thing from every other record."
+        }
+      ],
+      "decision": "Actors are an ordinary view, `actor`, a document of an area like a use case or a user journey, and other documents refer to them by reference (`.#actor/customer`).",
+      "rationale": "There should be no content outside the zspace, and the distinction between actors and other things in the metadata is not intended.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "7.10 Actor"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-conformance",
+      "title": "Validation is a companion standard",
+      "summary": "Conformance cases and the reference validator live in the validation companion.",
+      "status": "accepted",
+      "context": "The standard says what is correct; how to find out is a separate subject.",
+      "options": [
+        {
+          "title": "A companion standard for validation, with a small reference validator",
+          "consequences": "The standard stays about the format."
+        },
+        {
+          "title": "Validators described in the standard",
+          "consequences": "The standard changes whenever a validator does."
+        }
+      ],
+      "decision": "The standard is about the correct format. How a validator reports and the conformance cases belong to the validation companion, which ships a small reference validator.",
+      "rationale": "The standard itself should say little about validators and readers.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-extensions",
+      "title": "Extensions are x-<id>-<name>",
+      "summary": "A producer's own fields and kinds are named `x-`, an id that is the producer's alone, and a name.",
+      "status": "accepted",
+      "context": "Producers need to add their own data without colliding with each other or with later standard fields.",
+      "options": [
+        {
+          "title": "Closed everywhere, with `x-<id>-<name>`",
+          "consequences": "No collisions, and a misspelt field is an error."
+        },
+        {
+          "title": "Records open, everything else closed",
+          "consequences": "Fields can collide and a misspelt field is not an error."
+        },
+        {
+          "title": "Open everywhere",
+          "consequences": "Simplest, but nothing can ever be added to the standard safely."
+        }
+      ],
+      "decision": "Every object is closed. A producer adds fields, and kinds, named `x-<id>-<name>`, where `<id>` is yours and yours alone (`x-34141341-foobar`); `_` and `$` are reserved for programs and the standard.",
+      "rationale": "An id of the producer's own in the name keeps two producers' fields apart.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "9. Extensions"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-versioning",
+      "title": "A draft mechanism while version 1 is under development",
+      "summary": "`draft` in the entry document and a schema per draft; frozen only once released.",
+      "status": "accepted",
+      "context": "The format is still being worked out, so it has to be able to change without breaking the promise a released version makes.",
+      "options": [
+        {
+          "title": "A `draft` number and a schema per draft until release",
+          "consequences": "A document says exactly which draft it follows."
+        },
+        {
+          "title": "Minor versions",
+          "consequences": "Faster growth, but a closed schema cannot ignore what it does not know."
+        }
+      ],
+      "decision": "Version 1 is under development and not frozen. While it is, the entry document says which draft it follows (`draft`), each draft has its own schema URL, and a document is valid for its own draft only. When version 1 is released the field goes. After release a change is a new version.",
+      "rationale": "The format needs a way to change while it is being worked out.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "11. Versions and drafts"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-evidence",
+      "title": "Views carry `evidenceStatus`",
+      "summary": "An optional `evidenceStatus` on views and their records.",
+      "status": "accepted",
+      "context": "A diagram of what is intended cannot say so, and looks like one of what is built.",
+      "options": [
+        {
+          "title": "An optional `evidenceStatus` on views, with the values records use",
+          "consequences": "One vocabulary for everything; nothing changes for views that leave it out."
+        },
+        {
+          "title": "Sources only",
+          "consequences": "No new field, but intent and fact cannot be told apart."
+        }
+      ],
+      "decision": "Views take an optional `evidenceStatus`, on the document and on the records of the behaviour views, with the same values as knowledge records.",
+      "rationale": "One vocabulary for how sure a document is.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "10. Sources, evidence and provenance"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-unknown-kinds",
+      "title": "Skip and report an unknown kind",
+      "summary": "Skipped and reported; a viewer may show it generically.",
+      "status": "accepted",
+      "context": "The list of kinds is closed, and producers can add `x-` kinds, so a reader will meet kinds it does not know.",
+      "options": [
+        {
+          "title": "Skip and report; a viewer may show it generically",
+          "consequences": "An old reader never breaks on a new kind."
+        },
+        {
+          "title": "Reject the document",
+          "consequences": "A reader shows nothing of a newer zspace."
+        }
+      ],
+      "decision": "The list of kinds is closed, and `x-` kinds are allowed. A reader skips and reports a kind it does not know, and may instead show it generically.",
+      "rationale": "A reader should never fail because of one document.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "9. Extensions"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-home",
+      "title": "The standard's home",
+      "summary": "Published at zazzcat.com/pearls.",
+      "status": "accepted",
+      "context": "The standard has to be published at an address that does not change.",
+      "options": [
+        {
+          "title": "zazzcat.com/pearls",
+          "consequences": "Beside the other published standards."
+        }
+      ],
+      "decision": "The standard is published at https://zazzcat.com/pearls/zspace-metadata-standard.md.",
+      "rationale": "Where the standard lives.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-schema-url",
+      "title": "The root of the schema URLs",
+      "summary": "https://zazzcat.com/pearls/zspace/ is the root.",
+      "status": "accepted",
+      "context": "A schema needs an address that does not depend on where a zspace is kept.",
+      "options": [
+        {
+          "title": "Under the standard's own place, zazzcat.com/pearls/zspace/",
+          "consequences": "One place for everything about the standard."
+        }
+      ],
+      "decision": "Every URL about the standard is under https://zazzcat.com/pearls/zspace/: the schemas at https://zazzcat.com/pearls/zspace/1/draft/<n>/ while version 1 is under development, and at https://zazzcat.com/pearls/zspace/1/ once released.",
+      "rationale": "One root for everything about the standard.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "11. Versions and drafts"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-directory-entry",
+      "title": "The entry document is always kept",
+      "summary": "Even in the directory form.",
+      "status": "accepted",
+      "context": "In the directory form the entry document holds only the name and the directory.",
+      "options": [
+        {
+          "title": "Always keep the entry document",
+          "consequences": "One way to find a zspace, at the same default places everywhere."
+        },
+        {
+          "title": "Allow a bare directory",
+          "consequences": "Nothing to write for a system that is only files, but no name or version for it."
+        }
+      ],
+      "decision": "The entry document always exists, in the directory form too.",
+      "rationale": "One way to find a zspace.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "4.3 The directory form"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-area-term",
+      "title": "Area is the word",
+      "summary": "A document is about an area.",
+      "status": "accepted",
+      "context": "A part of a system may be a folder, a namespace, a project or a section of a site.",
+      "options": [
+        {
+          "title": "Area",
+          "consequences": "Neutral across repositories, code and sites."
+        },
+        {
+          "title": "Folder",
+          "consequences": "Misleading for namespaces and sites."
+        }
+      ],
+      "decision": "A part of the system is an area.",
+      "rationale": "Neutral across repositories, code and sites.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "5.1 Areas"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    },
+    {
+      "id": "standard-migration",
+      "title": "`.dev` files are rebuilt, not migrated",
+      "summary": "The reference generator rebuilds `.dev` files as a zspace at once.",
+      "status": "accepted",
+      "context": "Repositories that keep `.dev` folders need their descriptions in the standard.",
+      "options": [
+        {
+          "title": "Rebuild at once with the reference generator",
+          "consequences": "One format, and no second loader to carry."
+        },
+        {
+          "title": "A period in which both are read",
+          "consequences": "Nothing breaks at once, but two formats are carried for a while."
+        }
+      ],
+      "decision": "There is no migration period. `.dev` files are rebuilt in the standard at once, by the reference generator, and the zspace-explorer then reads the new format.",
+      "rationale": "One format sooner, and no second loader to carry.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2.3 Making it by machine"
+        }
+      ],
+      "relationships": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "relation": "documents"
+        }
+      ]
+    }
+  ]
+}

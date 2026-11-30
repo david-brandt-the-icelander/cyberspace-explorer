@@ -1,19 +1,23 @@
 """Reference generator: the `.dev` files of a repository -> a zspace.
 
-Usage: python3 dev.py <repository root> <name> <output> [--prefix P] [--directory] [--owner ID]
+Usage: python3 dev.py <repository root> <name> <output> [--prefix P] [--directory] [--owner ID] [--description TEXT]
 
   <output>      the entry document to write, e.g. .zazzcat-com/zspace.json
   --prefix P    the folder the system's own root is below, when the `.dev` files
                 cite paths from a larger repository's root (e.g. a subtree)
   --directory   write the directory form (one file per document, beside the
                 entry document, in `parts/`) instead of embedding documents
+  --description TEXT   the entry document's description
   --owner ID    your own id, which is yours alone: a field the standard does not
                 name is renamed x-<ID>-<field>. Without it, such a field is an error
 
 Every `.dev/*.json` file becomes a document (area = its folder, id = its kind or
 state machine; a `folder` file becomes the `area` kind); `Actors/<name>.md` become
 the `actor` view of the root; paths that named other `.dev` files become references;
-a quality requirement's `area` is renamed `quality`. It needs the `jsonschema`
+a quality requirement's `area` is renamed `quality`; a Markdown link in a text to a
+`.dev` file or an actor file becomes the plain text of the link, because the standard
+has no way to link from text to another document. A path to a `.dev` file or an actor
+file written in a text becomes the reference to that document or record (`api#decisions/x`). It needs the `jsonschema`
 package, to find the fields the standard does not name.
 """
 import json
@@ -33,6 +37,7 @@ REGISTRY = Registry().with_resources([(s["$id"], Resource.from_contents(s)) for 
 EMBEDDED = Draft202012Validator({"$ref": ENTRY["$id"] + "#/$defs/embeddedDocument"}, registry=REGISTRY)
 SKIPPED = {".git", "node_modules", "dist", "build", "bin", "obj", ".wrangler", "__pycache__", "target"}
 RENAME = {"folder": "area"}
+MENTION = re.compile(r"((?:[A-Za-z0-9_.-]+/)*\.dev/[A-Za-z0-9_.-]+\.json|Actors/[A-Za-z0-9-]+\.md)(?:#([A-Za-z0-9_-]+))?")
 REFERENCE_FIELDS = {"blocks", "blocked", "realizedBy", "items", "subject", "scope", "partOf", "relationships"}
 
 
@@ -98,6 +103,23 @@ class Converter:
                 out[key] = item[key]
         return out
 
+    def mentions(self, node):
+        """A path to a `.dev` file or an actor file, written in a text, as the zspace reference to that document or record."""
+        def ref(match):
+            path = match.group(1)
+            if path.startswith("Actors/"):
+                return ".#actor/" + Path(path).stem
+            if path not in self.key:
+                return match.group(0)
+            return "{}#{}".format(*self.key[path]) + (f"/{match.group(2)}" if match.group(2) else "")
+        if isinstance(node, str):
+            return MENTION.sub(ref, node)
+        if isinstance(node, list):
+            return [self.mentions(x) for x in node]
+        if isinstance(node, dict):
+            return {k: self.mentions(v) for k, v in node.items()}
+        return node
+
     def walk(self, node, under=None):
         if isinstance(node, list):
             return [self.walk(x, under) for x in node]
@@ -161,7 +183,8 @@ def actors(root, converter):
         goals = section("What they want from the system")
         title = re.search(r"^# (.+)$", text, re.M).group(1).strip()
         found = sources_in(evidence) or [{"path": f"Actors/{path.name}", "symbol": title}]
-        record = {"id": path.stem, "name": title, "description": (goals[0] if goals else title)[:300], "sources": found,
+        who = (kind[:1].upper() + kind[1:]).strip() or "Actor"
+        record = {"id": path.stem, "name": title, "description": f"{who}. Evidence: {evidence}" if evidence else f"{who}.", "sources": found,
                   "actorKind": "external-system" if "system" in kind else ("agent" if "agent" in kind else "person"), "goals": goals or [title]}
         for field, heading in (("reach", "How they reach it"), ("notToBeConfusedWith", "Not to be confused with")):
             if section(heading):
@@ -195,13 +218,35 @@ def rename_unknown_fields(doc, owner):
                     target[f"x-{owner}-{name}"] = target.pop(name)
 
 
-def generate(root, name, prefix="", owner=None):
+MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def unlink(node, root):
+    """The text of a Markdown link to a `.dev` file or an actor file, in place of the link."""
+    def plain(match):
+        target = match.group(2).split("#")[0]
+        inside = re.search(r"(^|/)\.dev/[^/]+\.json$", target) or re.search(r"(^|/)Actors/[^/]+\.md$", target) or (
+            "/" not in target and target.endswith(".md") and Path(root, "Actors", target).is_file())
+        return match.group(1) if inside else match.group(0)
+    if isinstance(node, str):
+        return MARKDOWN_LINK.sub(plain, node)
+    if isinstance(node, list):
+        return [unlink(x, root) for x in node]
+    if isinstance(node, dict):
+        return {k: unlink(v, root) for k, v in node.items()}
+    return node
+
+
+def generate(root, name, prefix="", owner=None, description=None):
     files = {p: without_prefix(d, prefix) for p, d in read_dev_files(Path(root)).items()}
     converter = Converter(files)
-    documents = list(converter.documents()) + actors(root, converter)
+    documents = [converter.mentions(unlink(d, root)) for d in list(converter.documents()) + actors(root, converter)]
     for doc in documents:
         rename_unknown_fields(doc, owner)
-    return {"$schema": ENTRY["$id"], "zspace": 1, "draft": ENTRY["properties"]["draft"]["const"], "name": name}, documents
+    header = {"$schema": ENTRY["$id"], "zspace": 1, "draft": ENTRY["properties"]["draft"]["const"], "name": name}
+    if description:
+        header["description"] = description
+    return header, documents
 
 
 def write(path, value):
@@ -212,13 +257,13 @@ def write(path, value):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     option = lambda name: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else ""
-    prefix, owner = option("--prefix"), option("--owner")
-    for value in (prefix, owner):
+    prefix, owner, description = option("--prefix"), option("--owner"), option("--description")
+    for value in (prefix, owner, description):
         if value:
             args.remove(value)
     if len(args) != 3:
         sys.exit(__doc__)
-    header, documents = generate(args[0], args[1], prefix, owner or None)
+    header, documents = generate(args[0], args[1], prefix, owner or None, description or None)
     output = Path(args[2])
     if "--directory" in sys.argv:
         for doc in documents:

@@ -1,0 +1,1269 @@
+{
+  "kind": "use-case",
+  "title": "What a reader does with the browser",
+  "description": "Each thing a reader sets out to do, step by step, with what happens when it goes another way.",
+  "sources": [
+    {
+      "path": "index.html",
+      "symbol": "load"
+    },
+    {
+      "path": "index.html",
+      "symbol": "route"
+    },
+    {
+      "path": "index.html",
+      "symbol": "openTokenPanel"
+    },
+    {
+      "path": "index.html",
+      "symbol": "select"
+    },
+    {
+      "path": "index.html",
+      "symbol": "focusPart"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showWaiting"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showSignIn"
+    }
+  ],
+  "entities": [
+    {
+      "id": "browse-repository",
+      "name": "Open a repository and find a folder",
+      "description": "A reader gives an address and reaches the folder they want to read.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "parseAddress"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showTree"
+        },
+        {
+          "path": "index.html",
+          "symbol": "route"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "See a repository's views and knowledge, folder by folder.",
+      "preconditions": [
+        "The page is open in a browser that can reach the repository's host."
+      ],
+      "postconditions": [
+        "A folder is shown, and the address names it, so it can be shared or bookmarked."
+      ],
+      "flow": [
+        {
+          "id": "give-address",
+          "actor": "Reader",
+          "action": "Gives the address of a GitHub or GitLab repository, a branch, tag or commit, or a folder, on the landing page; or opens a link that carries one.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "parseAddress"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "split",
+          "actor": "Browser",
+          "action": "Splits the address into the host, the repository, the ref and the folder.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "parseAddress"
+            },
+            {
+              "path": "index.html",
+              "symbol": "resolveRef"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "list",
+          "actor": "Browser",
+          "action": "Lists the repository's files at the ref. If the root has a .cyberspace-explorer folder it keeps that folder's .json files under the folder; otherwise it keeps the .dev/*.json files under the folder.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "github"
+            },
+            {
+              "path": "index.html",
+              "symbol": "gitlab"
+            },
+            {
+              "path": "index.html",
+              "symbol": "load"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "read",
+          "actor": "Browser",
+          "action": "Reads every file, twelve at a time, keeps the ones whose kind it knows and sorts each folder's files by kind.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "load"
+            },
+            {
+              "path": "index.html",
+              "symbol": "pool"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "show",
+          "actor": "Browser",
+          "action": "Shows the folder tree and the folder the address names, or the shallowest folder, with its first kind of view open.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showTree"
+            },
+            {
+              "path": "index.html",
+              "symbol": "route"
+            },
+            {
+              "path": "index.html",
+              "symbol": "showFolder"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "filter",
+          "actor": "Reader",
+          "action": "Narrows the tree by typing part of a folder's name, a view's title, or the name or ID of something in it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showTree"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "pick-folder",
+          "actor": "Reader",
+          "action": "Opens a folder from the tree, from the chips under Inside, or from the crumbs above its name.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showFolder"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "pick-kind",
+          "actor": "Reader",
+          "action": "Opens the tab for the kind of view they want; the same kind stays open as they move between folders that have it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "selectKind"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "split",
+          "condition": "The address is not http or https, or names no repository.",
+          "outcome": "The landing page stays, and the status line says what is wrong with the address.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "parseAddress"
+            }
+          ]
+        },
+        {
+          "atStep": "list",
+          "condition": "The host refuses, or has no such repository or ref.",
+          "outcome": "The status line says why, and offers what could help: on the Worker, for a GitHub repository, Sign in with GitHub or Include private repositories; otherwise Add a token.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "getJson"
+            },
+            {
+              "path": "index.html",
+              "symbol": "tokenOffer"
+            }
+          ]
+        },
+        {
+          "atStep": "list",
+          "condition": "No .dev/*.json file (or .cyberspace-explorer/*.json file, where the root has that folder) is under the folder.",
+          "outcome": "The status line says so, and that the skills describe how to add them.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "load"
+            }
+          ]
+        },
+        {
+          "atStep": "list",
+          "condition": "GitHub cuts the tree short because the repository is too large.",
+          "outcome": "The folders found are shown, and the status line warns that some may be missing.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "load"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "A file can't be read, or is of a kind the page doesn't know.",
+          "outcome": "It is left out, and the status line names it and why.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "load"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "The drawing library doesn't load.",
+          "outcome": "Every view is shown as its tables, and the status line says so.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "drawDiagram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add-token",
+      "name": "Add a token for a private repository",
+      "description": "A reader gives the browser their own access token so it can read a repository the host does not show to everyone.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "openTokenPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "saveToken"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenScope"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "Read a private repository, or one behind GitHub's hourly limit.",
+      "preconditions": [
+        "The reader has an access token that can read the repository: on GitHub, fine-grained with Contents: read; on GitLab, with read_api.",
+        "The repository is not on GitHub, or the page is not served by a Worker that signs readers in; there, a GitHub refusal offers sign-in instead (sign-in-with-github)."
+      ],
+      "postconditions": [
+        "The token is kept in this tab, or in this browser if they asked, under the scope they chose.",
+        "Every request to that host carries it; no request to any other host does."
+      ],
+      "flow": [
+        {
+          "id": "refuse",
+          "actor": "Browser",
+          "action": "Says why the host refused, and puts Add a token after the message.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "getJson"
+            },
+            {
+              "path": "index.html",
+              "symbol": "tokenOffer"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "open-panel",
+          "actor": "Reader",
+          "action": "Opens the token panel from that button, or from the Tokens button in the bar.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "openTokenPanel"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "paste",
+          "actor": "Reader",
+          "action": "Pastes the token, chooses what it is for (every repository on the host, everything under an owner or group, or only this repository) and whether to keep it after the tab closes.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "openTokenPanel"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "save",
+          "actor": "Browser",
+          "action": "Keeps the token under that scope, replacing any other for it, and reloads.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "saveToken"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "use",
+          "actor": "Browser",
+          "action": "Sends the token with every request to the repository's host, choosing the narrowest scope that covers the repository.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "tokenScope"
+            },
+            {
+              "path": "index.html",
+              "symbol": "auth"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "paste",
+          "condition": "Nothing is pasted.",
+          "outcome": "Save closes the panel and nothing changes.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "openTokenPanel"
+            }
+          ]
+        },
+        {
+          "atStep": "save",
+          "condition": "The browser won't store anything.",
+          "outcome": "The status line says the token can't be kept, so it can't be used.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "saveToken"
+            }
+          ]
+        },
+        {
+          "atStep": "use",
+          "condition": "The host refuses the token.",
+          "outcome": "The status line names the scope whose token was refused and says it may be wrong, expired or for another account, and offers Replace or add a token.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "getJson"
+            }
+          ]
+        },
+        {
+          "atStep": "use",
+          "condition": "The token is for another account that can't see this repository.",
+          "outcome": "The status line suggests adding a narrower token for it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "getJson"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sign-in-with-github",
+      "name": "Sign in with GitHub and open my repository",
+      "description": "A reader signs in with GitHub on cyberspace-explorer.com and opens one of their own repositories, private ones included.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showSignIn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "signInUrl"
+        },
+        {
+          "path": "index.html",
+          "symbol": "loadMyRepos"
+        },
+        {
+          "path": "index.html",
+          "symbol": "setupCombo"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "Read their own repositories, private ones included, without making or pasting a token.",
+      "preconditions": [
+        "The page is served by its Worker with sign-in set up (/auth/me says configured).",
+        "The reader has a GitHub account."
+      ],
+      "postconditions": [
+        "The Worker holds a session for the reader in a sealed cookie, for 7 days, and the page never sees their token.",
+        "The repository chosen is open, read through the Worker."
+      ],
+      "flow": [
+        {
+          "id": "offer",
+          "participantKind": "system",
+          "actor": "Browser",
+          "action": "Asks the Worker who is signed in, and shows Sign in with GitHub (optional) with a box to include private repositories.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "detectService"
+            },
+            {
+              "path": "index.html",
+              "symbol": "showSignIn"
+            }
+          ]
+        },
+        {
+          "id": "choose",
+          "participantKind": "actor",
+          "actor": "Reader",
+          "actorRef": ".#actor/reader",
+          "action": "Ticks include my private repositories if they want them, and presses Sign in with GitHub.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "signInUrl"
+            }
+          ]
+        },
+        {
+          "id": "authorize",
+          "participantKind": "actor",
+          "actor": "Reader",
+          "actorRef": ".#actor/reader",
+          "action": "Authorizes the app at GitHub, where the Worker has sent them.",
+          "sources": [
+            {
+              "path": "worker/app.js",
+              "symbol": "start"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "participantKind": "system",
+          "actor": "Browser",
+          "action": "Comes back to the landing page signed in: it says who they are and fills the address box's drop-down with their repositories.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showSignIn"
+            },
+            {
+              "path": "index.html",
+              "symbol": "loadMyRepos"
+            },
+            {
+              "path": "index.html",
+              "symbol": "setupCombo"
+            }
+          ]
+        },
+        {
+          "id": "pick",
+          "participantKind": "actor",
+          "actor": "Reader",
+          "actorRef": ".#actor/reader",
+          "action": "Types part of a name to narrow the list and picks a repository.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "setupCombo"
+            },
+            {
+              "path": "index.html",
+              "symbol": "filterText"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "participantKind": "system",
+          "actor": "Browser",
+          "action": "Opens it, listing and reading GitHub through the Worker.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "githubApi"
+            },
+            {
+              "path": "index.html",
+              "symbol": "viaService"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "authorize",
+          "condition": "The reader cancels at GitHub.",
+          "outcome": "The landing page says GitHub sign-in was cancelled.",
+          "sources": [
+            {
+              "path": "worker/app.js",
+              "symbol": "callback"
+            },
+            {
+              "path": "index.html",
+              "symbol": "showSignIn"
+            }
+          ]
+        },
+        {
+          "atStep": "authorize",
+          "condition": "The sign-in can't be finished: the state doesn't match, it took more than 10 minutes, or GitHub gives no token.",
+          "outcome": "The landing page says GitHub sign-in didn't work, and offers it again.",
+          "sources": [
+            {
+              "path": "worker/app.js",
+              "symbol": "callback"
+            },
+            {
+              "path": "index.html",
+              "symbol": "showSignIn"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "The repository is private and the reader signed in without private repositories.",
+          "outcome": "The status line says GitHub can't see it with this sign-in, and offers Include private repositories.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "getJson"
+            },
+            {
+              "path": "index.html",
+              "symbol": "tokenOffer"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "GitHub no longer accepts the reader's token.",
+          "outcome": "The Worker ends the session, and the status line asks them to sign in again.",
+          "sources": [
+            {
+              "path": "worker/app.js",
+              "symbol": "proxy"
+            },
+            {
+              "path": "index.html",
+              "symbol": "getJson"
+            }
+          ]
+        },
+        {
+          "atStep": "offer",
+          "condition": "The page is not served by the Worker, or its sign-in is not set up.",
+          "outcome": "Sign in with GitHub opens a field for a personal access token instead, kept in this browser for github.com.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showSignIn"
+            },
+            {
+              "path": "index.html",
+              "symbol": "detectService"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inspect-part",
+      "name": "Find out about a part of a drawing",
+      "description": "A reader learns what one part of a diagram, use case or journey is, what it touches, and where it leads.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "wire"
+        },
+        {
+          "path": "index.html",
+          "symbol": "select"
+        },
+        {
+          "path": "index.html",
+          "symbol": "drill"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "Understand a part and move to what is around or inside it.",
+      "preconditions": [
+        "A folder with a drawn view is open on that view's tab."
+      ],
+      "postconditions": [
+        "The part's inspector is open, or the folder it stands for is."
+      ],
+      "flow": [
+        {
+          "id": "hover",
+          "actor": "Reader",
+          "action": "Points at a part or a line.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "wire"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "light",
+          "actor": "Browser",
+          "action": "Lights the part and its neighbours, fades the rest, and shows a tooltip saying what it is and what a click will do.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "lightPart"
+            },
+            {
+              "path": "index.html",
+              "symbol": "showTip"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "click",
+          "actor": "Reader",
+          "action": "Clicks the part, or presses Enter or Space on it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "wire"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "inspect",
+          "actor": "Browser",
+          "action": "Pins the part and opens the inspector with everything the view says about it, its neighbours as links.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "select"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "follow",
+          "actor": "Reader",
+          "action": "Follows a neighbour in the inspector, or a row in the tables under the drawing.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "select"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "move",
+          "actor": "Browser",
+          "action": "Brings that part into view, pins it and pulses it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "select"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "click",
+          "condition": "The part has a round badge: it stands for a folder with views of its own.",
+          "outcome": "The part grows into the page and that folder opens.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "drill"
+            },
+            {
+              "path": "index.html",
+              "symbol": "navFor"
+            }
+          ]
+        },
+        {
+          "atStep": "hover",
+          "condition": "The drawing is larger than its frame and the reader drags it.",
+          "outcome": "It pans; the click that ends the drag selects nothing.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "camera"
+            }
+          ]
+        },
+        {
+          "atStep": "inspect",
+          "condition": "The reader presses Escape, the close button or the empty drawing.",
+          "outcome": "The inspector closes and the drawing rests.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "closeInspector"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "follow-knowledge",
+      "name": "Read a folder's knowledge and follow a link",
+      "description": "A reader reads the knowledge files of a folder and follows a record's link to another.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "knowledgePanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "recordCard"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pathLink"
+        },
+        {
+          "path": "index.html",
+          "symbol": "focusPart"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "Read what a folder knows about itself, and what it points to.",
+      "preconditions": [
+        "The folder has at least one knowledge file."
+      ],
+      "postconditions": [
+        "The record linked to is in view."
+      ],
+      "flow": [
+        {
+          "id": "open-tab",
+          "actor": "Reader",
+          "action": "Opens the Knowledge tab.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "selectKind"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "group",
+          "actor": "Browser",
+          "action": "Shows the files grouped as the catalogue groups them, and each record as a card: title, status and evidence badges, ID, summary, details, its own fields, origin, relationships, sources and links.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "knowledgePanel"
+            },
+            {
+              "path": "index.html",
+              "symbol": "recordCard"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "link",
+          "actor": "Reader",
+          "action": "Follows a relationship or a link in the details to another knowledge file.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "pathLink"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "land",
+          "actor": "Browser",
+          "action": "Opens that folder on its Knowledge tab, scrolls to the record and flashes it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "focusPart"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "link",
+          "condition": "The path is not a .dev file the page read, nor a folder it shows.",
+          "outcome": "It opens on the repository's host in a new tab.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "pathLink"
+            }
+          ]
+        },
+        {
+          "atStep": "link",
+          "condition": "The record the link names isn't in the file.",
+          "outcome": "The link goes to the file, and the missing ID is shown after it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "pathLink"
+            }
+          ]
+        },
+        {
+          "atStep": "link",
+          "condition": "The path is a view, not a knowledge file.",
+          "outcome": "That view's tab opens, scrolled to it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "pathLink"
+            },
+            {
+              "path": "index.html",
+              "symbol": "focusPart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "see-waiting",
+      "name": "See what is waiting",
+      "description": "A reader looks at every open decision and blocker in the repository at once.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "waitingRecords"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWaiting"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "Know what waits on whom, and what it holds up.",
+      "preconditions": [
+        "The repository has a decision with status open, or a blocker that is not resolved, done, closed, removed, unblocked or cancelled."
+      ],
+      "postconditions": [
+        "The record the reader chose is shown in its folder."
+      ],
+      "flow": [
+        {
+          "id": "count",
+          "actor": "Browser",
+          "action": "Shows Waiting above the tree, with how many records wait.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showWaitingLink"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "open",
+          "actor": "Reader",
+          "action": "Opens Waiting.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "route"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "tables",
+          "actor": "Browser",
+          "action": "Shows two tables: open decisions (folder, who it waits on, what it blocks, context) and blockers (folder, who can unblock it, what it blocks, when it is unblocked).",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showWaiting"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "pick",
+          "actor": "Reader",
+          "action": "Opens a record from either table.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "recordHash"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "count",
+          "condition": "Nothing is waiting.",
+          "outcome": "There is no Waiting link.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showWaitingLink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walk-to-part",
+      "name": "Walk to a part and read it",
+      "description": "A reader in Cyberspace goes down from a city to eye level by one of its parts, walks among the parts round it, and reads them.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "walkTo"
+        },
+        {
+          "path": "index.html",
+          "symbol": "enterStreet"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceRig"
+        },
+        {
+          "path": "index.html",
+          "symbol": "streetFrame"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "See a part from where it stands, with what it depends on in front of them, and read it and its neighbours.",
+      "preconditions": [
+        "A city of a drawn view stands in Cyberspace (#<folder>|view:<file>|~space:city, or a part's focus with it)."
+      ],
+      "postconditions": [
+        "The part the reader chose is selected and its inspector open; the address names it in the street, and Esc takes them back up to the city."
+      ],
+      "flow": [
+        {
+          "id": "select",
+          "actor": "Reader",
+          "action": "Selects a part of the city.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spaceSelect"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "offer",
+          "actor": "Browser",
+          "action": "Lights its traces and raises them as arcs, opens the inspector with Walk to <name> at its foot, and turns the view toward the part, which comes to the centre of the room beside the inspector.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spaceInspect"
+            },
+            {
+              "path": "index.html",
+              "symbol": "spaceLook"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "walk",
+          "actor": "Reader",
+          "action": "Presses Walk to <name>.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "walkTo"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "arrive",
+          "actor": "Browser",
+          "action": "Flies the eye down to 1.7 units above the ground, 12 units from the part across the layout's flow, looking up at it, and puts the breadcrumb, the key hints, the map and a crosshair where the legend and camera controls were.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "enterStreet"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetPose"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetOn"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetHud"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "move",
+          "actor": "Reader",
+          "action": "Walks with W A S D, looks by dragging, rises with Space, or clicks the map.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spaceRig"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetGo"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "keep",
+          "actor": "Browser",
+          "action": "Moves the eye at the same pace whatever the frame rate, sliding along towers and stepping onto plates, and keeps the map, the breadcrumb and the status line saying where it is.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "walkStep"
+            },
+            {
+              "path": "index.html",
+              "symbol": "groundAt"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetFrame"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetSay"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "hover",
+          "actor": "Reader",
+          "action": "Points at a part nearby.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spacePointer"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "card",
+          "actor": "Browser",
+          "action": "Shows the hover card beside its top: its name, what it does and how many traces it has.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "streetHover"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetCard"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "read",
+          "actor": "Reader",
+          "action": "Clicks a part, or presses Enter on the one under the crosshair.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spacePointer"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "inspect",
+          "actor": "Browser",
+          "action": "Selects it and opens the inspector with what Flat says about it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spaceSelect"
+            },
+            {
+              "path": "index.html",
+              "symbol": "spaceInspect"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "walk",
+          "condition": "Nothing is selected, and the reader presses Walk in the camera controls.",
+          "outcome": "The eye goes down by the middle of the city.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "walkTo"
+            },
+            {
+              "path": "index.html",
+              "symbol": "streetPose"
+            }
+          ]
+        },
+        {
+          "atStep": "walk",
+          "condition": "The reader opens a street address directly.",
+          "outcome": "The city stands and the eye is put there at once.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spaceScene"
+            },
+            {
+              "path": "index.html",
+              "symbol": "enterStreet"
+            }
+          ]
+        },
+        {
+          "atStep": "arrive",
+          "condition": "The place 12 units out is inside a tower.",
+          "outcome": "The eye stands a unit further out at a time until it is clear.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "streetPose"
+            }
+          ]
+        },
+        {
+          "atStep": "arrive",
+          "condition": "The reader prefers reduced motion.",
+          "outcome": "The eye is put there at once; walking still moves, because the reader drives it.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "spaceRig"
+            }
+          ]
+        },
+        {
+          "atStep": "move",
+          "condition": "The reader presses Esc.",
+          "outcome": "The selection clears; pressed again, the eye rises back to the city's orbit, and once more to the folder's tower.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "riseToCity"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#user-journey",
+      "relationship": "The journeys these use cases make up."
+    },
+    {
+      "ref": ".#feature",
+      "relationship": "The features each step uses."
+    },
+    {
+      "ref": ".#The page",
+      "relationship": "Every state the page passes through while a repository opens."
+    },
+    {
+      "ref": "worker#operation",
+      "relationship": "The Worker's routes the sign-in steps go through."
+    }
+  ]
+}
