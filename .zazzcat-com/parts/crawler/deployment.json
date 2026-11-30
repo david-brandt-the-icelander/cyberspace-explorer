@@ -39,7 +39,7 @@
       "id": "crawler",
       "name": "cyberspace-crawler Worker",
       "kind": "process",
-      "description": "No route; woken every ten minutes and by the scan queue."
+      "description": "No route (workers_dev and preview URLs off); woken every ten minutes and by the scan queue."
     },
     {
       "id": "explorer",
@@ -57,7 +57,7 @@
       "id": "r2",
       "name": "R2 cyberspace",
       "kind": "database",
-      "description": "Indexes, views, collected metadata, cached bodies."
+      "description": "Indexes, zspaces, collected metadata, AI readings, cached bodies."
     },
     {
       "id": "queue",

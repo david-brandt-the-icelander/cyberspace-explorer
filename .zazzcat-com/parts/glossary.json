@@ -13,9 +13,9 @@
     {
       "id": "view",
       "title": "View",
-      "summary": "A file that describes a folder's architecture or behavior: one of the four diagrams or five behavior views.",
+      "summary": "A document that describes an area's architecture or behavior: one of the four diagrams or six behavior views.",
       "notToBeConfusedWith": [
-        "Knowledge file"
+        "Knowledge document"
       ]
     },
     {
@@ -26,25 +26,47 @@
     {
       "id": "behavior-view",
       "title": "Behavior view",
-      "summary": "A use case, user journey, capability, feature or operation view; the first two are drawn, the rest written out."
+      "summary": "A use case, user journey, capability, feature, operation or actor view; the first two are drawn, the rest written out."
     },
     {
       "id": "knowledge-file",
-      "title": "Knowledge file",
-      "summary": "A file of one of the catalogue's twenty-five kinds (vision, backlog, decisions and the rest), shown as cards under the Knowledge tab.",
+      "title": "Knowledge document",
+      "summary": "A document of one of the standard's twenty-five knowledge kinds (vision, backlog, decisions and the rest), shown as cards under the Knowledge tab.",
       "notToBeConfusedWith": [
         "View"
+      ],
+      "aliases": [
+        "Knowledge file"
+      ]
+    },
+    {
+      "id": "folder",
+      "title": "Folder",
+      "summary": "An area of the zspace, as the page names it: the tree at the left lists them, the address after # names one, and the root area is the empty folder.",
+      "aliases": [
+        "Area"
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "normFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showTree"
+        }
       ]
     },
     {
       "id": "kind",
       "title": "Kind",
-      "summary": "What a file is: component, feature, backlog and so on. Each view kind has its own colour and icon; all knowledge kinds share one."
+      "summary": "What a document is: component, feature, backlog and so on. Each view kind has its own colour and icon; all knowledge kinds share one."
     },
     {
       "id": "record",
       "title": "Record",
-      "summary": "One entry in a knowledge file, shown as a card. The schemas call it an entity.",
+      "summary": "One entry in a knowledge document, shown as a card. The standard keeps a document's records in its `entities`.",
       "aliases": [
         "entity"
       ]
@@ -208,7 +230,7 @@
     {
       "id": "floor",
       "title": "Floor",
-      "summary": "One document in a folder tower: a thin glass slab in its kind's colour, labelled with its kind and title, carrying on its top its kind and title, its file and what it holds, in glowing monospace: a drawn view's parts, a written view's cards or a knowledge file's records."
+      "summary": "One document in a folder tower: a thin glass slab in its kind's colour, labelled with its kind and title, carrying on its top its kind and title, its file and what it holds, in glowing monospace: a drawn view's parts, a written view's cards or a knowledge document's records."
     },
     {
       "id": "pulled-out-floor",
@@ -275,7 +297,7 @@
     {
       "id": "worker",
       "title": "Worker",
-      "summary": "The Cloudflare Worker in worker/ that serves the page at cyberspace-explorer.com and signs readers in with GitHub.",
+      "summary": "The Cloudflare Worker in worker/ that serves the page at cyberspace-explorer.com, signs readers in with GitHub, and serves the crawler's views and admin page.",
       "notToBeConfusedWith": [
         "Page"
       ]
@@ -283,7 +305,7 @@
     {
       "id": "sign-in",
       "title": "Sign-in",
-      "summary": "Signing in with GitHub: through the Worker's OAuth flow where it is set up, or by pasting a GitHub token where it is not. Optional; it lets the page read the reader's private repositories and list their repositories.",
+      "summary": "Signing in with GitHub: through the Worker's OAuth flow where it is set up, or by pasting a GitHub token where it is not. Optional; it lets the page read the reader's private repositories and list their repositories. It is not the icelander.net sign-in that says who the reader is (decision identity-sign-in).",
       "notToBeConfusedWith": [
         "Token"
       ]

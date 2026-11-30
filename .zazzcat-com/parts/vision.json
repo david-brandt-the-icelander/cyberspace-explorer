@@ -18,7 +18,7 @@
         "Running or measuring the system it shows.",
         "Hosts other than GitHub and GitLab."
       ],
-      "details": "The methodology's own words: software development in an age where AI has taken the driver's seat, and humans have become the tour guides. The knowledge catalogue names the browser as how people read what agents keep.",
+      "details": "The methodology's own words: software development in an age where AI has taken the driver's seat, and humans have become the tour guides. The knowledge README names viewers such as the zspace-explorer as how people read what agents keep.",
       "origin": {
         "kind": "document",
         "reference": "README.md"
@@ -31,7 +31,7 @@
         },
         {
           "path": "Meta/Agents/Knowledge/README.md",
-          "symbol": "Knowledge files"
+          "symbol": "Knowledge"
         }
       ]
     }

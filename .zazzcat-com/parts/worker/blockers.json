@@ -13,11 +13,14 @@
       "since": "2026-11-21",
       "blocked": [
         {
-          "ref": "worker#decisions/admin-door",
+          "ref": "worker#feature/admin-page",
           "description": "/admin and its API refuse everyone until the role exists."
+        },
+        {
+          "ref": "worker#decisions/admin-door"
         }
       ],
-      "evidenceStatus": "source-verified",
+      "evidenceStatus": "documented",
       "sources": [
         {
           "path": "worker/space.js",
@@ -25,6 +28,38 @@
         },
         {
           "path": "crawler/README.md",
+          "symbol": "Setting it up once (the owner)"
+        }
+      ],
+      "details": "That the Worker asks for `explorer:admin` is checked against `worker/space.js`; that icelander.net's login service doesn't define it yet is what `crawler/README.md` says, and can't be checked from this repository."
+    },
+    {
+      "id": "require-sign-in-off",
+      "title": "The sign-in through icelander.net is off until its login service is deployed",
+      "summary": "REQUIRE_SIGN_IN is \"false\" in wrangler.jsonc, so the page, /api/space and the GitHub routes are open; it is to be set to \"true\" once icelander.net's accounts Worker is deployed with the app explorer.",
+      "status": "open",
+      "cause": "Every merge to main deploys this Worker, and with REQUIRE_SIGN_IN on and no login service to ask nobody could get in (the sign-in fails closed). The login service is in another repository, and deploying it is the owner's.",
+      "unblockWhen": "icelander.net's accounts Worker is deployed with the app explorer (callback https://cyberspace-explorer.com/identity/auth/callback, migrations 0002 and 0003); then REQUIRE_SIGN_IN is set to \"true\" in wrangler.jsonc and deployed (README.md, \"Setting it up once\", step 0).",
+      "canUnblock": "owner",
+      "since": "2026-11-21",
+      "blocked": [
+        {
+          "ref": "worker#feature/reader-identity",
+          "description": "The gate is built and tested, but off."
+        },
+        {
+          "ref": ".#decisions/identity-sign-in"
+        }
+      ],
+      "evidenceStatus": "documented",
+      "details": "That the var is `\"false\"` and why is checked against `wrangler.jsonc`; whether the login service has been deployed can't be checked from this repository.",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "REQUIRE_SIGN_IN"
+        },
+        {
+          "path": "README.md",
           "symbol": "Setting it up once (the owner)"
         }
       ]

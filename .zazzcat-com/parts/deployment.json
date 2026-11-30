@@ -1,7 +1,7 @@
 {
   "kind": "deployment",
-  "title": "Where the browser runs",
-  "description": "A page served by a Worker at cyberspace-explorer.com that runs in the reader's browser and reads public repositories straight from their hosts; for a reader signed in with GitHub, it reads GitHub through the Worker, which holds their token. A second Worker, the crawler, explores websites and repositories into a database and bucket the first serves from.",
+  "title": "Where the page runs",
+  "description": "A page served by a Worker at cyberspace-explorer.com that runs in the reader's browser and reads public repositories straight from their hosts; for a reader signed in with GitHub, it reads GitHub through the Worker, which holds their token. A second Worker, the crawler, explores websites and repositories into a database and bucket the first serves from. The VS Code extension runs the same page in a webview (vscode#deployment).",
   "sources": [
     {
       "path": "index.html",
@@ -34,6 +34,10 @@
     {
       "path": "crawler/wrangler.jsonc",
       "symbol": "queues"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "symbol": "services"
     }
   ],
   "nodes": [
@@ -54,8 +58,8 @@
       "id": "storage",
       "name": "Browser storage",
       "kind": "database",
-      "description": "sessionStorage and localStorage, holding the reader's tokens under cyberspace-explorer.tokens.",
-      "condition": "a token has been saved"
+      "description": "sessionStorage and localStorage: the reader's tokens under cyberspace-explorer.tokens, the theme chosen, and Cyberspace's history and bookmarks.",
+      "condition": "the reader saves a token, chooses a theme or visits Cyberspace"
     },
     {
       "id": "site",
@@ -67,7 +71,7 @@
       "id": "worker",
       "name": "cyberspace-explorer Worker",
       "kind": "process",
-      "description": "Serves the page, and the GitHub sign-in and the read-only door to GitHub's API when its secrets are set."
+      "description": "Serves the page, the GitHub sign-in and the read-only door to GitHub's API when its secrets are set, the crawler's data at /api/space, and /admin."
     },
     {
       "id": "cookies",
@@ -129,6 +133,13 @@
       "kind": "database",
       "description": "D1 cyberspace, R2 cyberspace and the queue cyberspace-scans, bound to both Workers.",
       "condition": "the owner has created them"
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net's login service",
+      "kind": "external-service",
+      "description": "The accounts Worker at icelander.net/accounts, reached through the service binding ACCOUNTS: who a reader is, and their roles.",
+      "condition": "REQUIRE_SIGN_IN is \"true\", or someone opens /admin"
     }
   ],
   "artifacts": [
@@ -182,19 +193,19 @@
       "from": "page",
       "to": "github-raw",
       "kind": "connects-to",
-      "description": "Reads each .dev file when no token covers the repository and the reader is not signed in."
+      "description": "Reads the entry document and each document of the zspace when no token covers the repository and the reader is not signed in."
     },
     {
       "from": "page",
       "to": "gitlab",
       "kind": "connects-to",
-      "description": "Lists the project and reads each .dev file."
+      "description": "Lists the project and reads the entry document and each document of the zspace."
     },
     {
       "from": "page",
       "to": "storage",
       "kind": "connects-to",
-      "description": "Reads and writes the reader's tokens."
+      "description": "Reads and writes the reader's tokens, the theme chosen, and Cyberspace's history and bookmarks."
     },
     {
       "from": "site",
@@ -212,7 +223,7 @@
       "from": "page",
       "to": "worker",
       "kind": "connects-to",
-      "description": "Asks /auth/me on load; signed in, lists and reads GitHub through /api/github over HTTPS."
+      "description": "Asks /auth/me on load; signed in, lists and reads GitHub through /api/github; for a website, reads the crawler's views through /api/space and posts approach. Over HTTPS."
     },
     {
       "from": "worker",
@@ -255,6 +266,24 @@
       "to": "crawler",
       "kind": "hosts",
       "description": "Runs the crawler beside the explorer's Worker."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Through the service binding ACCOUNTS."
+    },
+    {
+      "from": "admin-browser",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Signs in to icelander.net, which sends the admin back with the cookie explorer_identity."
+    },
+    {
+      "from": "browser",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Signs the reader in to icelander.net when the Worker requires it (REQUIRE_SIGN_IN)."
     }
   ]
 }

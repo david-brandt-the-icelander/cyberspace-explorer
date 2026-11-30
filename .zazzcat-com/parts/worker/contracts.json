@@ -39,7 +39,7 @@
         "For a signed-in reader, GET on user, user/repos, repos/<owner>/<repo>, its git/trees/<ref> and its contents/<path> answers as api.github.com would for that reader, query string included.",
         "Accept: application/vnd.github.raw is passed on, so a file can be read raw.",
         "x-ratelimit-remaining and x-ratelimit-reset are passed on.",
-        "401 means no session, or a session GitHub no longer accepts."
+        "401 means no GitHub session, a session GitHub no longer accepts, or, with REQUIRE_SIGN_IN on, no icelander.net sign-in."
       ],
       "compatibility": "A path the page starts using must be added to ALLOWED in the same change.",
       "evidenceStatus": "source-verified",
@@ -75,6 +75,7 @@
         "GET /auth/github/start takes return, a path in the app, and private=1 to ask for private repositories.",
         "The callback is <PUBLIC_ORIGIN>/auth/github/callback.",
         "A sign-in ends at the return path, or with ?signin=denied when the reader cancelled at GitHub, or at /?signin=failed.",
+        "With REQUIRE_SIGN_IN on, a start without an icelander.net sign-in goes there first and comes back to the start.",
         "POST /auth/sign-out from the app's origin signs out."
       ],
       "compatibility": "Moving the callback means registering the new address on the OAuth App first.",
@@ -104,11 +105,12 @@
       "summary": "What /admin calls to read and change the crawler's list and settings.",
       "contractType": "http-api",
       "consumers": [
-        "worker/admin.html"
+        "worker/admin.html",
+        "The admins (.#actor/admin)"
       ],
       "guarantees": [
         "GET state answers { user: { name, email }, settings, addresses } with each address's scan state; user is the admin signed in to icelander.net.",
-        "PUT settings takes default_interval_minutes (15 to 525600), default_max_stale_minutes, pages_per_scan (1 to 500) and ai_enabled (0 or 1) as whole numbers; anything else is a 400.",
+        "PUT settings takes default_interval_minutes (15 to 525600), default_max_stale_minutes (1 to 5256000), pages_per_scan (1 to 500) and ai_enabled (0 or 1) as whole numbers; anything else is a 400.",
         "POST addresses takes { url, label?, intervalMinutes?, maxStaleMinutes? }, normalizes the URL, answers 201 and queues a first scan, or 409 for an address already listed.",
         "PATCH addresses/<id> changes label, enabled, intervalMinutes or maxStaleMinutes; POST addresses/<id>/rescan queues a scan unless one is queued; DELETE addresses/<id> removes it and everything collected for it.",
         "401 without an icelander.net sign-in, 403 for a user without the role explorer:admin or a change from another origin, 503 when the crawler's bindings are missing."
@@ -137,9 +139,10 @@
       "guarantees": [
         "GET /api/space?url=<address> answers { id, url, kind, label, status, source, scannedAt, stale, paths, staleViews, needsAi, head } for an enabled address, and 404 for any other.",
         "GET /api/space/<id>/files/<path> answers a view file of an enabled address; a path with an empty, . or .. segment, or not ending in .json, is a 400.",
-        "POST /api/space/<id>/approach answers { stale, rescanning }, queues a rescan only when the address is stale and not already queued, and only from the explorer's own origin."
+        "POST /api/space/<id>/approach answers { stale, rescanning }, queues a rescan only when the address is stale and not already queued, and only from the explorer's own origin.",
+        "401 with REQUIRE_SIGN_IN on and no icelander.net sign-in; 503 when the crawler's bindings are missing."
       ],
-      "compatibility": "Fields are only added. paths are the crawler's tree paths; the page reads them as a .cyberspace-explorer tree.",
+      "compatibility": "Fields are only added. paths are the address's stored files, relative to its zspace; the page reads its entry document, zspace.json, from among them (index.html, crawled).",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -158,7 +161,8 @@
       "summary": "The page the crawler's user agent points site owners to.",
       "contractType": "http-api",
       "consumers": [
-        "site owners reading their logs (.#actor/website)"
+        "Site owners reading their logs (.#actor/website)",
+        "cyberspace-crawler's user agent, which names https://cyberspace-explorer.com/crawler"
       ],
       "guarantees": [
         "Answers docs/cyberspace-protocol.md as an HTML page: what the crawler is, how it behaves, how to keep it out and how to cooperate."
@@ -173,6 +177,45 @@
         {
           "path": "worker/index.js",
           "symbol": "default"
+        },
+        {
+          "path": "crawler/src/scan.js",
+          "symbol": "userAgent"
+        }
+      ]
+    },
+    {
+      "id": "identity-routes",
+      "title": "/identity/auth/* and the app explorer",
+      "summary": "What icelander.net's login service relies on to sign readers in to the explorer.",
+      "contractType": "http-api",
+      "consumers": [
+        "icelander.net's login service, where the app explorer is registered with this callback",
+        "worker/admin.html, which sends the admin to /identity/auth/sign-in?return=%2Fadmin on a 401"
+      ],
+      "guarantees": [
+        "The callback is https://cyberspace-explorer.com/identity/auth/callback, and the app id is explorer.",
+        "GET /identity/auth/sign-in?return=<path> starts a sign-in and comes back to that path on this host.",
+        "The session is the cookie explorer_identity."
+      ],
+      "compatibility": "The routes and the cookie are the vendored library's; it is updated by copying a new version, never edited here. Moving the callback or renaming the app means changing its registration in the login service first.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "services"
+        },
+        {
+          "path": "worker/admin.html",
+          "symbol": "api"
         }
       ]
     }

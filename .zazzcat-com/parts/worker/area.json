@@ -5,14 +5,15 @@
     {
       "id": "folder",
       "title": "The Worker",
-      "summary": "The Cloudflare Worker at cyberspace-explorer.com: it serves the page, signs readers in with GitHub and reads GitHub for them, serves what the crawler collected, and runs /admin, where the crawler's list is edited.",
+      "summary": "The Cloudflare Worker at cyberspace-explorer.com: it serves the page, can require a sign-in to icelander.net (REQUIRE_SIGN_IN), connects readers' GitHub accounts and reads GitHub for them, serves what the crawler collected, runs /admin, where the crawler's list is edited, and explains the crawler at /crawler.",
       "purpose": "Lets a reader read private GitHub repositories in the page without the page ever holding their GitHub access: the token stays in a sealed, HttpOnly cookie and only this code adds it to GitHub calls.",
       "boundaries": [
         "The page itself is ../index.html, imported as text by index.js; this folder only serves it.",
-        "With a reader's token it reads GitHub and nothing else, and only the paths the page needs; GitLab, and readers who paste a token, never go through it.",
+        "Who the reader is comes from icelander.net's login service, through the vendored worker/vendor/icelander-auth (never edited here; test/identity.test.js checks it) and the ACCOUNTS binding. The Worker keeps no accounts of its own.",
+        "With a reader's GitHub token it reads GitHub and nothing else, and only the paths the page needs; GitLab, and readers who paste a token, never go through it.",
         "With its own bindings it shares the crawler's database, bucket and queue (space.js): it serves the crawler's views at /api/space, asks for rescans when a player approaches stale data, and lets readers signed in to icelander.net with its role explorer:admin change the address list and settings at /admin. It never scans anything itself.",
-        "Without its three secrets /auth/me says sign-in isn't set up and starting a sign-in answers 503; the page then falls back to pasted tokens.",
-        "No dependencies: app.js and space.js run in Workers and in Node, which is how test/app.test.js and test/space-api.test.js run them. space.js imports the crawler's data layer (crawler/src/store.js, address.js), which has none either."
+        "Without its three secrets /auth/me says GitHub sign-in isn't set up and starting one answers 503; the page then falls back to pasted tokens.",
+        "No dependencies from npm: app.js, space.js and markdown.js run in Workers and in Node, which is how test/app.test.js, test/identity.test.js and test/space-api.test.js run them. space.js imports the crawler's data layer (crawler/src/store.js, address.js), which has none either."
       ],
       "relationships": [
         {
@@ -21,6 +22,14 @@
         },
         {
           "ref": "worker#verification/worker-tests",
+          "relation": "verified-by"
+        },
+        {
+          "ref": "worker#verification/identity-tests",
+          "relation": "verified-by"
+        },
+        {
+          "ref": "worker#verification/space-api-tests",
           "relation": "verified-by"
         }
       ],
@@ -37,6 +46,14 @@
         {
           "path": "worker/app.js",
           "symbol": "configured"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
         }
       ]
     }

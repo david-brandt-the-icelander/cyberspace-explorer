@@ -33,17 +33,17 @@
         "cargo run -q --locked -p cyberspace-generator -- validate",
         "or, with `pip install jsonschema`: python3 docs/standard/tools/check.py .zazzcat-com/zspace.json"
       ],
-      "verify": "It ends with 0 problems.",
+      "verify": "cyberspace-generator says the zspace is valid and exits 0; check.py prints valid.",
       "details": "Both checkers read the standard's schema and check the integrity rules of its validation companion. See AGENTS.md.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "Meta/Agents/Skills/validate_diagrams.py",
-          "symbol": "validate"
+          "path": "docs/standard/tools/check.py",
+          "symbol": "check"
         },
         {
-          "path": "Meta/Agents/Knowledge/validate_knowledge.py",
-          "symbol": "main"
+          "path": "crates/zspace/src/lib.rs",
+          "symbol": "validate"
         }
       ]
     },

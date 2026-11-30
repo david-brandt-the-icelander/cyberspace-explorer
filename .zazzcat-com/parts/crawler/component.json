@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "How the crawler is built",
-  "description": "A schedule and a queue consumer around one scan of one address. A scan reads a git repository through its host's API or a website through the polite fetcher, and writes the address's index, views and collected metadata to the bucket the explorer reads. An AI step classifies what was collected, and a view writer turns that into the explorer's views.",
+  "description": "A schedule and a queue consumer around one scan of one address. A scan reads a git repository through its host's API or a website through the polite fetcher, and writes the address's index, its zspace and the metadata it collected to the bucket the explorer reads. An AI step classifies what was collected, and a document writer turns that into a zspace.",
   "sources": [
     {
       "path": "crawler/src/index.js",
@@ -34,6 +34,14 @@
     {
       "path": "crawler/src/views.js",
       "symbol": "siteViews"
+    },
+    {
+      "path": "crawler/src/wellknown.js",
+      "symbol": "readDeclaration"
+    },
+    {
+      "path": "crawler/src/zspace.js",
+      "symbol": "entryOf"
     }
   ],
   "components": [
@@ -58,7 +66,7 @@
     {
       "id": "web",
       "name": "Web source",
-      "responsibility": "Reads /.well-known/zazzcat-com/zspace.json first; otherwise robots.txt, sitemaps, the front page, a sample of each section, DNS and RDAP, kept for the AI step.",
+      "responsibility": "Reads /.well-known/zazzcat-com/zspace.json first (src/wellknown.js) and keeps a cooperating site's entry document and the files it names; otherwise robots.txt, sitemaps, the front page, a sample of each section, DNS and RDAP, kept for the AI step.",
       "area": "crawler/src"
     },
     {
@@ -70,7 +78,7 @@
     {
       "id": "views",
       "name": "Document writer",
-      "responsibility": "Writes the component and deployment diagrams and the area records, with the entry document that names them, from the readings and the collected facts.",
+      "responsibility": "Writes the component and deployment diagrams and the area documents of the zspace standard, and the entry document that names them (src/zspace.js), from the readings and the collected facts.",
       "area": "crawler/src"
     },
     {
@@ -94,7 +102,7 @@
     {
       "id": "r2",
       "name": "R2 bucket",
-      "responsibility": "Each address's index, views and collected metadata, and the HTTP cache's bodies.",
+      "responsibility": "Each address's index, its zspace and the metadata collected for the AI step, the AI step's readings, and the HTTP cache's bodies.",
       "external": true
     },
     {
@@ -200,7 +208,7 @@
       "from": "store",
       "to": "r2",
       "kind": "depends-on",
-      "description": "Indexes, views and metadata."
+      "description": "Indexes, zspaces and metadata."
     },
     {
       "from": "fetcher",
@@ -230,7 +238,7 @@
       "from": "ai",
       "to": "views",
       "kind": "depends-on",
-      "description": "Turns readings into view files."
+      "description": "Turns readings into zspace documents."
     },
     {
       "from": "ai",
@@ -242,7 +250,7 @@
       "from": "ai",
       "to": "store",
       "kind": "depends-on",
-      "description": "Reads the collected metadata, keeps readings with their input hash, writes the views."
+      "description": "Reads the collected metadata, keeps readings with their input hash, writes the documents and the entry document."
     }
   ]
 }

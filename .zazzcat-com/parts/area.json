@@ -9,22 +9,17 @@
       "purpose": "Lets a person read what agents keep in a repository's zspace (how it is built, what it does and what it knows about itself) in a browser, with nothing to install, clone or run.",
       "boundaries": [
         "It reads a zspace, in any of the forms the standard allows; it never writes to a repository.",
-        "The page is one HTML file with no build step, and does its reading and drawing in the reader's browser. It also works served as a plain file, without sign-in.",
-        "The Worker in worker/ serves the page and, when set up, signs readers in with GitHub and reads GitHub for them; it holds no state of its own. The crawler in crawler/ is a second Worker, with state: the address list and what it collected (crawler#area).",
-        "What it reads is defined by the zspace metadata standard in docs/standard; when the standard changes, the page follows it.",
-        "The copy people use is deployed to cyberspace-explorer.com from main; this repository is its source."
+        "The page is one HTML file with no build step, and does its reading and drawing in the reader's browser. It also works opened as a plain file, without sign-in, and inside VS Code through the extension in vscode/.",
+        "The Worker in worker/ serves the page, optionally requires a sign-in to icelander.net, signs readers in with GitHub to read their repositories, and serves the crawler's data and admin page; it keeps no state of its own beyond sealed cookies. The crawler in crawler/ is a second Worker, with state: the address list and what it collected (crawler#area).",
+        "What it reads is defined by the zspace metadata standard in docs/standard; when the standard changes, the page, the crawler and the checker in crates/ follow it.",
+        "The copy people use is deployed to cyberspace-explorer.com from main by a CI/CD container defined in another repository; this repository is its source."
       ],
-      "details": "The root holds `index.html`, the whole page; `wrangler.jsonc`, which deploys the Worker in `worker/` with the page inside it; `package.json`, whose only script runs the tests in `test/`; `vscode/`, the VS Code extension that shows the page in the editor; `crawler/`, the second Worker, which explores websites and repositories for the explorer (`docs/cyberspace-protocol.md` is what cooperating sites publish); and `README.md`, which says how to use it and how it works. Its zspace, `.zazzcat-com/`, describes the browser itself, as fully as a designer needs to make a pass at it: start with the [design pass](.#backlog) item, which says what to read in what order.",
+      "details": "The root holds `index.html`, the whole page; `wrangler.jsonc`, which deploys the Worker in `worker/` with the page inside it; `package.json`, whose one script runs the tests of the Worker and the page (`test/`), the VS Code extension (`vscode/test/`) and the crawler (`crawler/test/`); `vscode/`, the VS Code extension that shows the page in the editor; `crawler/`, the second Worker, which explores websites and repositories for the explorer (`docs/cyberspace-protocol.md` says what cooperating sites publish); `crates/`, the Rust workspace of `cyberspace-generator` and the `zspace` checker; `docs/standard/`, the zspace metadata standard with its schemas, reference checker and generators; `.zazzle/zizd/`, step pipelines for zizd; and `README.md`, which says how to use it and how it works. Its zspace, `.zazzcat-com/`, describes the explorer itself, as fully as a designer needs to make a pass at it: start with the [design pass](.#backlog/design-pass) item, which says what to read in what order.",
       "relationships": [
         {
-          "path": "Meta/Agents/Skills/README.md",
+          "path": "docs/standard/zspace-metadata-standard.md",
           "relation": "depends-on",
-          "description": "The views it draws and writes out."
-        },
-        {
-          "path": "Meta/Agents/Knowledge/README.md",
-          "relation": "depends-on",
-          "description": "The knowledge files it writes out, and their groups."
+          "description": "The format it reads: the views it draws and writes out, and the knowledge kinds and their groups."
         },
         {
           "ref": "worker#area",
@@ -39,7 +34,17 @@
         {
           "ref": "crawler#area",
           "relation": "contains",
-          "description": "The crawler that collects what the explorer shows of addresses without views."
+          "description": "The crawler that collects what the explorer shows of addresses without a zspace of their own."
+        },
+        {
+          "ref": "crates#area",
+          "relation": "contains",
+          "description": "cyberspace-generator and the zspace checker it is built on."
+        },
+        {
+          "ref": "test#area",
+          "relation": "contains",
+          "description": "The tests of the Worker and of the page's pure functions."
         }
       ],
       "evidenceStatus": "source-verified",
@@ -50,11 +55,15 @@
         },
         {
           "path": "index.html",
-          "symbol": "load"
+          "symbol": "DEFAULT_ENTRY"
         },
         {
           "path": "wrangler.jsonc",
           "symbol": "main"
+        },
+        {
+          "path": "package.json",
+          "symbol": "scripts.test"
         },
         {
           "path": "README.md",

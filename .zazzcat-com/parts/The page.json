@@ -1,7 +1,7 @@
 {
   "kind": "state",
   "id": "The page",
-  "title": "From opening the page to reading a folder",
+  "title": "From opening the page to reading an area",
   "description": "What the page shows from the moment it opens, including every message the status line can give on the way. Each state is a screen a design has to cover.",
   "sources": [
     {
@@ -23,6 +23,14 @@
     {
       "path": "index.html",
       "symbol": "showSignIn"
+    },
+    {
+      "path": "index.html",
+      "symbol": "parseAddress"
+    },
+    {
+      "path": "index.html",
+      "symbol": "crawled"
     }
   ],
   "machine": "The page",
@@ -30,40 +38,40 @@
   "states": [
     {
       "id": "opened",
-      "description": "The page has loaded, asks /auth/me whether a Worker serves it and signs readers in, and looks for ?url= in its address. Nothing is shown yet."
+      "description": "The page has loaded, asks /auth/me whether a Worker serves it and signs readers in, and looks for ?url= in its address, or for a workspace a host page handed over. Nothing is shown yet."
     },
     {
       "id": "choosing",
-      "description": "The landing page: headline, what the browser does, the address field with Browse, an example repository, a note on tokens and a tile for each of the ten kinds of view. The bar shows only the brand. Under the address field, Sign in with GitHub (optional): on the Worker with include my private repositories, without it a field for a GitHub token. Signed in, it says who they are, with Sign out, and the address field gets a drop-down of their repositories; after a failed or cancelled sign-in it says so in red."
+      "description": "The landing page: headline, what the page does, the address field with Browse, an example repository, a note on tokens and a tile for each of the ten kinds of view. The bar shows only the brand. Under the address field, Sign in with GitHub (optional): on the Worker with include my private repositories, without it a field for a GitHub token. Signed in, it says who they are, with Sign out, and the address field gets a drop-down of their repositories; after a failed or cancelled sign-in it says so in red."
     },
     {
       "id": "listing",
-      "description": "The bar shows the repository's name; the status line reads 'Listing owner/repository on GitHub…' with a small square that ticks round. Nothing else is shown."
+      "description": "The bar shows the repository's name; the status line reads 'Listing owner/repository on GitHub…' (or on GitLab, or the crawler) with a small square that ticks round. Nothing else is shown."
     },
     {
       "id": "refused",
-      "description": "The status line, in red: 'Couldn't list the repository.' and why: the address is not a repository, the host refused the token, the token does not cover the repository, GitHub's 60 requests an hour are used up, no such repository or it is private, or no such branch, tag or commit. After a 401, 403 or 404 a button offers 'Add a token', or 'Replace or add a token'. The button after it is Sign in with GitHub, or Include private repositories, for a GitHub repository on the Worker; elsewhere Add a token, or Replace or add a token."
+      "description": "The status line, in red: 'Couldn't list the repository.' (for a website, 'the address'), or 'Couldn't read' the entry document, and why: the host refused the token, the token does not cover the repository, GitHub's 60 requests an hour are used up, no such repository or it is private, no such branch, tag or commit, or the crawler does not explore the address. After a 401, 403 or 404 a button follows: Sign in with GitHub, or Include private repositories, for a GitHub repository on the Worker; for a website, none; elsewhere Add a token, or Replace or add a token."
     },
     {
       "id": "empty",
-      "description": "The status line, in red: the repository (or folder) 'has no zspace at' the entry document's path 'at' its ref, and that the standard says how to write one; or the entry document is of another version or draft, and the status line says which the page reads.",
+      "description": "The status line, in red: the repository 'has no zspace at' the entry document's path 'at' its ref, and that the standard says how to write one; or the entry document is of another zspace version or draft, and the status line says which the page reads.",
       "terminal": true
     },
     {
       "id": "reading",
-      "description": "The bar adds the ref as a pill; the status line reads 'Reading N view and knowledge files…' with the ticking square."
+      "description": "The bar adds the ref as a pill (for a website, when it was last scanned); the status line reads 'Reading the zspace…' with the ticking square, while the entry document and then its documents are read."
     },
     {
       "id": "folder",
-      "description": "The folder column and the folder view. The status line is empty, or notes that the repository was too large to list in full, which files were skipped and why, or that the drawing library couldn't load and views are shown as tables."
+      "description": "The area column and the area view. The status line is empty, or notes that the repository was too large to list in full, that the crawler is reading a website again, which documents were skipped and why, or that the drawing library couldn't load and views are shown as tables."
     },
     {
       "id": "waiting",
-      "description": "The Waiting view in place of a folder: open decisions and blockers across the repository. The Waiting link in the folder column is marked."
+      "description": "The Waiting view in place of an area: open decisions and blockers across the zspace. The Waiting link in the area column is marked."
     },
     {
       "id": "cyberspace",
-      "description": "Cyberspace in place of the folder column and the view: a black-to-indigo sky and a glossy black floor under the bar, and the whole window dark whatever the system's setting, with the status line floating over them. On a first entry the status line reads 'Loading Cyberspace's 3D library…' with the ticking square; if the WebGL context is lost it reads 'The 3D view stopped.' with a Restore it button."
+      "description": "Cyberspace in place of the area column and the view: a black-to-indigo sky and a glossy black floor under the bar, and the whole window dark whatever the system's setting, with the status line floating over them. On a first entry the status line reads 'Loading Cyberspace's 3D library…' with the ticking square; if the WebGL context is lost it reads 'The 3D view stopped.' with a Restore it button."
     }
   ],
   "transitions": [
@@ -76,7 +84,7 @@
       "from": "opened",
       "to": "choosing",
       "trigger": "?url= cannot be read as an address",
-      "action": "the status line says why, in red: 'Give an http or https address.', 'A GitHub address needs an owner and a repository.' or 'Give the address of a GitHub or GitLab repository.'"
+      "action": "the status line says why, in red: 'Give an http or https address.', 'A GitHub address needs an owner and a repository.', 'Give the address of a GitHub or GitLab repository.' or, away from the Worker, 'A website can only be explored on cyberspace-explorer.com, where the crawler reads it.'"
     },
     {
       "from": "choosing",
@@ -95,7 +103,7 @@
     {
       "from": "opened",
       "to": "listing",
-      "trigger": "?url= is a GitHub or GitLab address"
+      "trigger": "?url= is a GitHub or GitLab address, or a website where the Worker serves the page; or a host page handed over a workspace"
     },
     {
       "from": "listing",
@@ -111,29 +119,39 @@
     {
       "from": "listing",
       "to": "empty",
-      "trigger": "no .dev/*.json file (or .cyberspace-explorer/*.json file) under the folder asked for"
+      "trigger": "no entry document at the place the address names (.zazzcat-com/zspace.json there, or the zspace.json the address names)"
     },
     {
       "from": "listing",
       "to": "reading",
-      "trigger": "the files are listed"
+      "trigger": "the files are listed and the entry document is among them"
+    },
+    {
+      "from": "reading",
+      "to": "refused",
+      "trigger": "the entry document can't be read"
+    },
+    {
+      "from": "reading",
+      "to": "empty",
+      "trigger": "the entry document is not zspace 1, draft 6"
     },
     {
       "from": "reading",
       "to": "folder",
-      "trigger": "every file is read or skipped",
-      "action": "the tree is built and the folder the address names, or the shallowest one, is shown"
+      "trigger": "every document is read or skipped",
+      "action": "the tree is built and the area the address names, or the shallowest one, is shown"
     },
     {
       "from": "reading",
       "to": "waiting",
-      "trigger": "every file is read or skipped",
+      "trigger": "every document is read or skipped",
       "guard": "the address ends in #~waiting"
     },
     {
       "from": "reading",
       "to": "cyberspace",
-      "trigger": "every file is read or skipped",
+      "trigger": "every document is read or skipped",
       "guard": "the address's last segment is ~space, and the browser has WebGL 2",
       "action": "three.js is imported from jsDelivr, once"
     },
@@ -148,7 +166,7 @@
       "to": "cyberspace",
       "trigger": "an address whose last segment is ~space",
       "guard": "the browser has WebGL 2",
-      "action": "the root folder is shown: Waiting has no 3D form"
+      "action": "the shallowest area, the root when it has documents, is shown as a tower: Waiting has no 3D form"
     },
     {
       "from": "folder",
@@ -161,7 +179,7 @@
       "from": "cyberspace",
       "to": "folder",
       "trigger": "an address without ~space, or three.js can't load",
-      "action": "the folder is drawn again; when three.js couldn't load the status line says 'Cyberspace couldn't load its 3D library. Showing the flat view.' The scene is let go of at once, the WebGL context a minute later."
+      "action": "the area is drawn again; when three.js couldn't load the status line says 'Cyberspace couldn't load its 3D library. Showing the flat view.' The scene is let go of at once, the WebGL context a minute later."
     },
     {
       "from": "cyberspace",
@@ -177,7 +195,7 @@
     {
       "from": "folder",
       "to": "folder",
-      "trigger": "a folder, part, view or record is opened",
+      "trigger": "an area, part, view or record is opened",
       "action": "the address changes after #; the drawings are laid out again if a web font arrives late"
     },
     {
@@ -188,7 +206,7 @@
     {
       "from": "waiting",
       "to": "folder",
-      "trigger": "a folder or a record is opened"
+      "trigger": "an area or a record is opened"
     },
     {
       "from": "folder",

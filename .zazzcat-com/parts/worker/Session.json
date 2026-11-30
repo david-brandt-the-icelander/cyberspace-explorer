@@ -1,8 +1,8 @@
 {
   "kind": "state",
   "id": "Session",
-  "title": "A reader's GitHub sign-in",
-  "description": "What the Worker knows of one browser's sign-in, which is only what its two sealed cookies hold: explorer_oauth while a sign-in is under way (Path=/auth, 10 minutes) and explorer_session once it has finished (7 days). The Worker keeps no state of its own. The two cookies are independent, so a reader who is signed in and starts again (to include private repositories) stays signed in until the callback replaces the session.",
+  "title": "A reader's GitHub connection",
+  "description": "What the Worker knows of one browser's GitHub sign-in, which is only what its two sealed cookies hold: explorer_oauth while a sign-in is under way (Path=/auth, 10 minutes) and explorer_session once it has finished (7 days). The Worker keeps no state of its own. The two cookies are independent, so a reader who is signed in and starts again (to include private repositories) stays signed in until the callback replaces the session. It is not the icelander.net sign-in (explorer_identity), which says who the reader is; with REQUIRE_SIGN_IN on, that one is needed before this one can start or finish.",
   "sources": [
     {
       "path": "worker/app.js",
@@ -27,6 +27,10 @@
     {
       "path": "worker/app.js",
       "symbol": "unseal"
+    },
+    {
+      "path": "worker/app.js",
+      "symbol": "createHandler"
     }
   ],
   "machine": "Session",
@@ -55,23 +59,37 @@
     },
     {
       "from": "signed-out",
+      "to": "signed-out",
+      "trigger": "GET /auth/github/start",
+      "guard": "REQUIRE_SIGN_IN is on and the reader is not signed in to icelander.net",
+      "action": "303 to /identity/auth/sign-in, which comes back to this start"
+    },
+    {
+      "from": "signed-out",
       "to": "pending",
       "trigger": "GET /auth/github/start",
-      "guard": "sign-in is set up",
+      "guard": "sign-in is set up and, with REQUIRE_SIGN_IN on, the reader is signed in to icelander.net",
       "action": "seals a random state and PKCE verifier with the return path, and redirects to GitHub's authorize page with the S256 challenge; scope repo only with private=1"
     },
     {
       "from": "signed-in",
       "to": "pending",
       "trigger": "GET /auth/github/start",
-      "guard": "sign-in is set up",
+      "guard": "sign-in is set up and, with REQUIRE_SIGN_IN on, the reader is signed in to icelander.net",
       "action": "as from signed-out; the session cookie is left as it is"
+    },
+    {
+      "from": "pending",
+      "to": "pending",
+      "trigger": "GET /auth/github/callback",
+      "guard": "REQUIRE_SIGN_IN is on and the reader is not signed in to icelander.net",
+      "action": "redirects to /?signin=failed; explorer_oauth is left until it runs out"
     },
     {
       "from": "pending",
       "to": "signed-in",
       "trigger": "GET /auth/github/callback",
-      "guard": "the state matches the sealed one within its 10 minutes, GitHub gives an access token for the code and verifier, and GET /user names an account",
+      "guard": "with REQUIRE_SIGN_IN on, the reader is signed in to icelander.net; the state matches the sealed one within its 10 minutes, GitHub gives an access token for the code and verifier, and GET /user names an account",
       "action": "seals the session, clears explorer_oauth and redirects to the return path"
     },
     {

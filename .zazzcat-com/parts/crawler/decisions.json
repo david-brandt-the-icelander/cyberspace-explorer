@@ -69,17 +69,17 @@
     {
       "id": "git-history",
       "title": "Repositories are reread by their history",
-      "summary": "A scan reads the head commit; only when it moved does it ask what changed and reread those views.",
+      "summary": "A scan reads the head commit; only when it moved does it ask what changed and reread those documents.",
       "status": "accepted",
       "context": "The owner asked that repositories use git history to decide what to update. GitHub doesn't count a conditional request answered 304 against its rate limit.",
       "options": [
         {
           "title": "Head, then compare",
-          "consequences": "One request when nothing changed; the changed views only otherwise. A compare of 300 files or more counts as everything changed."
+          "consequences": "One request when nothing changed; the changed documents only otherwise. On GitHub a compare of 300 files or more counts as everything changed."
         },
         {
-          "title": "Reread every view",
-          "consequences": "Simple, but a request per view per scan."
+          "title": "Reread every document",
+          "consequences": "Simple, but a request per document per scan."
         }
       ],
       "decision": "Head, then compare.",
@@ -190,7 +190,7 @@
       "title": "Addresses a site names wait for the admin",
       "summary": "A cooperating site's own repository is crawled at once; other related addresses are added disabled.",
       "status": "accepted",
-      "context": "A well-known file is written by someone else, and could name any number of addresses.",
+      "context": "An entry document a site publishes is written by someone else, and could name any number of addresses.",
       "options": [
         {
           "title": "Wait for the admin",
@@ -223,7 +223,7 @@
       "context": "Some sites will accept being mapped and not being read by a model.",
       "options": [
         {
-          "title": "noAi in the well-known file",
+          "title": "noAi in the entry document",
           "consequences": "The site decides."
         },
         {
@@ -231,7 +231,7 @@
           "consequences": "robots.txt would be the only tool, and it also hides the section's existence."
         }
       ],
-      "decision": "noAi in the well-known file.",
+      "decision": "noAi in the entry document.",
       "origin": {
         "kind": "conversation",
         "by": "owner",
@@ -282,7 +282,7 @@
     {
       "id": "ai-model",
       "title": "Claude Haiku 5.5 reads, at low effort",
-      "summary": "The AI step calls claude-haiku-5-5 with adaptive thinking at effort low, and a JSON schema for every answer.",
+      "summary": "The AI step calls claude-haiku-5-5 at effort low, with a JSON schema for every answer.",
       "status": "accepted",
       "context": "The owner chose Haiku 5.5 on 2026-11-19 over Opus 5.5 and Sonnet 5.5: reading the 446 Festi sections once costs about $0.18 with it, against about $7 with Opus. It is weaker on mixed Icelandic text and judgement calls, which every reading's confidence records. Haiku has no server-side refusal fallback.",
       "options": [
@@ -320,20 +320,20 @@
     {
       "id": "code-writes-views",
       "title": "The model classifies; code writes the views",
-      "summary": "Claude answers small, schema-bound questions (a section's facets, a repository's parts); views.js builds the diagrams and records.",
+      "summary": "Claude answers small, schema-bound questions (a section's facets, a repository's parts); views.js builds the diagrams and area documents.",
       "status": "accepted",
-      "context": "Views must follow Meta/Agents/Skills exactly, or the explorer can't draw them. A model asked for whole diagrams can leave out a required field or invent a folder.",
+      "context": "Documents must follow the zspace standard's schema, or the explorer can't read them. A model asked for whole documents can leave out a required field or invent a folder.",
       "options": [
         {
           "title": "Classify, then build in code",
-          "consequences": "Every view validates; a repository part whose folder doesn't exist is dropped."
+          "consequences": "Every document validates; a repository part whose folder doesn't exist is dropped."
         },
         {
-          "title": "Ask for whole views",
-          "consequences": "More freedom, and views that may not validate."
+          "title": "Ask for whole documents",
+          "consequences": "More freedom, and documents that may not validate."
         }
       ],
-      "decision": "Classify, then build in code. The classification scheme is the one tried on Festi; its facets are carried on each section's folder record for Cyberspace to shape buildings with.",
+      "decision": "Classify, then build in code. The classification scheme is the one tried on Festi; its facets are carried on each section's area document (contract section-reading), for Cyberspace to shape buildings with.",
       "origin": {
         "kind": "conversation",
         "by": "owner",
@@ -351,7 +351,7 @@
         },
         {
           "path": "crawler/test/ai.test.js",
-          "symbol": "AI step: the views it writes follow the skills' schemas"
+          "symbol": "AI step: the views it writes are documents of the zspace standard"
         }
       ]
     },
@@ -382,6 +382,51 @@
         {
           "path": "crawler/src/ai.js",
           "symbol": "runAi"
+        }
+      ]
+    },
+    {
+      "id": "section-readings-use",
+      "title": "Should Cyberspace shape section buildings from the crawler's readings?",
+      "summary": "The crawler writes x-zazzcat.com-* readings on each section's area document, and crawler/README.md says the explorer shapes each section's building with them, but index.html reads none of them.",
+      "status": "open",
+      "context": "`crawler/src/views.js` writes the facets into `<slug>/area.json` for each website section the AI step reads ([contract](crawler#contracts/section-reading)). No code in `index.html` reads an `x-zazzcat.com-` field, so the facets are written and never shown, while crawler/README.md says the explorer uses them.",
+      "options": [
+        {
+          "title": "Use them",
+          "consequences": "A root backlog item for Cyberspace to read the facets and shape section buildings by them."
+        },
+        {
+          "title": "Stop writing them",
+          "consequences": "The AI step asks for less, the contract and crawler/README.md are trimmed."
+        },
+        {
+          "title": "Keep writing them for later",
+          "consequences": "crawler/README.md is corrected to say nothing reads them yet."
+        }
+      ],
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "ref": "crawler#contracts/section-reading",
+          "description": "Whether the contract, crawler/README.md and the AI step's output stay as they are."
+        }
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "agent",
+        "date": "2026-11-30",
+        "description": "Found in the review of the zspace against the code."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "crawler/src/views.js",
+          "symbol": "x"
+        },
+        {
+          "path": "crawler/README.md",
+          "symbol": "shape each section's building"
         }
       ]
     }

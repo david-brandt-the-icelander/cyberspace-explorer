@@ -1,7 +1,7 @@
 {
   "kind": "operation",
-  "title": "How the browser is reached",
-  "description": "The entrypoints a reader or a link uses: the page's address, the part after #, the sign-in on the landing page and the token panel.",
+  "title": "How the page is reached",
+  "description": "The entrypoints a reader, a link or a host page uses: the page's address and the part after #, the landing page's sign-in and drop-down, the token panel, the theme switch, and the workspace a host page hands over.",
   "sources": [
     {
       "path": "index.html",
@@ -22,17 +22,33 @@
     {
       "path": "index.html",
       "symbol": "showSignIn"
+    },
+    {
+      "path": "index.html",
+      "symbol": "parseSpaceHash"
+    },
+    {
+      "path": "index.html",
+      "symbol": "applyTheme"
+    },
+    {
+      "path": "index.html",
+      "symbol": "workspace"
     }
   ],
   "entities": [
     {
       "id": "open-repository",
-      "name": "Open a repository",
-      "description": "Reads and shows the repository the address names.",
+      "name": "Open a repository or a website",
+      "description": "Reads and shows the zspace at the place the address names.",
       "sources": [
         {
           "path": "index.html",
           "symbol": "address"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseAddress"
         },
         {
           "path": "index.html",
@@ -44,19 +60,21 @@
         "symbol": "address"
       },
       "action": "query",
-      "transport": "?url=<address> in the page's address, or the landing page's form, which sets it",
+      "transport": "?url=<address> in the page's address, or the landing page's form, which sets it. The address is a repository, /tree/<ref>[/<folder>], /blob/<ref>/<path>/zspace.json, or, on cyberspace-explorer.com, a website the crawler explores",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
-      "result": "The folder tree, and the folder named after # or the shallowest one.",
+      "result": "The tree of areas, and the area named after # or the shallowest one.",
       "failures": [
         "The address is not http or https, or names no repository.",
+        "The address is a website and the page is not served by the Worker, or the crawler does not explore it.",
         "The host refuses: no such repository or ref, a private repository without a token or sign-in, a token or sign-in refused, or GitHub's unauthenticated limit used up.",
-        "The place the address names has no zspace: no entry document at .zazzcat-com/zspace.json there, or one of another version or draft than the page reads."
-      ]
+        "The place the address names has no zspace: no entry document at .zazzcat-com/zspace.json there (or at the path named), or one that cannot be read, or one of another version or draft than the page reads (zspace 1, draft 6)."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "open-folder",
-      "name": "Open a folder",
-      "description": "Shows one folder's views and knowledge.",
+      "name": "Open an area",
+      "description": "Shows one area's views and knowledge.",
       "sources": [
         {
           "path": "index.html",
@@ -68,12 +86,13 @@
         "symbol": "route"
       },
       "action": "query",
-      "transport": "#<folder> after the page's address",
+      "transport": "#<area> after the page's address (# alone for the root area)",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
-      "result": "The folder's head and its tabs, on the kind already open if it has one.",
+      "result": "The area's head and its tabs, on the kind already open if it has one.",
       "failures": [
-        "A folder the page has no files for opens the shallowest folder instead."
-      ]
+        "An area the zspace has no documents for opens the shallowest area instead."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "open-part",
@@ -90,17 +109,18 @@
         "symbol": "focusPart"
       },
       "action": "query",
-      "transport": "#<folder>|<kind>:<part ID or name>",
+      "transport": "#<area>|<kind>:<part ID or name>",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
       "result": "The kind's tab opens, the drawing scrolls to the middle of the screen and the part is selected, pulsed and inspected.",
       "failures": [
         "Nothing is selected when no drawn part of that kind has that ID or name."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "open-view",
       "name": "Open a view",
-      "description": "Scrolls to one view in a folder.",
+      "description": "Scrolls to one view of an area.",
       "sources": [
         {
           "path": "index.html",
@@ -112,17 +132,18 @@
         "symbol": "focusPart"
       },
       "action": "query",
-      "transport": "#<folder>|view:<file name>",
+      "transport": "#<area>|view:<id>.json (the document's file name in the directory form)",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
       "result": "The view's tab opens and the page scrolls to it.",
       "failures": [
-        "Nothing moves when the folder has no such file."
-      ]
+        "Nothing moves when the area has no such document."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "open-record",
       "name": "Open a record",
-      "description": "Scrolls to one knowledge record, or one knowledge file.",
+      "description": "Scrolls to one knowledge record, or one knowledge document.",
       "sources": [
         {
           "path": "index.html",
@@ -138,18 +159,19 @@
         "symbol": "focusPart"
       },
       "action": "query",
-      "transport": "#<folder>|entity:<file name>#<record ID>",
+      "transport": "#<area>|entity:<id>.json#<record ID>",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
-      "result": "The Knowledge tab opens, the page scrolls to the record and it flashes; without #<record ID>, to the file.",
+      "result": "The Knowledge tab opens on its group, the page scrolls to the record and it flashes; without #<record ID>, to the document.",
       "failures": [
-        "An unknown record ID scrolls to the file.",
-        "Nothing moves when the folder has no such file."
-      ]
+        "An unknown record ID scrolls to the document.",
+        "Nothing moves when the area has no such document."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "open-waiting",
       "name": "Open Waiting",
-      "description": "Shows every open decision and blocker in the repository.",
+      "description": "Shows every open decision and blocker in the zspace.",
       "sources": [
         {
           "path": "index.html",
@@ -168,7 +190,8 @@
       "transport": "#~waiting",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
       "result": "Two tables, of open decisions and of blockers, each row linked to its record.",
-      "failures": []
+      "failures": [],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "save-token",
@@ -190,7 +213,8 @@
       "result": "The token replaces any other for that scope, in this tab or this browser, and the page reloads.",
       "failures": [
         "The browser won't store it, and the status line says so."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "forget-token",
@@ -214,7 +238,8 @@
       "transport": "Forget beside a token in the token panel",
       "authorization": "The reader, in their own browser.",
       "result": "The token is gone from both; the page reloads if it was the one in use.",
-      "failures": []
+      "failures": [],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "sign-in",
@@ -246,7 +271,8 @@
         "The reader cancels at GitHub: the landing page says GitHub sign-in was cancelled.",
         "The Worker's sign-in fails: the landing page says GitHub sign-in didn't work.",
         "Without the Worker, GitHub refuses the pasted token: the landing page says so and keeps nothing."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "sign-out",
@@ -266,7 +292,8 @@
       "transport": "Sign out beside Signed in to GitHub as … on the landing page",
       "authorization": "The reader, in their own browser.",
       "result": "On the Worker: POST /auth/sign-out, then the landing page. Without it: the github.com token is forgotten and the page reloads.",
-      "failures": []
+      "failures": [],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "pick-repository",
@@ -296,7 +323,138 @@
       "result": "The repository's address goes into the box and the form is sent, which opens it as ?url=.",
       "failures": [
         "Nothing matches what is typed: the list says so, and Browse opens the address as typed."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "open-cyberspace",
+      "name": "Open a place in Cyberspace",
+      "description": "Shows the place an address names in 3D: an area as a tower, a drawn view as a city, the street by a part, or the skyline.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "parseSpaceHash"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showSpace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceHash"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "parseSpaceHash"
+      },
+      "action": "query",
+      "transport": "the address of a place in Flat with one more segment: |~space (the tower), |~space:city, |~space:street or |~space:skyline; or Cyberspace in the bar's switch",
+      "authorization": "None: anyone who has opened a zspace in the page.",
+      "result": "Cyberspace in place of the area column and view, at that scene; three.js is loaded from jsDelivr on the first entry. #~waiting|~space opens the root's tower; a zspace with one area has no skyline, and its skyline address opens the tower.",
+      "failures": [
+        "No WebGL 2: the place before the marker is shown flat, and the status line says Cyberspace needs WebGL.",
+        "three.js can't be loaded: Flat is shown, and the status line says Cyberspace couldn't load its 3D library."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "choose-theme",
+      "name": "Choose Flat's theme",
+      "description": "Sets Flat to follow the system, or to light or dark.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "applyTheme"
+        },
+        {
+          "path": "index.html",
+          "symbol": "themePick"
+        },
+        {
+          "path": "index.html",
+          "symbol": "THEME_KEY"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "applyTheme"
+      },
+      "action": "command",
+      "transport": "System, Light or Dark at the right of the bar",
+      "authorization": "The reader, in their own browser.",
+      "result": "html[data-theme] changes at once; Light or Dark is kept in localStorage (cyberspace-explorer:theme) and System removes it, and other tabs follow.",
+      "failures": [
+        "The browser will not store the choice: it holds for this page only.",
+        "A host page that owns the theme (data-theme-host, the VS Code extension) hides the switch; while Cyberspace shows, its buttons are disabled."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "bookmark-place",
+      "name": "Bookmark a place in Cyberspace",
+      "description": "Marks or unmarks the place shown in Cyberspace, so it can be found again from the dock.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "toggleBookmark"
+        },
+        {
+          "path": "index.html",
+          "symbol": "BOOKMARKS_KEY"
+        },
+        {
+          "path": "index.html",
+          "symbol": "keepList"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "toggleBookmark"
+      },
+      "action": "command",
+      "transport": "The bookmark button in Cyberspace's dock",
+      "authorization": "The reader, in their own browser.",
+      "result": "The place is added to the bookmarks kept in localStorage, newest first, or removed if it was there.",
+      "failures": [
+        "The browser will not store it: the list is not kept."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "open-workspace",
+      "name": "Open a host page's workspace",
+      "description": "Reads the zspace of a workspace a host page serves, in place of an address.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "workspace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "local"
+        },
+        {
+          "path": "index.html",
+          "symbol": "LOCAL_ADDRESS"
+        },
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "workspace"
+      },
+      "action": "query",
+      "transport": "window.cyberspaceWorkspace, set by the host page (the VS Code extension) before the page's script runs: its label, ref, every file's path, the base each path is fetched under, and links to open a file",
+      "authorization": "Whoever runs the host page; no token, no sign-in and no ?url=.",
+      "result": "The workspace's zspace, read from the host and shown as any other; there is no Choose another repository and no Tokens button.",
+      "failures": [
+        "The workspace has no zspace at .zazzcat-com/zspace.json, or one of another version or draft."
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [

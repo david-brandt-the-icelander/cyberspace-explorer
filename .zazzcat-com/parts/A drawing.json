@@ -46,7 +46,7 @@
     },
     {
       "id": "opening",
-      "description": "A part with a round badge grows from where it is to fill the content area, and after about a quarter of a second the folder it stands for opens. With reduced motion the folder opens at once.",
+      "description": "A part with a round badge grows from where it is to fill the content area, and after about a quarter of a second the area it stands for opens. With reduced motion the area opens at once.",
       "terminal": true
     }
   ],
@@ -88,7 +88,7 @@
     {
       "from": "selected",
       "to": "resting",
-      "trigger": "the inspector's close button, Escape, a click on the empty drawing, another tab or another folder"
+      "trigger": "the inspector's close button, Escape, a click on the empty drawing, another tab or another area"
     },
     {
       "from": "resting",

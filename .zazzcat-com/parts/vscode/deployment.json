@@ -14,6 +14,10 @@
     {
       "path": "vscode/src/page.js",
       "symbol": "csp"
+    },
+    {
+      "path": "vscode/package.json",
+      "symbol": "main"
     }
   ],
   "nodes": [
@@ -21,7 +25,7 @@
       "id": "vscode",
       "name": "VS Code",
       "kind": "client",
-      "description": "VS Code 1.85 or later, desktop or web, with the extension installed from a .vsix."
+      "description": "VS Code 1.85 or later, with the extension installed from a .vsix. A desktop extension: it uses Node's fs and crypto and declares no browser entry."
     },
     {
       "id": "host",
@@ -39,7 +43,7 @@
       "id": "files",
       "name": "Workspace files",
       "kind": "database",
-      "description": "The folder's .zazzcat-com/ files, on disk or in a remote workspace."
+      "description": "The folder's .zazzcat-com/ files, read through VS Code, so a remote workspace works too."
     },
     {
       "id": "jsdelivr",
@@ -74,13 +78,13 @@
       "from": "host",
       "to": "files",
       "kind": "connects-to",
-      "description": "Lists and watches the view files."
+      "description": "Lists and watches the zspace files."
     },
     {
       "from": "webview",
       "to": "files",
       "kind": "connects-to",
-      "description": "Fetches each view file through its webview URL."
+      "description": "Fetches each zspace file through its webview URL."
     },
     {
       "from": "webview",

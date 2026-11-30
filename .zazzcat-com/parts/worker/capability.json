@@ -1,11 +1,15 @@
 {
   "kind": "capability",
   "title": "What the Worker can do",
-  "description": "The Worker's two capabilities beyond serving the page.",
+  "description": "What the Worker can do beyond serving the page: GitHub sign-in and reads for the page, the icelander.net sign-in that says who the reader is, and the crawler's data, for the page and for the admins.",
   "sources": [
     {
       "path": "worker/app.js",
       "symbol": "createHandler"
+    },
+    {
+      "path": "worker/space.js",
+      "symbol": "spaceRoutes"
     }
   ],
   "entities": [
@@ -52,7 +56,7 @@
       ],
       "access": [
         "Off unless GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET and SESSION_SECRET are all set (configured).",
-        "Anyone may start a sign-in; it completes only in the browser holding the matching sealed state.",
+        "Anyone may start a sign-in while REQUIRE_SIGN_IN is off; with it on, only a reader signed in to icelander.net. It completes only in the browser holding the matching sealed state.",
         "Signing out is accepted only with the app's own Origin."
       ]
     },
@@ -78,8 +82,92 @@
         }
       ],
       "access": [
-        "A valid session is required.",
+        "A valid GitHub session is required, and with REQUIRE_SIGN_IN on a sign-in to icelander.net too.",
         "GET only, and only the paths in ALLOWED, with no . or .. segment."
+      ]
+    },
+    {
+      "id": "reader-identity",
+      "name": "Saying who the reader is",
+      "description": "Signs readers in to icelander.net's login service as the app explorer, and asks it who a request comes from.",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        }
+      ],
+      "responsibility": "Runs the vendored icelander-auth library at /identity/auth: sends the reader to icelander.net to sign in, checks and redeems the token it returns, keeps the explorer_identity cookie, and asks the login service on each request who it belongs to and which roles they hold. With REQUIRE_SIGN_IN on it gates the page, the GitHub routes and /api/space; it always gates /admin.",
+      "operations": [
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        }
+      ],
+      "access": [
+        "Anyone may sign in; who gets an account is the login service's affair.",
+        "Signing out only from this origin.",
+        "Fails closed: without ACCOUNTS and ACCOUNTS_JWKS, or when the login service can't be reached, nobody is signed in."
+      ]
+    },
+    {
+      "id": "crawled-space",
+      "name": "Serving what the crawler collected",
+      "description": "Lets the page read the views the crawler stored for an address it explores, and ask for a rescan when they are stale.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        }
+      ],
+      "responsibility": "Answers what the crawler has for an address, serves its stored files, and queues a rescan when a player approaches stale data, over the crawler's D1 database, R2 bucket and queue.",
+      "operations": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        }
+      ],
+      "access": [
+        "Anyone while REQUIRE_SIGN_IN is off; with it on, a reader signed in to icelander.net.",
+        "Only addresses on the list and enabled.",
+        "An approach only from the app's own origin."
+      ]
+    },
+    {
+      "id": "crawler-admin",
+      "name": "Running the crawler's list",
+      "description": "Lets the admins choose what the crawler explores and how often.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
+        }
+      ],
+      "responsibility": "Serves the admin page and its API: the addresses, each one's interval and staleness limit, stopping, allowing, rescanning and removing them, and the crawler's defaults.",
+      "operations": [
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        }
+      ],
+      "access": [
+        "A reader signed in to icelander.net with the login service's role explorer:admin, whatever REQUIRE_SIGN_IN says; a GitHub session never counts.",
+        "Changes only with the app's own Origin."
       ]
     }
   ],

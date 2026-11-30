@@ -11,11 +11,11 @@
         "websites (.#actor/website)"
       ],
       "guarantees": [
-        "zspace: 1 and the draft the crawler reads (6) are required; a document that has neither is ignored, with the reason kept as declarationError, and the site is read as if it had none.",
-        "An entry document with no documents still counts: its related addresses and noAi sections apply while the crawler infers the site's views.",
-        "Documents are embedded or named by `file` (a path from the entry document, at most 500, never outside its directory); a website cannot be listed, so a `directory` is refused.",
-        "A related address with the relation `source` that is a repository on github.com or gitlab.com over https is added and crawled.",
-        "Other related addresses, at most 50, are added disabled until the admin allows them; a related zspace named by `#name` is not followed.",
+        "zspace: 1 and the draft the crawler reads (6) are both required; an entry document that lacks either is ignored, with the reason kept as declarationError, and the site is read as if it had none.",
+        "An entry document with no documents still counts: its noAi sections apply and its related addresses are added, all disabled, while the crawler infers the site's zspace.",
+        "Documents are embedded or named by `file` (a path from the entry document, at most 500, never absolute or through `..`); a website cannot be listed, so a `directory` is refused. A named file that does not answer 200 with JSON is left out.",
+        "Related addresses are read by their `location`, at most 50. When the entry document holds documents, the first with the relation `source` that is a repository on github.com or gitlab.com over https is added and crawled at once.",
+        "Every other related address is added disabled until the admin allows it; one that resolves to the site itself, such as a related zspace named by `#name`, adds nothing.",
         "noAi paths are never sent to a model."
       ],
       "compatibility": "A draft the crawler does not know is refused, not guessed at; the crawler ignores fields it does not know.",
@@ -28,6 +28,14 @@
         {
           "path": "docs/standard/companion-reading.md",
           "symbol": "Loading"
+        },
+        {
+          "path": "crawler/src/web.js",
+          "symbol": "declared"
+        },
+        {
+          "path": "docs/cyberspace-protocol.md",
+          "symbol": "related"
         }
       ]
     },
@@ -38,12 +46,13 @@
       "contractType": "persistence",
       "consumers": [
         "worker/space.js",
-        "the AI step (backlog ai-step)"
+        "crawler/src/ai.js (the AI step)"
       ],
       "guarantees": [
         "kind, url, id, source (well-known, repository or inferred), label, paths (the entry document, zspace.json, and the documents it names, all under files/), changed, needsAi, scannedAt, reason and requests are always there.",
         "git: ref, head, entryAt (where the entry document was), stale (documents whose cited sources changed) and truncated.",
-        "web: continueFrom while a scan is unfinished; declarationError when an entry document was rejected; repository, related and noAi for a cooperating site."
+        "web: continueFrom while a scan is unfinished; declarationError when an entry document was rejected; related and noAi; repository for a cooperating site.",
+        "After the AI step: paths names the documents it wrote, needsAi is 0, and aiAt and aiModel say when and with which model."
       ],
       "compatibility": "Fields are only added. Whatever the source, files/ holds a zspace: the entry document at its root and the documents at the paths it names, so the explorer reads it as it reads a repository.",
       "evidenceStatus": "source-verified",
@@ -59,6 +68,10 @@
         {
           "path": "crawler/src/web.js",
           "symbol": "scanWeb"
+        },
+        {
+          "path": "crawler/src/ai.js",
+          "symbol": "runAi"
         }
       ]
     },
@@ -75,7 +88,7 @@
         "{ id, reason } with reason schedule, admin, approach, declared, continue or ai; continue also has from. ai runs the AI step on what the last scan collected.",
         "A message for an unknown address is acknowledged and skipped; a disabled address is skipped only when the schedule sent it."
       ],
-      "compatibility": "Senders mark the address queued with store.requestScan first, so one address is never queued twice.",
+      "compatibility": "The schedule, /admin, an approaching player and a cooperating site's repository go through store.requestScan, which marks the address queued first, so one address is never queued twice. A continuing scan marks it queued itself; the ai message follows a finished scan.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -98,7 +111,7 @@
         "worker (space.js)"
       ],
       "guarantees": [
-        "addresses, scans, fetches and settings as in crawler/schema.sql; every statement is CREATE IF NOT EXISTS, so the file can be applied again."
+        "addresses, scans, fetches and settings as in crawler/schema.sql; every statement is CREATE … IF NOT EXISTS or INSERT OR IGNORE, so the file can be applied again."
       ],
       "compatibility": "Columns are only added; a change is a new statement in schema.sql, applied by the owner.",
       "evidenceStatus": "source-verified",
@@ -116,14 +129,14 @@
     {
       "id": "section-reading",
       "title": "A section's reading",
-      "summary": "What the AI step writes about each section of an inferred website, in <section>/folder.json, for the explorer to read and Cyberspace to shape buildings with.",
+      "summary": "What the AI step writes about each section of an inferred website: an area document of the address's zspace, at <section>/area.json under files/, the section's slug being its area.",
       "contractType": "file-format",
       "consumers": [
-        "index.html (phase 4: Cyberspace's archetypes)"
+        "Readers of the address's zspace through worker/space.js; index.html reads it as any area document and does not read the x-zazzcat.com- facets yet"
       ],
       "guarantees": [
-        "The folder record's one entity has title, summary and purpose, and evidenceStatus inferred.",
-        "It also has function, family (commerce, service, content, corporate or fine_print), audience, interaction, dataSensitivity (none, personal, payment or health), lifecycle, topics (at most five), confidence (0 to 1), evidence (pages or urls_only), urls and newestLastModified.",
+        "The area document's one record, whose id is the section's slug, has title, summary and purpose, and evidenceStatus documented.",
+        "Its reading is in fields of the crawler's own: x-zazzcat.com-function, -family (commerce, service, content, corporate or fine_print), -audience, -interaction, -dataSensitivity (none, personal, payment or health), -lifecycle, -topics (at most five), -confidence (0 to 1), -evidence (pages or urls_only), -urls and -newestLastModified.",
         "Values outside the scheme are never written: an unknown function becomes other, unknown audiences are dropped."
       ],
       "compatibility": "Fields are only added; the scheme's values are only added to.",
@@ -136,6 +149,10 @@
         {
           "path": "crawler/src/ai.js",
           "symbol": "tidy"
+        },
+        {
+          "path": "crawler/src/zspace.js",
+          "symbol": "docFile"
         }
       ]
     }

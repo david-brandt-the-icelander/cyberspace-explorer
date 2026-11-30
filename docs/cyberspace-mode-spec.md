@@ -2,7 +2,7 @@
 
 2026-11-13 · David Hermann Brandt
 
-The design this spec implements is the canvas [Cyberspace explorer in 3D](https://claude.ai/artifact/VDLEAr9k5mUna6aAPuC1Pp). The spec was drafted as a doc ([Cyberspace mode: implementation spec](https://claude.ai/artifact/X4UTWACvWidkSSJHWom9iu)); this file is the copy the repository keeps, and the one to change from now on. Wanted work: backlog item `cyberspace-mode` in [.dev/backlog.json](../.dev/backlog.json). The canvas's artboards, with renders of them, are copied in [cyberspace-design/](cyberspace-design/README.md) for anyone who can't open the canvas. Since 2026-11-15 the look is the Gibson of *Hackers* (1995), which the owner chose (decision `space-gibson-look`) and artboards 11 to 15 draw; it is built by the plan `cyberspace-gibson`. The order of the work, and how each step is checked, is the plan `cyberspace-mode` in [.dev/plan.json](../.dev/plan.json).
+The design this spec implements is the canvas [Cyberspace explorer in 3D](https://claude.ai/artifact/VDLEAr9k5mUna6aAPuC1Pp). The spec was drafted as a doc ([Cyberspace mode: implementation spec](https://claude.ai/artifact/X4UTWACvWidkSSJHWom9iu)); this file is the copy the repository keeps, and the one to change from now on. Wanted work: backlog item `cyberspace-mode`, done and since deleted from the [backlog](../.zazzcat-com/parts/backlog.json). The canvas's artboards, with renders of them, are copied in [cyberspace-design/](cyberspace-design/README.md) for anyone who can't open the canvas. Since 2026-11-15 the look is the Gibson of *Hackers* (1995), which the owner chose (decision `space-gibson-look`) and artboards 11 to 15 draw; it is built by the plan `cyberspace-gibson`. The order of the work, and how each step is checked, was the plan `cyberspace-mode`, done and since deleted (git keeps its history).
 
 ## Summary
 
@@ -33,9 +33,9 @@ The 3D ground plan is the flat drawing's dagre layout laid on the floor. A part 
 
 The repository already records how the page must be built; Cyberspace follows those records, and changes one of them (`one-motion`, below). Since 2026-11-15, decision `space-gibson-look` also amends `colour-per-kind` and quality requirement `light-dark` inside Cyberspace, and supersedes `space-light-mode`. Read these files before writing code, in this order:
 
-1. `.dev/backlog.json` → item `design-pass` (what to read in what order).
-2. `.dev/decisions.json` — every accepted decision below is binding.
-3. `.dev/quality-requirements.json`, `.dev/requirements.json`, `.dev/contracts.json`.
+1. `.zazzcat-com/parts/backlog.json` → item `design-pass` (what to read in what order).
+2. `.zazzcat-com/parts/decisions.json` — every accepted decision below is binding.
+3. `.zazzcat-com/parts/quality-requirements.json`, `requirements.json`, `contracts.json`.
 4. `.dev/component-diagram.json` and `.dev/deployment-diagram.json` — where the new parts go.
 5. `index.html` around `load`, `route`, `componentModel`, `layout`, `drawDiagram`, `select`, `closeInspector`, `focusPart`.
 

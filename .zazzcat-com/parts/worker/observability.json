@@ -10,7 +10,7 @@
       "name": "Workers Logs for cyberspace-explorer",
       "meaning": "One entry per request the Worker handles, as Cloudflare records it.",
       "excludes": [
-        "Anything about a sign-in: app.js has no logging calls, and README.md says nothing is logged about a sign-in."
+        "Anything the code would write: app.js, space.js, markdown.js and the vendored sign-in library have no logging calls, and README.md says nothing is logged about a sign-in."
       ],
       "details": "How long the entries are kept, and exactly what they hold, is set by Cloudflare, not in this repository.",
       "evidenceStatus": "documented",
@@ -22,6 +22,10 @@
         {
           "path": "worker/app.js",
           "symbol": "createHandler"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
         }
       ],
       "access": "Members of the Cloudflare account that owns the Worker."

@@ -1,0 +1,85 @@
+{
+  "kind": "verification",
+  "title": "How the crawler is checked",
+  "entities": [
+    {
+      "id": "crawler-tests",
+      "title": "The crawler's tests",
+      "summary": "npm test runs the crawler on Node, with the real SQL schema on Node's SQLite, an R2 bucket in memory, a queue that records what it is sent, a fake fetch and a stand-in for Claude; no test reaches the network.",
+      "subject": [
+        {
+          "ref": "crawler#component"
+        },
+        {
+          "ref": "crawler#contracts"
+        },
+        {
+          "ref": "crawler#operation"
+        }
+      ],
+      "criteria": [
+        "Addresses have one spelling and a stable id; repositories on GitHub and GitLab are git, everything else on http(s) is web.",
+        "The fetcher answers a fresh copy from its cache, revalidates a stale one, obeys robots.txt and stops at its budget; no-store bodies are not kept.",
+        "A repository's first scan copies its zspace, an unchanged head costs one request and a new head refetches only what changed; one without a zspace is summarised for the AI step.",
+        "A cooperating site's entry document and files are copied, its source repository crawled and other related addresses left for the admin; an ordinary site is read through robots.txt, its sitemap and samples, and continued when the budget runs out.",
+        "The schedule queues a due address once.",
+        "The AI step reads each section once, never sends noAi sections, skips a refused one, and writes documents that the reference checker accepts."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "crawler/test/crawler.test.js",
+          "symbol": "fetcher: a fresh copy costs nothing, a stale one is revalidated, robots.txt and the budget are obeyed",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/crawler.test.js",
+          "symbol": "git scan: the first scan copies the zspace, an unchanged head costs one request, a new head refetches only what changed",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/crawler.test.js",
+          "symbol": "web scan: a cooperating site's entry document and files are copied, its source repository crawled, other related addresses wait for the admin",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/crawler.test.js",
+          "symbol": "web scan: a scan out of requests saves its place and queues the rest",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/crawler.test.js",
+          "symbol": "schedule: due addresses go to the queue once",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/ai.test.js",
+          "symbol": "AI step on a website: each section read once, noAi never sent, a refusal skips one section, views written",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/ai.test.js",
+          "symbol": "AI step: the views it writes are documents of the zspace standard",
+          "command": "npm test"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "crawler/test/fakes.js",
+          "symbol": "env"
+        },
+        {
+          "path": "package.json",
+          "symbol": "test"
+        }
+      ]
+    }
+  ]
+}

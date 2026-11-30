@@ -1,6 +1,6 @@
 {
   "kind": "feature",
-  "title": "What the browser offers",
+  "title": "What the page offers",
   "description": "Every feature a reader meets, with the limits it works within. Together they are what a design of the page has to carry.",
   "sources": [
     {
@@ -28,7 +28,7 @@
     {
       "id": "open-by-address",
       "name": "Open any repository by its address",
-      "description": "The browser reads a GitHub or GitLab repository from the address alone.",
+      "description": "The page reads a GitHub or GitLab repository's zspace from the address alone.",
       "sources": [
         {
           "path": "index.html",
@@ -39,7 +39,7 @@
           "symbol": "resolveRef"
         }
       ],
-      "behavior": "The landing page takes an address; a link can carry it as ?url=. It may be a repository, a branch, tag or commit (/tree/<ref>, slashes in the name included), or a folder in one, which limits the browser to that folder. git@ addresses are read as https. Anything not on github.com is tried as a GitLab, on gitlab.com or a self-hosted one.",
+      "behavior": "The landing page takes an address; a link can carry it as ?url=. It may be a repository, a branch, tag or commit (/tree/<ref>, slashes in the name included), a folder in one (/tree/<ref>/<folder>), where the zspace is looked for, or an entry document itself (/blob/<ref>/<path>/zspace.json). owner/repository alone is read as GitHub, and git@ addresses as https. Anything not on github.com is tried as a GitLab, on gitlab.com or a self-hosted one.",
       "outcome": "A reader needs nothing but the address, and a link opens straight on the repository.",
       "constraints": [
         "GitHub and GitLab only: a plain git server cannot be listed from a browser.",
@@ -59,7 +59,154 @@
           "path": "index.html",
           "symbol": "load"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "read-zspace",
+      "name": "Read a zspace in any of its forms",
+      "description": "The page reads what the zspace metadata standard describes, and says what it could not read.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "load"
+        },
+        {
+          "path": "index.html",
+          "symbol": "DEFAULT_ENTRY"
+        },
+        {
+          "path": "index.html",
+          "symbol": "refTarget"
+        }
+      ],
+      "behavior": "The page looks for the entry document, .zazzcat-com/zspace.json, at the place the address names, or reads the one the address names itself. It reads it only if it is zspace 1, draft 6. Then it reads the documents the entry document holds, twelve at a time: each embedded document, each file it names (relative to the entry document), or every .json file below its directory, whose path gives the document's area and id. Each document is kept under its area and id and shown in its area; a document of a kind the page does not know, one with no area, one whose area and id were already read, or a file outside the zspace is skipped and named in the status line.",
+      "outcome": "A reader sees any conforming zspace, however its documents are held, and knows what was left out and why.",
+      "constraints": [
+        "Version 1, draft 6 only; any other version or draft is refused with the one the page reads.",
+        "Paths that leave the zspace (absolute, with .. or a backslash) are refused.",
+        "The directory form is read from the repository listing, so it works wherever the page can list the files."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "load"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pool"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docKey"
+        },
+        {
+          "path": "index.html",
+          "symbol": "ZSPACE_DRAFT"
+        },
+        {
+          "path": "index.html",
+          "symbol": "KIND_ORDER"
+        },
+        {
+          "path": "index.html",
+          "symbol": "KNOWLEDGE"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "crawled-sites",
+      "name": "Websites the crawler explores",
+      "description": "On cyberspace-explorer.com, a website's address opens the views the crawler made of it.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "approach"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseAddress"
+        }
+      ],
+      "behavior": "An address with no repository path that is not on github.com or gitlab.com, such as festi.is, is a website. The page asks the Worker's /api/space what the crawler has for it, shows its label in the bar and the date of its last scan where a ref would be, and reads the zspace the crawler wrote through /api/space/<id>/files. Opening it tells the Worker a reader approached; when its data is older than allowed, the Worker queues a rescan and the status line says what is shown is from the earlier scan and that the crawler is reading it again.",
+      "outcome": "A reader sees how a website is put together, in the same views as a repository.",
+      "constraints": [
+        "Only where the Worker serves the page: elsewhere the address is refused with A website can only be explored on cyberspace-explorer.com.",
+        "Only addresses the crawler explores; any other is not one of the addresses this server explores.",
+        "No tokens and no Tokens button: what is shown is what the crawler collected."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "parseAddress"
+        },
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "approach"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "hosted-workspace",
+      "name": "Shown by a host page",
+      "description": "A host page, such as the VS Code extension, can show the page for a workspace it serves itself.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "workspace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "local"
+        },
+        {
+          "path": "index.html",
+          "symbol": "themeHost"
+        }
+      ],
+      "behavior": "A host page that sets window.cyberspaceWorkspace before the page's script runs gives it the workspace's files, the base to fetch them under and how to link to one. The page then reads that workspace's zspace with no ?url=, no token and no sign-in, hides Choose another repository and the Tokens button, and sends a link to a file through the host. A host that sets html[data-theme] itself, marked data-theme-host, owns Flat's theme, and the theme switch hides.",
+      "outcome": "A reader sees the zspace of the workspace they are editing, committed or not, in their editor.",
+      "constraints": [
+        "Cyberspace stays dark in a host page too.",
+        "What the extension does on its side is the vscode area's."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "workspace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "local"
+        },
+        {
+          "path": "index.html",
+          "symbol": "LOCAL_ADDRESS"
+        },
+        {
+          "path": "index.html",
+          "symbol": "themeHost"
+        },
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        }
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "tokens",
@@ -181,7 +328,7 @@
     },
     {
       "id": "folder-tree",
-      "name": "A tree of the folders that have views",
+      "name": "A tree of the areas that have documents",
       "description": "The left column lists the areas with documents, nested under the nearest such area above them.",
       "sources": [
         {
@@ -189,8 +336,8 @@
           "symbol": "showTree"
         }
       ],
-      "behavior": "Each folder shows its name relative to its parent in the tree, and a small icon in its kind's colour for each kind of view it holds, with a count when there is more than one; a file of several use cases, journeys, capabilities, features or operations counts each of them. The folder being read is marked and scrolled into sight. A filter narrows the tree to folders whose name, view titles, or part names and IDs match, keeping their parents.",
-      "outcome": "A reader sees at a glance where in the repository there is something to read, and of what kind.",
+      "behavior": "Each area shows its name relative to its parent in the tree, and a small icon in its kind's colour for each kind of document it holds, with a count when there is more than one; a document of several use cases, journeys, capabilities, features, operations or actors counts each of them. The area being read is marked and scrolled into sight. A filter narrows the tree to areas whose name, document titles, or the names and IDs of what they hold match, keeping their parents.",
+      "outcome": "A reader sees at a glance where in the system there is something to read, and of what kind.",
       "constraints": [
         "Areas without documents are not shown; an area with documents under an area without them hangs from the nearest one above that has them.",
         "The filter matches names, titles and IDs, not summaries or details.",
@@ -209,22 +356,23 @@
           "path": "index.html",
           "symbol": "parentOf"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "folder-head",
-      "name": "A folder's head",
-      "description": "Above the tabs, a folder says where it is, what it is for and what is inside it.",
+      "name": "An area's head",
+      "description": "Above the tabs, an area says where it is, what it is for and what is inside it.",
       "sources": [
         {
           "path": "index.html",
           "symbol": "showFolder"
         }
       ],
-      "behavior": "Crumbs link the folders above that have views. The folder's name is set large, with its area record's purpose under it. The folders inside it that have views are chips, each with its kind icons.",
+      "behavior": "Crumbs link the areas above that have documents. The area's name is set large, with its purpose under it. The areas inside it that have documents are chips under Inside, each with its kind icons.",
       "outcome": "A reader knows where they are and where they can go before reading any view.",
       "constraints": [
-        "The purpose comes from the first record of the folder's area document; without one there is none."
+        "The purpose is the purpose, or else the summary, of the first record of the area's area document; without one there is none."
       ],
       "implementation": [
         {
@@ -235,12 +383,13 @@
           "path": "index.html",
           "symbol": "childrenOf"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "kind-tabs",
       "name": "One kind of view at a time",
-      "description": "A folder shows one kind of view at a time, under a tab per kind.",
+      "description": "An area shows one kind of view at a time, under a tab per kind.",
       "sources": [
         {
           "path": "index.html",
@@ -251,10 +400,10 @@
           "symbol": "selectKind"
         }
       ],
-      "behavior": "Each tab names its kind in the plural, in that kind's colour. The open kind stays open when the reader moves to another folder that has it. Arrow keys, Home and End move between tabs. All knowledge files share one Knowledge tab, which has a second row of tabs beneath it, one per group (Direction, Requirements, Work and the rest) the folder has files in; only one group shows at a time, and the arrow keys, Home and End move between them. Opening a tab scrolls the tabs back into sight if the page was scrolled past them.",
-      "outcome": "A folder with many views stays readable, and a reader following one kind through the tree stays on it.",
+      "behavior": "Each tab names its kind in the plural, in that kind's colour. The open kind stays open when the reader moves to another area that has it. Arrow keys, Home and End move between tabs. All knowledge documents share one Knowledge tab, which has a second row of tabs beneath it, one per group (Direction, Requirements, Work and the rest) the area has documents in; only one group shows at a time, and the arrow keys, Home and End move between them. Opening a tab scrolls the tabs back into sight if the page was scrolled past them.",
+      "outcome": "An area with many views stays readable, and a reader following one kind through the tree stays on it.",
       "constraints": [
-        "Structural diagrams come first, then use cases, journeys, capabilities, features and operations, then knowledge."
+        "Component, deployment, class and state diagrams come first, then use cases, journeys, capabilities, features, operations and actors, then knowledge."
       ],
       "implementation": [
         {
@@ -277,7 +426,8 @@
           "path": "index.html",
           "symbol": "KIND_ORDER"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "drawings",
@@ -306,7 +456,7 @@
         }
       ],
       "behavior": "Components are plates with an icon chosen from their names, nested in the plate of the part that contains them; external ones are dashed. Deployment nodes are plates, and a host is a frame around what it runs, with its artifacts inside. Classes are cards with their members. A state machine has a start point, states as rounded plates, final states with a double ring, transitions to the same state looped above it, and each transition labelled with what fires it. A legend under each drawing says what its lines and marks mean. Separate pieces are packed in rows; state and deployment diagrams are laid out left to right or top to bottom, whichever is drawn larger.",
-      "outcome": "A reader sees the shape of a folder before reading its parts.",
+      "outcome": "A reader sees the shape of an area before reading its parts.",
       "constraints": [
         "dagre places the parts; everything else is drawn by the page.",
         "A drawing is laid out when its tab first opens, and again when a late web font changes the text widths.",
@@ -449,8 +599,8 @@
     },
     {
       "id": "drill-down",
-      "name": "Walk into a folder through a drawing",
-      "description": "The drawings are the way around the repository.",
+      "name": "Walk into an area through a drawing",
+      "description": "The drawings are the way around the zspace.",
       "sources": [
         {
           "path": "index.html",
@@ -461,10 +611,10 @@
           "symbol": "drill"
         }
       ],
-      "behavior": "A part with a round badge stands for a folder with views of its own: a sub-component, the folder an artifact is built from, or the folder that declares an external type. Clicking it grows its outline into the page and opens that folder.",
+      "behavior": "A part with a round badge stands for another area with documents of its own: a component whose diagram or area names one, the area an artifact is built from, or the area that declares an external type. Clicking it grows its outline into the page and opens that area.",
       "outcome": "A reader moves from the whole to its parts by clicking what they are looking at.",
       "constraints": [
-        "This is the page's one deliberate animation; with reduced motion the folder opens at once."
+        "This is Flat's one deliberate animation; with reduced motion the area opens at once."
       ],
       "implementation": [
         {
@@ -479,7 +629,7 @@
     },
     {
       "id": "cyberspace",
-      "name": "Fly through a repository in 3D",
+      "name": "Fly through a zspace in 3D",
       "description": "Cyberspace, the second way in: the same views, standing as towers and cities a reader can fly through and walk in.",
       "sources": [
         {
@@ -495,8 +645,8 @@
           "symbol": "spaceScene"
         }
       ],
-      "behavior": "The Flat / Cyberspace switch in the bar, or an address ending in ~space, opens the folder as a tower of glass floors, one per view, with a drawn view pulled out and its city small on it. Entering the floor flies down into the city: the flat layout's ground plan raised into towers as tall as their relationships make them, groups as plates, outside services as beacons, relationships as glowing traces on the floor between pads at the parts' bases. Clicking a part lights its traces and raises them as arcs of light, opens the inspector with what Flat shows for it, and turns the view toward it; Walk to puts the reader at street level beside it, to walk with W A S D. The Layers panel stands the folder's other drawn views beside it, and above the towers a repository with several folders is a skyline of buildings, one per folder. Esc goes up a level; the switch goes back to the same place in Flat. Everything works from the keyboard, with reduced motion, in light and dark.",
-      "outcome": "A reader sees how a repository's parts stand to each other, and moves through it the way it is built.",
+      "behavior": "The Flat / Cyberspace switch in the bar, or an address ending in ~space, opens the area as a tower of glass floors, one per view, with a drawn view pulled out and its city small on it. Entering the floor flies down into the city: the flat layout's ground plan raised into towers as tall as their relationships make them, groups as plates, outside services as beacons, relationships as glowing traces on the floor between pads at the parts' bases. Clicking a part lights its traces and raises them as arcs of light, opens the inspector with what Flat shows for it, and turns the view toward it; Walk to puts the reader at street level beside it, to walk with W A S D. The Layers panel stands the area's other drawn views beside it, and above the towers a zspace with several areas is a skyline of buildings, one per area. Esc goes up a level; the switch goes back to the same place in Flat. Everything works from the keyboard, with reduced motion, in light and dark.",
+      "outcome": "A reader sees how a system's parts stand to each other, and moves through it the way it is built.",
       "constraints": [
         "Needs WebGL 2 and three.js from jsDelivr; without them the page says why and shows Flat.",
         "Everything Cyberspace shows is in Flat too, one press away.",
@@ -552,7 +702,7 @@
     },
     {
       "id": "written-views",
-      "name": "Capabilities, features and operations written out",
+      "name": "Capabilities, features, operations and actors written out",
       "description": "The views that are not drawn are written as cards and a table.",
       "sources": [
         {
@@ -560,7 +710,7 @@
           "symbol": "cards"
         }
       ],
-      "behavior": "A capability card gives its responsibility, who may use it and its operations; a feature card its behavior, outcome, constraints and where it is implemented; the operations of a folder are one table of action (a command or query pill), entrypoint, authorization, result and what can make it fail. Each links to the source symbol it was read from.",
+      "behavior": "A capability card gives its responsibility, who may use it and its operations; a feature card its behavior, outcome, constraints and where it is implemented; an actor card its kind, what it wants, how it reaches the system and who it is not to be confused with, its goals' links opening the views that serve them; the operations of an area are one table of action (a command or query pill), entrypoint, authorization, result and what can make it fail. Each links to the source symbol it was read from.",
       "outcome": "A reader reads behavior as prose, with the code a click away.",
       "constraints": [
         "The operations table is at least 860 px wide, and scrolls sideways in a narrower space."
@@ -573,8 +723,13 @@
         {
           "path": "index.html",
           "symbol": "symRefs"
+        },
+        {
+          "path": "index.html",
+          "symbol": "mdBullets"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "related-views",
@@ -587,13 +742,13 @@
         },
         {
           "path": "index.html",
-          "symbol": "viewHash"
+          "symbol": "refLink"
         }
       ],
-      "behavior": "Under each view, its related views are links that open the other view in its own folder, with why they are related, which is the way from a feature to the operations and capability that carry it out.",
+      "behavior": "Under each view, its related views are links that open the other view in its own area, with its kind and why they are related, which is the way from a feature to the operations and capability that carry it out.",
       "outcome": "A reader moves between the angles on one piece of behavior.",
       "constraints": [
-        "A related view the page did not read links to the file on the host."
+        "A related view the zspace does not hold is shown as its reference, unlinked."
       ],
       "implementation": [
         {
@@ -602,14 +757,19 @@
         },
         {
           "path": "index.html",
-          "symbol": "viewHash"
+          "symbol": "refTarget"
+        },
+        {
+          "path": "index.html",
+          "symbol": "refLink"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "knowledge-cards",
-      "name": "Knowledge files as cards",
-      "description": "A folder's knowledge files share one tab, grouped as the catalogue groups them.",
+      "name": "Knowledge documents as cards",
+      "description": "An area's knowledge documents share one tab, grouped as the catalogue groups them.",
       "sources": [
         {
           "path": "index.html",
@@ -624,11 +784,12 @@
           "symbol": "md"
         }
       ],
-      "behavior": "The groups are direction, requirements, work, structure, verification, delivery, operation and reference, each headed with its icon. Each file has a heading, and each record is a card: its title, a status badge in the kind's colour, an evidence badge (source-verified in green, documented plain, proposed dashed) and its ID; then its summary, its details as Markdown, every other field it carries with its name as the label, and where it came from, its relationships, its sources and its links. A link or relationship to another document or record of the zspace opens it here, at the record it names; a locator opens on the host.",
+      "behavior": "The groups are direction, requirements, work, structure, verification, delivery, operation and reference, each headed with its icon. Each document has a heading, and each record is a card: its title, a status badge in the kind's colour, an evidence badge (source-verified in green, documented plain, proposed dashed) and its ID; then its summary, its details as Markdown, every other field it carries with its name as the label, and where it came from, its relationships, its sources and its links. A link or relationship to another document or record of the zspace opens it here, at the record it names; a locator opens on the host.",
       "outcome": "Everything an agent recorded is visible, including fields no schema names.",
       "constraints": [
         "Only the safe part of Markdown is rendered: paragraphs, lists, headings as bold lines, bold, inline code and links. HTML stays text.",
-        "A field's value is shown as it comes: lists as lists, objects as their fields, paths and URLs as links."
+        "A field's value is shown as it comes: lists as lists, objects as their fields, paths and URLs as links.",
+        "A reference that names nothing in the zspace is shown as written; a Markdown link that names nothing is a locator, and opens on the host."
       ],
       "implementation": [
         {
@@ -659,12 +820,13 @@
           "path": "index.html",
           "symbol": "pathLink"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "waiting",
       "name": "Waiting",
-      "description": "One view of everything in the repository that waits on someone.",
+      "description": "One view of everything in the zspace that waits on someone.",
       "sources": [
         {
           "path": "index.html",
@@ -675,8 +837,8 @@
           "symbol": "showWaiting"
         }
       ],
-      "behavior": "Above the tree, Waiting counts the open decisions and blockers in the whole repository. It opens a view with two tables: open decisions, with their folder, who they wait on, what they block and their context; and blockers, with their folder, who can unblock them, what they block and when they are unblocked. Each row links to its record.",
-      "outcome": "Nothing an agent is waiting on stays hidden in a folder nobody opens.",
+      "behavior": "Above the tree, Waiting counts the open decisions and blockers in the whole zspace. It opens a view with two tables: open decisions, with their area, who they wait on, what they block and their context; and blockers, with their area, who can unblock them, what they block and when they are unblocked. Each row links to its record.",
+      "outcome": "Nothing an agent is waiting on stays hidden in an area nobody opens.",
       "constraints": [
         "Shown only when something is waiting.",
         "A blocker counts until its status is resolved, done, closed, removed, unblocked or cancelled."
@@ -699,7 +861,7 @@
     {
       "id": "deep-links",
       "name": "Addresses for everything",
-      "description": "Every place in the browser has an address that can be shared.",
+      "description": "Every place in the page has an address that can be shared.",
       "sources": [
         {
           "path": "index.html",
@@ -710,7 +872,7 @@
           "symbol": "focusPart"
         }
       ],
-      "behavior": "#<folder> opens a folder; |<kind>:<part> after it opens that part in its drawing; |view:<file> scrolls to a view; |entity:<file>#<id> scrolls to a record and flashes it; #~waiting opens Waiting. Back and forward move through them.",
+      "behavior": "#<area> opens an area (# the root); |<kind>:<part> after it opens that part in its drawing; |view:<id>.json scrolls to a view; |entity:<id>.json#<id> scrolls to a record and flashes it; #~waiting opens Waiting; a last segment |~space[:<scene>] opens the same place in Cyberspace. Back and forward move through them.",
       "outcome": "A reader can point anyone at exactly what they are looking at.",
       "constraints": [
         "Selecting a part with the pointer does not change the address; only links do."
@@ -732,7 +894,8 @@
           "path": "index.html",
           "symbol": "recordHash"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "status-line",
@@ -744,10 +907,10 @@
           "symbol": "status"
         }
       ],
-      "behavior": "The line says what the page is doing, with a small ticking square while it works; turns red when something went wrong; and carries at most one button, for the one thing worth doing about it. When the repository is shown, it notes what was left out and why, or is empty.",
+      "behavior": "The line says what the page is doing, with a small ticking square while it works; turns red when something went wrong; and carries at most one button, for the one thing worth doing about it. When the zspace is shown, it notes what was left out and why (a listing cut short, documents skipped, the drawing library missing, a rescan under way), or is empty.",
       "outcome": "A reader always knows why they see what they see.",
       "constraints": [
-        "Problems with single files are listed in that one line, however many there are."
+        "Problems with single documents are listed in that one line, however many there are."
       ],
       "implementation": [
         {
@@ -758,7 +921,8 @@
           "path": "index.html",
           "symbol": "load"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "light-dark",
@@ -774,7 +938,7 @@
           "symbol": "max-width: 860px"
         }
       ],
-      "behavior": "The switch at the right of the bar has three buttons for Flat's theme: System follows the system's light or dark setting as it changes, Light and Dark fix one and are remembered by the browser. Cyberspace is always dark, and the whole window with it while it shows; the switch stays in the bar, its buttons disabled with the title Cyberspace is always dark: the theme is Flat's, and a choice made meanwhile in another tab, or a change of the system's setting, shows when the reader goes back to Flat. Under 860 px the folder column moves above the content and the bar drops the ref and shortens Choose another repository to Choose; under 560 px the brand keeps only its mark. With reduced motion the drill, pulses, flashes, ticking and fades are off and scrolling jumps.",
+      "behavior": "The switch at the right of the bar has three buttons for Flat's theme: System follows the system's light or dark setting as it changes, Light and Dark fix one and are remembered by the browser. Cyberspace is always dark, and the whole window with it while it shows; the switch stays in the bar, its buttons disabled with the title Cyberspace is always dark: the theme is Flat's, and a choice made meanwhile in another tab, or a change of the system's setting, shows when the reader goes back to Flat. Under 860 px the area column moves above the content and the bar drops the ref and shortens Choose another repository to Choose; under 560 px the brand keeps only its mark. With reduced motion the drill, pulses, flashes, ticking and fades are off and scrolling jumps.",
       "outcome": "The page reads well at night, in a narrowed window, and for readers who turn motion off.",
       "constraints": [
         "In the VS Code extension the editor's theme decides Flat's and the switch hides; Cyberspace is dark there too."
@@ -816,8 +980,8 @@
           "symbol": "warpTo"
         }
       ],
-      "behavior": "Back and Forward follow the browser's history, enabled as far as there is somewhere to go. History lists the places visited in Cyberspace, newest first; a bookmark marks the place shown, and Bookmarks lists them. A button per kind of drawn view in the folder draws that view in neon over the blurred scene; a use case or journey over a city lights what its steps seem to touch. Choosing a part of the drawing turns the camera toward it, lets the drawing go with an afterglow, warps there and clears from darkness onto the place.",
-      "outcome": "A reader can go from any view of a folder straight to a part of it, and back, without leaving Cyberspace.",
+      "behavior": "Back and Forward follow the browser's history, enabled as far as there is somewhere to go. History lists the places visited in Cyberspace, newest first; a bookmark marks the place shown, and Bookmarks lists them. A button per kind of drawn view in the area draws that view in neon over the blurred scene; a use case or journey over a city lights what its steps seem to touch. Choosing a part of the drawing turns the camera toward it, lets the drawing go with an afterglow, warps there and clears from darkness onto the place.",
+      "outcome": "A reader can go from any view of an area straight to a part of it, and back, without leaving Cyberspace.",
       "constraints": [
         "History and bookmarks are kept in this browser only.",
         "What a use case touches is inferred (decision inferred-reach).",
@@ -869,6 +1033,49 @@
           "symbol": "affectedBy"
         }
       ]
+    },
+    {
+      "id": "doc-comments",
+      "name": "Doc comments beside the sources",
+      "description": "A source in a C#, F#, Visual Basic or C++ file shows the XML doc comment above the symbol it names.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "docCommentOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docSlot"
+        },
+        {
+          "path": "index.html",
+          "symbol": "DOC_FILE"
+        }
+      ],
+      "behavior": "Where a view or a record cites a source in a .cs, .csx, .fs, .fsx, .vb, .cpp, .cc, .cxx, .h or .hpp file with a symbol, the page reads the file when the source is shown and, under the source, gives the XML doc comment written above that symbol: its summary, and its returns, parameters, exceptions and remarks.",
+      "outcome": "A reader sees what the code says of a symbol without opening it.",
+      "constraints": [
+        "Nothing is shown when the symbol has no doc comment, or the file cannot be read."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "docCommentOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseDoc"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docSlot"
+        },
+        {
+          "path": "index.html",
+          "symbol": "fillDoc"
+        }
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
@@ -891,6 +1098,14 @@
     {
       "ref": "worker#feature",
       "relationship": "The Worker's sign-in and door to GitHub, behind the sign-in feature."
+    },
+    {
+      "ref": "crawler#component",
+      "relationship": "The crawler, whose views of a website the crawled-sites feature shows."
+    },
+    {
+      "ref": "vscode#component",
+      "relationship": "The extension that hosts the page (hosted-workspace)."
     }
   ]
 }

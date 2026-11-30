@@ -22,7 +22,7 @@
         "by": "owner",
         "date": "2026-11-24"
       },
-      "evidenceStatus": "source-verified",
+      "evidenceStatus": "documented",
       "sources": [
         {
           "path": "crawler/wrangler.jsonc",
@@ -38,7 +38,8 @@
           "label": "deploy.sh, which stops (private repository)",
           "url": "https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/blob/main/cyberspace-explorer/scripts/deploy.sh"
         }
-      ]
+      ],
+      "details": "Checked against this repository: both crawler/wrangler.jsonc and wrangler.jsonc carry the database id. The token's permissions are on Cloudflare and in the private CI/CD repository, and were not checked."
     }
   ]
 }

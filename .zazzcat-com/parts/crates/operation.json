@@ -1,0 +1,97 @@
+{
+  "kind": "operation",
+  "title": "cyberspace-generator's commands",
+  "description": "The three subcommands of the command-line tool. Each exits 0 when nothing is found, 1 when something is, and 2 with a message on standard error when it cannot run.",
+  "sources": [
+    {
+      "path": "crates/cyberspace-generator/src/main.rs",
+      "symbol": "Cmd"
+    },
+    {
+      "path": "crates/cyberspace-generator/src/main.rs",
+      "symbol": "main"
+    }
+  ],
+  "entities": [
+    {
+      "id": "validate",
+      "name": "Validate a zspace",
+      "description": "Checks the shape of every document against the standard's schema and the validation companion's integrity rules.",
+      "sources": [
+        {
+          "path": "crates/cyberspace-generator/src/main.rs",
+          "symbol": "validate"
+        },
+        {
+          "path": "crates/zspace/src/lib.rs",
+          "symbol": "validate"
+        }
+      ],
+      "entrypoint": {
+        "path": "crates/cyberspace-generator/src/main.rs",
+        "symbol": "validate"
+      },
+      "action": "query",
+      "transport": "cyberspace-generator validate [<repository root or zspace.json>] [--json]",
+      "authorization": "None: a local command that reads the files it is pointed at.",
+      "result": "Each problem as a \"where: what\" line and a count of documents and problems, or with --json { ok, zspace: { documents, problems } }; exit 0 when there are none, 1 otherwise.",
+      "failures": [
+        "No entry document, or one that is not JSON: exit 2 with the reason."
+      ]
+    },
+    {
+      "id": "scan",
+      "name": "List a zspace by area",
+      "description": "Lists each area's documents by kind, and the areas with no area document.",
+      "sources": [
+        {
+          "path": "crates/cyberspace-generator/src/main.rs",
+          "symbol": "scan"
+        },
+        {
+          "path": "crates/zspace/src/lib.rs",
+          "symbol": "load"
+        }
+      ],
+      "entrypoint": {
+        "path": "crates/cyberspace-generator/src/main.rs",
+        "symbol": "scan"
+      },
+      "action": "query",
+      "transport": "cyberspace-generator scan [<repository root or zspace.json>] [--json]",
+      "authorization": "None: a local command that reads the files it is pointed at.",
+      "result": "One line per area with its kinds, and the areas without an area document, or with --json { areas, missingAreaDocument }; exit 1 when any area lacks one.",
+      "failures": [
+        "No entry document, or one that is not JSON: exit 2 with the reason."
+      ]
+    },
+    {
+      "id": "stale",
+      "name": "List documents that may be stale",
+      "description": "Lists the documents that cite files changed since a git revision and were not changed themselves.",
+      "sources": [
+        {
+          "path": "crates/cyberspace-generator/src/main.rs",
+          "symbol": "stale"
+        },
+        {
+          "path": "crates/zspace/src/lib.rs",
+          "symbol": "cited"
+        }
+      ],
+      "entrypoint": {
+        "path": "crates/cyberspace-generator/src/main.rs",
+        "symbol": "stale"
+      },
+      "action": "query",
+      "transport": "cyberspace-generator stale [<revision, default origin/main>] [--root <repository root>] [--json]",
+      "authorization": "None: a local command; it runs git in the repository given.",
+      "result": "Each such document as <area>#<id> with the changed files it cites (under path, source and sources), or with --json { base, stale }; exit 1 when any are found.",
+      "failures": [
+        "git is missing, or git diff fails (an unknown revision, not a repository): exit 2 with git's message.",
+        "No entry document at the root: exit 2 with the reason."
+      ]
+    }
+  ],
+  "relatedViews": []
+}

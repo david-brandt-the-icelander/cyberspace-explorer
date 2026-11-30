@@ -60,12 +60,12 @@
     {
       "id": "every-kind",
       "title": "Every kind is shown",
-      "summary": "Every view and knowledge kind the skills and catalogue define is shown.",
-      "statement": "The browser shows the four diagrams, the five behavior views and all twenty-five knowledge kinds; a file of a kind it doesn't know is skipped and named.",
-      "rationale": "A file the browser can't show is a file nobody reads.",
+      "summary": "Every view and knowledge kind the zspace metadata standard defines is shown.",
+      "statement": "The browser shows the four diagrams, the six behavior views (actors included) and all twenty-five knowledge kinds; a document of a kind it doesn't know is skipped and named.",
+      "rationale": "A document the browser can't show is a document nobody reads.",
       "priority": "must",
       "acceptanceCriteria": [
-        "Each kind in Meta/Agents/Skills and Meta/Agents/Knowledge has a place in the page.",
+        "Each kind in the standard (docs/standard/zspace-metadata-standard.md, section 6) has a place in the page.",
         "An unknown kind appears in the status line."
       ],
       "realizedBy": [
@@ -99,8 +99,8 @@
       "id": "nothing-hidden",
       "title": "Nothing recorded is hidden",
       "summary": "Every field of every record is shown, named or not.",
-      "statement": "Every field a knowledge record carries is shown, including fields no schema names; every diagram is also available as tables.",
-      "rationale": "The catalogue allows any field so that agents don't lose what they know; the reader must see it.",
+      "statement": "Every field a knowledge record carries is shown, including a producer's own `x-<id>-<name>` fields; every diagram is also available as tables.",
+      "rationale": "Agents record what they know, in their own fields where the standard has none; the reader must see it.",
       "priority": "must",
       "acceptanceCriteria": [
         "A record with an extra field shows it, labelled from its name.",
@@ -129,7 +129,7 @@
     {
       "id": "addressable",
       "title": "Everything has an address",
-      "summary": "Each folder, part, view and record can be linked to.",
+      "summary": "Each folder (area), part, view and record can be linked to.",
       "statement": "The address names the repository, and after # the folder and the part, view or record being shown, so a copied address opens the same place.",
       "rationale": "Pointing someone at one thing is how reviews and questions start.",
       "priority": "must",

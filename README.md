@@ -98,8 +98,8 @@ The session is `explorer_session`, `Path=/; HttpOnly; Secure; SameSite=Lax`, 7 d
 ## The crawler
 
 [`crawler/`](crawler/README.md) is a second Worker, cyberspace-crawler. It keeps a list of addresses to explore, which are git repositories and websites, and scans each on a schedule. It stores what the explorer needs to show them:
-- **A repository** is reread by its git history: only the views that changed since the last commit it read.
-- **A website** is reread by its own caching headers. A site that publishes [`/.well-known/cyberspace.json`](docs/cyberspace-protocol.md) is shown as it describes itself. For any other site, the crawler collects what the site makes public (robots.txt, sitemaps, a sample of its pages, DNS and registration), for an AI step to turn into views.
+- **A repository** is reread by its git history: only the zspace documents that changed since the last commit it read.
+- **A website** is reread by its own caching headers. A site that publishes a zspace at [`/.well-known/zazzcat-com/zspace.json`](docs/cyberspace-protocol.md) is shown as it describes itself. For any other site, the crawler collects what the site makes public (robots.txt, sitemaps, a sample of its pages, DNS and registration), for an AI step to turn into zspace documents.
 
 It obeys robots.txt and keeps to a budget of requests per run. It needs a database, a bucket and queues that the owner creates once ([crawler/README.md](crawler/README.md), "Setting it up once").
 
@@ -116,7 +116,7 @@ The owner's one-time steps (the container on an always-on machine, its tokens, A
 
 ## Its own description
 
-The zspace-explorer is described in its own zspace, [`.zazzcat-com/`](.zazzcat-com), in the directory form, one document per file under [`parts/`](.zazzcat-com/parts): the page (its vision and stakeholders, the journeys and use cases of the reader, the states of the page, Cyberspace's scenes, the token panel and a drawing, its features, capabilities and entrypoints, its parts and where it runs, and its requirements, contracts, design decisions and limitations), the Worker in [`parts/worker/`](.zazzcat-com/parts/worker), and the pipeline that tests and deploys it in [`parts/pipeline.json`](.zazzcat-com/parts/pipeline.json). The [design pass](.zazzcat-com/parts/backlog.json) item says what to read in what order before changing the design. [AGENTS.md](AGENTS.md) says how agents keep these files, and how to check them.
+The zspace-explorer is described in its own zspace, [`.zazzcat-com/`](.zazzcat-com), in the directory form, one document per file under [`parts/`](.zazzcat-com/parts): the page (its vision and stakeholders, the journeys and use cases of the reader, the states of the page, Cyberspace's scenes, the token panel and a drawing, its features, capabilities and entrypoints, its parts and where it runs, and its requirements, contracts, design decisions and limitations), the Worker in [`parts/worker/`](.zazzcat-com/parts/worker), the crawler in [`parts/crawler/`](.zazzcat-com/parts/crawler), the VS Code extension in [`parts/vscode/`](.zazzcat-com/parts/vscode), cyberspace-generator in [`parts/crates/`](.zazzcat-com/parts/crates), the tests in [`parts/test/`](.zazzcat-com/parts/test), and the pipeline that tests and deploys it in [`parts/pipeline.json`](.zazzcat-com/parts/pipeline.json). The [design pass](.zazzcat-com/parts/backlog.json) item says what to read in what order before changing the design. [AGENTS.md](AGENTS.md) says how agents keep these files, and how to check them.
 
 ## cyberspace-generator
 

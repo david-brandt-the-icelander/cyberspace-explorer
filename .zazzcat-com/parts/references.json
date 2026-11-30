@@ -10,6 +10,24 @@
       "relevance": "Version 3.1.3 is loaded from jsDelivr; the page uses its compound graphs, ranks and edge points."
     },
     {
+      "id": "threejs",
+      "title": "three.js",
+      "summary": "The WebGL library Cyberspace is drawn with.",
+      "url": "https://threejs.org",
+      "relevance": "Version 0.187.0, core only, is imported from jsDelivr the first time a reader enters Cyberspace (decision cyberspace-mode).",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "THREE_URL"
+        },
+        {
+          "path": "index.html",
+          "symbol": "loadThree"
+        }
+      ]
+    },
+    {
       "id": "barlow",
       "title": "Barlow on Fontsource",
       "summary": "The typeface family, in three widths.",

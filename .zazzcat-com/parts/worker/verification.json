@@ -4,8 +4,8 @@
   "entities": [
     {
       "id": "worker-tests",
-      "title": "The Worker's tests",
-      "summary": "npm test runs the real handler in Node against a fake GitHub.",
+      "title": "The Worker's GitHub sign-in tests",
+      "summary": "test/app.test.js runs the real handler in Node against a fake GitHub.",
       "subject": [
         {
           "ref": "worker#operation"
@@ -14,7 +14,13 @@
           "ref": "worker#Session"
         },
         {
-          "ref": "worker#contracts"
+          "ref": "worker#contracts/auth-me"
+        },
+        {
+          "ref": "worker#contracts/github-door"
+        },
+        {
+          "ref": "worker#contracts/sign-in-routes"
         }
       ],
       "criteria": [
@@ -101,7 +107,7 @@
           "command": "npm test"
         }
       ],
-      "details": "The CI/CD container runs the same tests on every branch tip, so before every deploy ([pipeline](.#pipeline)). Nothing tests the callback's 503, the 401 that clears a session, or the page's use of these routes.",
+      "details": "The CI/CD container runs `npm test` on every branch tip and before every deploy ([pipeline](.#pipeline)). Nothing tests the callback's 503, or the 401 from GitHub that clears a session. The doc-comment tests at the end of the file are the page's, not the Worker's.",
       "relationships": [
         {
           "ref": "worker#operation",
@@ -115,6 +121,198 @@
         },
         {
           "path": "package.json"
+        }
+      ]
+    },
+    {
+      "id": "identity-tests",
+      "title": "The icelander.net sign-in tests",
+      "summary": "test/identity.test.js runs the handler with REQUIRE_SIGN_IN on and a fake login service.",
+      "subject": [
+        {
+          "ref": "worker#feature/reader-identity"
+        },
+        {
+          "ref": "worker#contracts/identity-routes"
+        }
+      ],
+      "criteria": [
+        "The vendored library is unedited.",
+        "With the sign-in required, a visitor who isn't signed in is sent to icelander.net and back to the same address.",
+        "A signed-in visitor gets the page, privately.",
+        "The GitHub routes need the sign-in too, and the OAuth App is otherwise unchanged.",
+        "A sign-in never returns to another site.",
+        "Without a way to ask the login service nobody gets the page.",
+        "With REQUIRE_SIGN_IN off the page is open."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "the vendored sign-in library is unedited",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "with the sign-in required, a visitor who is not signed in is sent to icelander.net and back",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "a signed-in visitor gets the page, privately",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "the GitHub routes need the sign-in too; GitHub's own OAuth App is otherwise unchanged",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "never sends anyone to another site after signing in",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "fails closed: with no way to ask the login service nobody gets the page",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/identity.test.js",
+          "symbol": "with REQUIRE_SIGN_IN off it is as it was: the page is open",
+          "command": "npm test"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": "worker#feature/reader-identity",
+          "relation": "verifies"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/identity.test.js"
+        }
+      ]
+    },
+    {
+      "id": "space-api-tests",
+      "title": "The crawler routes' tests",
+      "summary": "test/space-api.test.js runs the handler against the crawler's fake database, bucket and queue and a fake login service.",
+      "subject": [
+        {
+          "ref": "worker#feature/admin-page"
+        },
+        {
+          "ref": "worker#feature/crawled-addresses"
+        },
+        {
+          "ref": "worker#feature/protocol-page"
+        },
+        {
+          "ref": "worker#contracts/admin-api"
+        },
+        {
+          "ref": "worker#contracts/space-api"
+        },
+        {
+          "ref": "worker#contracts/crawler-page"
+        }
+      ],
+      "criteria": [
+        "Only the role explorer:admin is an admin; a GitHub session never is, and without the login service nobody gets in.",
+        "/admin sends the signed-out to sign in, refuses users without the role and serves the page, unframeable, to an admin.",
+        "The admin API needs the sign-in and the role, takes changes only from its own origin, and answers 503 without the crawler's bindings.",
+        "Adding, refusing a duplicate, changing, rescanning, stopping and removing an address work as the contract says, and removing deletes its files.",
+        "Settings are whole numbers within bounds, and only known ones.",
+        "With REQUIRE_SIGN_IN on, /api/space needs the sign-in; /crawler and /admin are as they were.",
+        "/api/space serves only listed, enabled addresses and refuses paths that step out.",
+        "An approach rescans a stale address once, leaves a fresh one alone, and is taken only from the page's origin.",
+        "/crawler is the protocol as a page, with the Markdown escaped first."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "admins: the login service's role explorer:admin, nothing else",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "/admin: sends the signed-out to icelander.net's sign-in, refuses users without the role, serves the page to an admin",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "/admin: a GitHub session says nothing about who the reader is, and without the login service nobody gets in",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "admin API: signed in, allowed, and changes only from the page itself",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "with REQUIRE_SIGN_IN on, the page's /api/space needs the sign-in too; /crawler and /admin are as they were",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "admin API: add, refuse a duplicate, change, rescan, stop and remove an address",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "admin API: settings are whole numbers within bounds, and only known ones",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "/api/space: what an explored address has, its view files, nothing for addresses not on the list",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "approach: a stale address is rescanned once, a fresh one is left alone, and only the page may ask",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "/crawler: the protocol as a page; markdown escapes everything first",
+          "command": "npm test"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": "worker#feature/admin-page",
+          "relation": "verifies"
+        },
+        {
+          "ref": "worker#feature/crawled-addresses",
+          "relation": "verifies"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/space-api.test.js"
         }
       ]
     }
