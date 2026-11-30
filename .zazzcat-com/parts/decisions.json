@@ -1674,6 +1674,88 @@
           "relation": "documents"
         }
       ]
+    },
+    {
+      "id": "cancelled-sign-in-with-address",
+      "title": "Should a cancelled GitHub sign-in be reported when an address is open?",
+      "summary": "A sign-in started while a repository is shown comes back with `signin=denied` or `signin=failed` beside `?url=`, and the page says nothing: it reads `signin` only on the landing page.",
+      "status": "open",
+      "context": "`worker/app.js` `callback` sends a cancelled sign-in back to the page it left with `signin=denied`; the page's last block, which runs only without `?url=`, turns `signin` into a message in `showSignIn`. With an address open, the parameter is ignored, and the reader sees the page as it was.",
+      "options": [
+        {
+          "title": "Say it in the status line",
+          "consequences": "A small change to the page; a cancelled or failed sign-in is never silent."
+        },
+        {
+          "title": "Leave it",
+          "consequences": "The reader sees that nothing changed, and can try again."
+        }
+      ],
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "ref": ".#use-case/sign-in-with-github",
+          "description": "Whether the use case gains an alternative for a cancelled sign-in with an address open."
+        }
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "agent",
+        "date": "2026-11-30",
+        "description": "Found in the review of the zspace against the code."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "callback"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showSignIn"
+        }
+      ]
+    },
+    {
+      "id": "folder-or-area",
+      "title": "Should the page say area where it says folder?",
+      "summary": "The page reads a zspace's areas, but its interface still says folder: \"Enter its folder\", the Waiting column \"Folder\", the Cyberspace tower card.",
+      "status": "open",
+      "context": "Since the page reads zspaces, what it groups by is a document's `area` (§5.1 of the standard), which in a repository is usually a folder but need not be one. The zspace's own views now say area, while the interface text is unchanged.",
+      "options": [
+        {
+          "title": "Say area",
+          "consequences": "The interface matches the standard; README.md and the design copies change with it."
+        },
+        {
+          "title": "Keep folder",
+          "consequences": "Familiar for repositories; the zspace keeps quoting the interface as it is."
+        }
+      ],
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "ref": ".#glossary/folder",
+          "description": "Which word the glossary makes the page's own."
+        }
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "agent",
+        "date": "2026-11-30",
+        "description": "Found in the review of the zspace against the code."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "itsFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWaiting"
+        }
+      ]
     }
   ]
 }
