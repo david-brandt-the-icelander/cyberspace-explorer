@@ -18,6 +18,10 @@
         {
           "path": "crawler/src/scan.js",
           "symbol": "userAgent"
+        },
+        {
+          "path": "crawler/wrangler.jsonc",
+          "symbol": "vars"
         }
       ]
     },
@@ -49,12 +53,16 @@
       "sensitive": true,
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "A Worker secret. Without it addresses are scanned, no ai message is sent, and inferred addresses have no views.",
+      "details": "A Worker secret, named in a comment of crawler/wrangler.jsonc. Without it addresses are scanned, no ai message is sent, and inferred addresses have no zspace.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "crawler/wrangler.jsonc",
-          "symbol": "vars"
+          "path": "crawler/src/scan.js",
+          "symbol": "runScan"
+        },
+        {
+          "path": "crawler/src/ai.js",
+          "symbol": "claudeAsker"
         }
       ]
     },
@@ -139,19 +147,23 @@
     {
       "id": "pages-per-scan",
       "title": "Pages per run",
-      "summary": "How many requests a run may make besides its allowance of 40 for robots.txt, sitemaps, DNS and RDAP.",
+      "summary": "How many requests a run may make besides its allowance of 40 for robots.txt, sitemaps, the entry document, DNS and RDAP.",
       "key": "pages_per_scan",
       "type": "integer",
       "sensitive": false,
       "default": 60,
       "scope": "settings table",
       "takesEffect": "next scan",
-      "details": "Changed from /admin. A site bigger than this continues in later runs, a minute apart.",
+      "details": "Changed from /admin. It limits git scans as well as websites; a fresh copy in the HTTP cache costs nothing. A website bigger than this continues in later runs, a minute apart.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "crawler/src/scan.js",
           "symbol": "OVERHEAD"
+        },
+        {
+          "path": "crawler/src/scan.js",
+          "symbol": "runScan"
         }
       ]
     },
@@ -184,7 +196,7 @@
       "default": 1,
       "scope": "settings table",
       "takesEffect": "next scan",
-      "details": "Changed from /admin.",
+      "details": "Changed from /admin. Only the value 0 turns it off.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

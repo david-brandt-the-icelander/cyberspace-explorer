@@ -46,7 +46,7 @@
     {
       "id": "panels",
       "name": "Panels",
-      "responsibility": "One webview panel per workspace folder: lists its view files, renders the page, keeps the address it is at, reloads when a view file changes, sends a new theme, and comes back after a restart.",
+      "responsibility": "One webview panel per workspace folder: lists its zspace files (.zazzcat-com/**/*.json, leaving out node_modules, target and .git), renders the page, keeps the address it is at, reloads when one of those files changes, sends a new theme, and comes back after a restart.",
       "area": "vscode"
     },
     {
@@ -58,7 +58,7 @@
     {
       "id": "page",
       "name": "zspace-explorer page",
-      "responsibility": "The explorer itself, reading the workspace through its workspace adapter.",
+      "responsibility": "The explorer itself, reading the workspace's zspace through window.cyberspaceWorkspace.",
       "area": ".",
       "diagram": ".#component"
     },
@@ -86,7 +86,7 @@
       "from": "panels",
       "to": "page-builder",
       "kind": "depends-on",
-      "description": "Builds the page for the folder's views and the theme."
+      "description": "Builds the page for the folder's zspace files and the theme."
     },
     {
       "from": "page-builder",
@@ -98,7 +98,7 @@
       "from": "panels",
       "to": "vscode-api",
       "kind": "depends-on",
-      "description": "Finds and watches view files, follows the colour theme, shows the webview."
+      "description": "Finds and watches the zspace files, follows the colour theme and the setting, shows the webview."
     },
     {
       "from": "page",

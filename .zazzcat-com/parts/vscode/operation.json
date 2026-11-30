@@ -1,0 +1,158 @@
+{
+  "kind": "operation",
+  "title": "The extension's commands",
+  "description": "The commands the extension registers: four in package.json for the person using VS Code, and openFile, which only the page's links run.",
+  "sources": [
+    {
+      "path": "vscode/src/extension.js",
+      "symbol": "activate"
+    },
+    {
+      "path": "vscode/package.json",
+      "symbol": "contributes"
+    }
+  ],
+  "entities": [
+    {
+      "id": "open",
+      "name": "zspace-explorer: Open",
+      "description": "Opens the zspace of a workspace folder in a panel.",
+      "sources": [
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        },
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "pickFolder"
+        },
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "open"
+        }
+      ],
+      "entrypoint": {
+        "path": "vscode/src/extension.js",
+        "symbol": "activate"
+      },
+      "action": "query",
+      "transport": "Command cyberspaceExplorer.open, from the Command Palette",
+      "authorization": "None: anyone using the VS Code window.",
+      "result": "The panel of the folder holding the active file, or the only folder, or the one picked in a multi-root workspace, opened or revealed where it was.",
+      "failures": [
+        "No workspace folder, or none picked: a message asks to open a folder.",
+        "Neither media/index.html nor ../index.html can be read: the command fails with an error naming npm run vscode:prepublish."
+      ]
+    },
+    {
+      "id": "open-space",
+      "name": "zspace-explorer: Open in Cyberspace (3D)",
+      "description": "Opens the same, in Cyberspace at the root folder's tower.",
+      "sources": [
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        },
+        {
+          "path": "vscode/src/page.js",
+          "symbol": "folderHash"
+        }
+      ],
+      "entrypoint": {
+        "path": "vscode/src/extension.js",
+        "symbol": "activate"
+      },
+      "action": "query",
+      "transport": "Command cyberspaceExplorer.openSpace, from the Command Palette",
+      "authorization": "None: anyone using the VS Code window.",
+      "result": "The folder's panel at the address #|~space; an open panel moves there.",
+      "failures": [
+        "No workspace folder, or none picked: a message asks to open a folder."
+      ]
+    },
+    {
+      "id": "open-folder",
+      "name": "Open in zspace-explorer",
+      "description": "Opens the explorer at a folder chosen in VS Code's Explorer.",
+      "sources": [
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        },
+        {
+          "path": "vscode/package.json",
+          "symbol": "menus"
+        }
+      ],
+      "entrypoint": {
+        "path": "vscode/src/extension.js",
+        "symbol": "activate"
+      },
+      "action": "query",
+      "transport": "Command cyberspaceExplorer.openFolder, from the Explorer's context menu on a folder (hidden from the Command Palette)",
+      "authorization": "None: anyone using the VS Code window.",
+      "result": "The panel of the workspace folder holding it, at that folder's address in Flat.",
+      "failures": []
+    },
+    {
+      "id": "reload",
+      "name": "zspace-explorer: Reload",
+      "description": "Reloads every open panel by hand.",
+      "sources": [
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "activate"
+        },
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "render"
+        }
+      ],
+      "entrypoint": {
+        "path": "vscode/src/extension.js",
+        "symbol": "activate"
+      },
+      "action": "query",
+      "transport": "Command cyberspaceExplorer.reload, from the Command Palette",
+      "authorization": "None: anyone using the VS Code window.",
+      "result": "index.html is read again and each panel rendered with its folder's current zspace files, at the address it was at.",
+      "failures": []
+    },
+    {
+      "id": "open-file",
+      "name": "Open a linked file",
+      "description": "Opens a file the page links to beside the panel, or reveals a folder in the Explorer.",
+      "sources": [
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "openFile"
+        },
+        {
+          "path": "vscode/src/extension.js",
+          "symbol": "adopt"
+        },
+        {
+          "path": "vscode/src/page.js",
+          "symbol": "bootstrap"
+        }
+      ],
+      "entrypoint": {
+        "path": "vscode/src/extension.js",
+        "symbol": "openFile"
+      },
+      "action": "query",
+      "transport": "Command cyberspaceExplorer.openFile, run by a command: link the page writes for a path (window.cyberspaceWorkspace.blob)",
+      "authorization": "The webview may run this command and no other (enableCommandUris); it is not in package.json, so it is not offered in the Command Palette.",
+      "result": "The file opened in a preview editor beside the panel, or the folder revealed in the Explorer.",
+      "failures": [
+        "A path not in the workspace: a warning says so."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "vscode#component",
+      "relationship": "The Commands part, and the panels they open."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "kind": "operation",
   "title": "The Worker's routes",
-  "description": "Every route the Worker answers. Paths are at the root of cyberspace-explorer.com, since BASE is empty.",
+  "description": "Every route the Worker answers. Paths are at the root of cyberspace-explorer.com, since BASE is empty. \"With REQUIRE_SIGN_IN on\" means the var is \"true\" and the reader has no icelander.net sign-in (explorer_identity) that the login service accepts.",
   "sources": [
     {
       "path": "worker/app.js",
@@ -10,13 +10,21 @@
     {
       "path": "worker/app.js",
       "symbol": "BASE"
+    },
+    {
+      "path": "worker/space.js",
+      "symbol": "spaceRoutes"
+    },
+    {
+      "path": "worker/vendor/icelander-auth/index.js",
+      "symbol": "createAuth"
     }
   ],
   "entities": [
     {
       "id": "serve-page",
       "name": "Serve the page",
-      "description": "The page, for any browser.",
+      "description": "The page, for any browser, or only for readers signed in to icelander.net when REQUIRE_SIGN_IN is on.",
       "sources": [
         {
           "path": "worker/app.js",
@@ -25,6 +33,10 @@
         {
           "path": "worker/index.js",
           "symbol": "default"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "signInRequired"
         }
       ],
       "entrypoint": {
@@ -33,17 +45,18 @@
       },
       "action": "query",
       "transport": "GET or HEAD / or /index.html (a trailing slash is ignored)",
-      "authorization": "None: the page is public.",
-      "result": "The source text of index.html, with Cache-Control: no-cache, X-Content-Type-Options: nosniff and Referrer-Policy: strict-origin-when-cross-origin.",
+      "authorization": "None while REQUIRE_SIGN_IN is \"false\" (as deployed now). With it \"true\", a sign-in to icelander.net that the login service accepts (identity.currentUser); with no way to ask it (no ACCOUNTS or ACCOUNTS_JWKS) nobody is signed in.",
+      "result": "The source text of index.html (no body for HEAD), with X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin and Cache-Control: no-cache, or private, no-store while REQUIRE_SIGN_IN is on.",
       "failures": [
-        "Any other method: 405 with Allow: GET, HEAD.",
+        "Any method but GET or HEAD: 405 with Allow: GET, HEAD.",
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 302 to /identity/auth/sign-in, which comes back to the same address.",
         "Any path the Worker has no route for: 404."
       ]
     },
     {
       "id": "who-is-signed-in",
       "name": "Say who is signed in",
-      "description": "Tells the page whether sign-in is set up and who is signed in.",
+      "description": "Tells the page whether GitHub sign-in is set up and who is signed in with GitHub; it says nothing about the icelander.net sign-in.",
       "sources": [
         {
           "path": "worker/app.js",
@@ -60,7 +73,7 @@
       },
       "action": "query",
       "transport": "GET /auth/me",
-      "authorization": "None; the answer depends on the session cookie.",
+      "authorization": "None, whatever REQUIRE_SIGN_IN says; the answer depends on the explorer_session cookie.",
       "result": "{ configured: false } without the three secrets; otherwise { configured: true, user: { login, avatar } } for a valid session, or user: null.",
       "failures": []
     },
@@ -84,9 +97,10 @@
       },
       "action": "command",
       "transport": "GET /auth/github/start?return=<path>&private=1",
-      "authorization": "None: anyone may start a sign-in.",
+      "authorization": "None while REQUIRE_SIGN_IN is off; with it on, a sign-in to icelander.net.",
       "result": "A 303 to GitHub's authorize page with the client ID, the callback address, a random state and an S256 PKCE challenge, asking for the repo scope only with private=1; the state, the verifier and the return path are sealed in explorer_oauth for 10 minutes.",
       "failures": [
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 303 to /identity/auth/sign-in, which comes back to this start.",
         "Sign-in not set up: 503 with an error message.",
         "A return address off the app's host: the reader comes back to / instead."
       ]
@@ -107,9 +121,10 @@
       },
       "action": "command",
       "transport": "GET /auth/github/callback?code=…&state=… (the OAuth App's callback)",
-      "authorization": "Only for the browser that holds the sealed explorer_oauth cookie whose state matches, within its 10 minutes.",
+      "authorization": "Only for the browser that holds the sealed explorer_oauth cookie whose state matches, within its 10 minutes; with REQUIRE_SIGN_IN on, also a sign-in to icelander.net.",
       "result": "The code is exchanged with the client secret and the PKCE verifier, the account is looked up, explorer_session is set for 7 days and the reader is sent back to the return path.",
       "failures": [
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: a redirect to /?signin=failed; explorer_oauth is left to run out.",
         "Sign-in not set up: 503.",
         "No pending cookie, an expired one, or another state: a redirect to /?signin=failed.",
         "No code (the reader cancelled at GitHub): a redirect to the return path with signin=denied.",
@@ -119,7 +134,7 @@
     {
       "id": "sign-out",
       "name": "Sign out",
-      "description": "Forgets the session in this browser.",
+      "description": "Forgets the GitHub session in this browser; the icelander.net sign-in is not touched.",
       "sources": [
         {
           "path": "worker/app.js",
@@ -132,7 +147,7 @@
       },
       "action": "command",
       "transport": "POST /auth/sign-out",
-      "authorization": "Only from the app's own page: the Origin header must be the app's origin.",
+      "authorization": "Only from the app's own page: the Origin header must be the app's origin (PUBLIC_ORIGIN). REQUIRE_SIGN_IN does not apply.",
       "result": "{ ok: true } and explorer_session cleared. The token is not revoked at GitHub.",
       "failures": [
         "Any other method, or another or no Origin: 403."
@@ -162,14 +177,502 @@
       },
       "action": "query",
       "transport": "GET /api/github/<path>?<query>, Accept: application/vnd.github.raw for a file's raw content",
-      "authorization": "A valid session, and a path on the allowlist: user, user/repos, a repository, its git trees and its contents, with no . or .. segment.",
+      "authorization": "A valid explorer_session, and a path on the allowlist: user, user/repos, a repository, its git trees and its contents, with no . or .. segment. With REQUIRE_SIGN_IN on, also a sign-in to icelander.net, checked first.",
       "result": "GitHub's status and body, its content type and its rate-limit headers, marked private, no-store. The token is never in the answer.",
       "failures": [
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 401, \"Sign in to icelander.net first.\"",
         "Any method but GET: 405 with Allow: GET.",
         "No valid session: 401.",
         "A path off the allowlist: 404.",
         "GitHub answers 401 (a revoked or expired token): the 401 is passed on and the session cleared."
       ]
+    },
+    {
+      "id": "identity-sign-in",
+      "name": "Start an icelander.net sign-in",
+      "description": "Sends the reader to icelander.net's login service to sign in as the app explorer.",
+      "sources": [
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "IDENTITY_BASE"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/vendor/icelander-auth/index.js",
+        "symbol": "createAuth"
+      },
+      "action": "command",
+      "transport": "GET or HEAD /identity/auth/sign-in?return=<path>",
+      "authorization": "None.",
+      "result": "A 302 to https://icelander.net/accounts/sign-in with app=explorer, the return path, a random state and the callback <origin>/identity/auth/callback; the state is kept for 10 minutes in explorer_identity_state (Path=/identity/auth).",
+      "failures": [
+        "ACCOUNTS or ACCOUNTS_JWKS missing: 503, \"Sign-in is not available here.\" (on a local host with DEV_SIGN_IN \"true\", a redirect to the stand-in /identity/auth/dev instead).",
+        "A return path that is not a plain path on this host, or is under /identity/auth: the reader comes back to / instead."
+      ],
+      "details": "The routes under /identity/auth are the vendored library's (`worker/vendor/icelander-auth/index.js`, never edited here); `createHandler` hands it every path there first. The library also answers `/identity/auth/probe`, a silent check (prompt=none) at most once a day, and `/identity/auth/dev`, a stand-in sign-in only on a local host with DEV_SIGN_IN; the explorer's pages use neither. The page is sent here by the 302 of [serve-page](worker#operation/serve-page), and the admin page by [admin-page](worker#operation/admin-page)."
+    },
+    {
+      "id": "identity-callback",
+      "name": "Finish an icelander.net sign-in",
+      "description": "Where the login service sends the reader back: turns its one-time token into the explorer_identity session.",
+      "sources": [
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "IDENTITY_BASE"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/vendor/icelander-auth/index.js",
+        "symbol": "createAuth"
+      },
+      "action": "command",
+      "transport": "GET /identity/auth/callback?token=…&state=… (registered with the login service for the app explorer)",
+      "authorization": "Only for the browser holding explorer_identity_state, with a token signed by a key in ACCOUNTS_JWKS for the audience explorer and that state's nonce, redeemed once through the ACCOUNTS binding.",
+      "result": "A 303 to the return path the token names, with explorer_identity set (HttpOnly, Secure, SameSite=Lax, 30 days) and the state cookie cleared.",
+      "failures": [
+        "error=login_required (from a silent probe): back to the return path, or to / if the state doesn't match, signed out.",
+        "ACCOUNTS or ACCOUNTS_JWKS missing: 503.",
+        "No state cookie or no token, a token that doesn't verify, or a redemption that fails or was already used: 400, a \"Sign-in failed\" page with a link to try again."
+      ]
+    },
+    {
+      "id": "identity-sign-out",
+      "name": "Sign out of icelander.net",
+      "description": "Ends the reader's icelander.net session for this app, or on every app.",
+      "sources": [
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "IDENTITY_BASE"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/vendor/icelander-auth/index.js",
+        "symbol": "createAuth"
+      },
+      "action": "command",
+      "transport": "POST /identity/auth/sign-out, or POST /identity/auth/sign-out-everywhere",
+      "authorization": "Only from this origin: Origin must be the request's own origin, or, without Origin, Sec-Fetch-Site must be same-origin.",
+      "result": "The login service is told to end this app's session (or every session of the user), and explorer_identity is cleared: { ok: true }, or a 303 to the form's return path for a form post. The GitHub session (explorer_session) is not touched.",
+      "failures": [
+        "Any other method: 405.",
+        "Another or no origin: 403.",
+        "The login service can't be reached: the cookie is cleared all the same."
+      ]
+    },
+    {
+      "id": "identity-me",
+      "name": "Say who is signed in to icelander.net",
+      "description": "The user the explorer_identity session belongs to.",
+      "sources": [
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "IDENTITY_BASE"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/vendor/icelander-auth/index.js",
+        "symbol": "createAuth"
+      },
+      "action": "query",
+      "transport": "GET or HEAD /identity/auth/me?return=<path>",
+      "authorization": "None; the answer depends on the explorer_identity cookie.",
+      "result": "{ user, signInUrl }: user is the login service's answer ({ id, email, emails, name, picture, roles, … }) or null; signInUrl is /identity/auth/sign-in back to return.",
+      "failures": [
+        "Not signed in, ACCOUNTS or ACCOUNTS_JWKS missing, or the login service unreachable: user is null."
+      ]
+    },
+    {
+      "id": "admin-page",
+      "name": "Serve the admin page",
+      "description": "The crawler's admin page, worker/admin.html, for the admins.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
+        },
+        {
+          "path": "worker/index.js",
+          "symbol": "default"
+        },
+        {
+          "path": "worker/admin.html",
+          "symbol": "api"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "spaceRoutes"
+      },
+      "action": "query",
+      "transport": "/admin (any method)",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count.",
+      "result": "admin.html, with Cache-Control: private, no-store, X-Frame-Options: DENY and Referrer-Policy: same-origin.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 302 to /identity/auth/sign-in?return=%2Fadmin.",
+        "Signed in without explorer:admin: 403, a page saying who is signed in and that they are not allowed."
+      ]
+    },
+    {
+      "id": "admin-state",
+      "name": "Read the crawler's list and settings",
+      "description": "What the admin page shows: who is signed in, the settings and every address.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "addresses"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "admin"
+      },
+      "action": "query",
+      "transport": "GET /api/admin/state",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count.",
+      "result": "{ user: { name, email }, settings, addresses }, each address with its scan state, as the crawler's store has it.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 401.",
+        "Signed in without explorer:admin: 403.",
+        "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\""
+      ]
+    },
+    {
+      "id": "admin-settings",
+      "name": "Change the crawler's defaults",
+      "description": "Sets the crawler's settings.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "SETTINGS"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "whole"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "admin"
+      },
+      "action": "command",
+      "transport": "PUT /api/admin/settings with JSON { default_interval_minutes?, default_max_stale_minutes?, pages_per_scan?, ai_enabled? }",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
+      "result": "{ settings } after the change.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 401.",
+        "Signed in without explorer:admin: 403.",
+        "A change from another or no Origin: 403.",
+        "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\"",
+        "A body that isn't JSON, an unknown setting, or a value that is empty or not a whole number within its bounds (interval 15 to 525600 minutes, staleness 1 to 5256000, pages 1 to 500, ai_enabled 0 or 1): 400 with the reason. Settings before the bad one are already saved."
+      ]
+    },
+    {
+      "id": "admin-add-address",
+      "name": "Add an address",
+      "description": "Puts a repository or website on the crawler's list and queues its first scan.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "crawler/src/address.js",
+          "symbol": "normalize"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "addAddress"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "admin"
+      },
+      "action": "command",
+      "transport": "POST /api/admin/addresses with JSON { url, label?, intervalMinutes?, maxStaleMinutes? }",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
+      "result": "201 with { address }: the URL normalized, the label cut to 120 characters, added_by the admin's icelander.net address (or id), and a scan queued with reason admin.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 401.",
+        "Signed in without explorer:admin: 403.",
+        "A change from another or no Origin: 403.",
+        "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\"",
+        "A URL the crawler can't explore, or an interval under 15 minutes or another value out of bounds: 400.",
+        "The address is on the list already: 409 with its id."
+      ]
+    },
+    {
+      "id": "admin-change-address",
+      "name": "Change, stop or allow an address",
+      "description": "Changes an address's label, whether it is crawled, its rescan interval or its staleness limit.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "updateAddress"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "admin"
+      },
+      "action": "command",
+      "transport": "PATCH /api/admin/addresses/<id> with JSON { label?, enabled?, intervalMinutes?, maxStaleMinutes? } (null or \"\" for a number means the default)",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
+      "result": "{ address } after the change.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 401.",
+        "Signed in without explorer:admin: 403.",
+        "A change from another or no Origin: 403.",
+        "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\"",
+        "No such address: 404.",
+        "A number out of bounds: 400."
+      ]
+    },
+    {
+      "id": "admin-rescan",
+      "name": "Rescan an address",
+      "description": "Queues a scan of an address now.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "requestScan"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "admin"
+      },
+      "action": "command",
+      "transport": "POST /api/admin/addresses/<id>/rescan",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
+      "result": "{ queued }: true when a scan was queued, false when one already was.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 401.",
+        "Signed in without explorer:admin: 403.",
+        "A change from another or no Origin: 403.",
+        "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\"",
+        "No such address: 404."
+      ]
+    },
+    {
+      "id": "admin-remove-address",
+      "name": "Remove an address",
+      "description": "Takes an address off the list, with everything collected for it.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "removeAddress"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "admin"
+      },
+      "action": "command",
+      "transport": "DELETE /api/admin/addresses/<id>",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
+      "result": "{ removed: <id> }; its row and its files in the bucket are gone.",
+      "failures": [
+        "Not signed in to icelander.net, or the login service can't be asked: 401.",
+        "Signed in without explorer:admin: 403.",
+        "A change from another or no Origin: 403.",
+        "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\"",
+        "No such address: 404.",
+        "Any other admin path or method: 404, \"No such admin request.\""
+      ]
+    },
+    {
+      "id": "space-address",
+      "name": "Read what the crawler has for an address",
+      "description": "The page's way into an address the crawler explores.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "isStale"
+        },
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "space"
+      },
+      "action": "query",
+      "transport": "GET /api/space?url=<address>",
+      "authorization": "None while REQUIRE_SIGN_IN is off; with it on, a sign-in to icelander.net.",
+      "result": "{ id, url, kind, label, status, source, scannedAt, stale, paths, staleViews, needsAi, head } for an enabled address; paths are its stored files.",
+      "failures": [
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 401.",
+        "DB, SPACE or SCANS missing: 503.",
+        "An address that can't be normalized: 400.",
+        "An address that is not on the list, or is stopped: 404 with the normalized url."
+      ]
+    },
+    {
+      "id": "space-file",
+      "name": "Read one of an address's stored files",
+      "description": "A view file the crawler stored for an address.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "safeFile"
+        },
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "space"
+      },
+      "action": "query",
+      "transport": "GET /api/space/<id>/files/<path>",
+      "authorization": "None while REQUIRE_SIGN_IN is off; with it on, a sign-in to icelander.net.",
+      "result": "The stored JSON, with Cache-Control: public, max-age=60.",
+      "failures": [
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 401.",
+        "DB, SPACE or SCANS missing: 503.",
+        "A path with an empty, . or .. segment, or not ending in .json: 400.",
+        "An address not on the list or stopped: 404.",
+        "No such file: 404."
+      ]
+    },
+    {
+      "id": "space-approach",
+      "name": "Approach an address",
+      "description": "Sent by the page when a player opens an address; asks for a rescan if its data is too old.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "isStale"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "requestScan"
+        },
+        {
+          "path": "index.html",
+          "symbol": "approach"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "space"
+      },
+      "action": "command",
+      "transport": "POST /api/space/<id>/approach",
+      "authorization": "None while REQUIRE_SIGN_IN is off; with it on, a sign-in to icelander.net. The Origin must be the app's own.",
+      "result": "{ stale, rescanning }: a stale address gets a scan queued with reason approach unless one already is; rescanning is also true while one is queued or running.",
+      "failures": [
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 401.",
+        "DB, SPACE or SCANS missing: 503.",
+        "Another or no Origin: 403.",
+        "An address not on the list or stopped: 404.",
+        "Any other /api/space path or method: 404."
+      ]
+    },
+    {
+      "id": "protocol-page",
+      "name": "Serve the crawler's page",
+      "description": "docs/cyberspace-protocol.md as a page, for site owners who find the crawler in their logs.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
+        },
+        {
+          "path": "worker/markdown.js",
+          "symbol": "protocolPage"
+        },
+        {
+          "path": "worker/index.js",
+          "symbol": "default"
+        }
+      ],
+      "entrypoint": {
+        "path": "worker/space.js",
+        "symbol": "spaceRoutes"
+      },
+      "action": "query",
+      "transport": "/crawler (any method)",
+      "authorization": "None, whatever REQUIRE_SIGN_IN says.",
+      "result": "The protocol rendered once at start-up as HTML, with Cache-Control: public, max-age=3600.",
+      "failures": []
     }
   ],
   "relatedViews": [
@@ -178,8 +681,12 @@
       "relationship": "The capabilities these routes reach."
     },
     {
+      "ref": "worker#feature",
+      "relationship": "The features they carry out."
+    },
+    {
       "ref": "worker#Session",
-      "relationship": "How the sign-in routes move a browser's session."
+      "relationship": "How the GitHub sign-in routes move a browser's session."
     },
     {
       "ref": ".#use-case",

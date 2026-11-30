@@ -1,0 +1,118 @@
+{
+  "kind": "operation",
+  "title": "How the crawler is woken",
+  "description": "The crawler Worker's three handlers: its schedule, its queue consumer and a health check. It has no public route; /admin, /api/space and /crawler are the explorer's Worker's.",
+  "sources": [
+    {
+      "path": "crawler/src/index.js",
+      "symbol": "default"
+    },
+    {
+      "path": "crawler/wrangler.jsonc",
+      "symbol": "triggers"
+    },
+    {
+      "path": "crawler/wrangler.jsonc",
+      "symbol": "queues"
+    }
+  ],
+  "entities": [
+    {
+      "id": "queue-due",
+      "name": "Queue the due addresses",
+      "description": "Puts the addresses whose interval has passed on the scan queue.",
+      "sources": [
+        {
+          "path": "crawler/src/index.js",
+          "symbol": "scheduled"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "dueAddresses"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "requestScan"
+        }
+      ],
+      "entrypoint": {
+        "path": "crawler/src/index.js",
+        "symbol": "scheduled"
+      },
+      "action": "command",
+      "transport": "Cron trigger, every ten minutes (*/10 * * * *)",
+      "authorization": "Only Cloudflare's cron calls it.",
+      "result": "Up to 50 enabled addresses that are due and not already queued or scanning (a scan stuck for an hour counts as not running) are marked queued and sent as { id, reason: \"schedule\" }; a log line counts them.",
+      "failures": []
+    },
+    {
+      "id": "scan",
+      "name": "Scan an address",
+      "description": "Runs one scan, a continuation of one, or the AI step, for each message in a batch, one at a time.",
+      "sources": [
+        {
+          "path": "crawler/src/index.js",
+          "symbol": "queue"
+        },
+        {
+          "path": "crawler/src/scan.js",
+          "symbol": "runScan"
+        },
+        {
+          "path": "crawler/src/ai.js",
+          "symbol": "runAi"
+        }
+      ],
+      "entrypoint": {
+        "path": "crawler/src/index.js",
+        "symbol": "queue"
+      },
+      "action": "command",
+      "transport": "Messages on the queue cyberspace-scans, in batches of up to four (contract scan-message)",
+      "authorization": "Only producers bound to the queue: the crawler itself and the explorer's Worker (binding SCANS). The message is not otherwise checked.",
+      "result": "The address's index.json, its zspace or collected metadata in R2, and its scan state in D1; a scan that ran out of requests queues { reason: \"continue\", from } a minute later, and one that collected something new queues { reason: \"ai\" } when the AI step is on and its key is set. Each message is acknowledged.",
+      "failures": [
+        "Unknown address: acknowledged and skipped.",
+        "A disabled address sent by the schedule: acknowledged and skipped.",
+        "The host or site fails the scan (a missing repository, a site that does not answer): the scan is recorded as failed and the schedule tries again after a quarter of the interval, at least 15 minutes.",
+        "Anything thrown out of the scan or the AI step (a rate limit, a server error or lost connection from Anthropic, a storage error): the message is retried after five minutes; after three retries it goes to cyberspace-scans-failed."
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Health check",
+      "description": "Answers whether the Worker runs.",
+      "sources": [
+        {
+          "path": "crawler/src/index.js",
+          "symbol": "fetch"
+        },
+        {
+          "path": "crawler/wrangler.jsonc",
+          "symbol": "workers_dev"
+        }
+      ],
+      "entrypoint": {
+        "path": "crawler/src/index.js",
+        "symbol": "fetch"
+      },
+      "action": "query",
+      "transport": "GET /health",
+      "authorization": "None checked; with workers_dev and preview URLs off and no route, nothing outside Cloudflare reaches it.",
+      "result": "200 ok.",
+      "failures": [
+        "Any other path: 404."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "crawler#component",
+      "relationship": "The parts these handlers run: the Worker entry, the scan and the AI step."
+    },
+    {
+      "ref": "crawler#deployment",
+      "relationship": "The cron trigger and the queue that call them."
+    }
+  ]
+}

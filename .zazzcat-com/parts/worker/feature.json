@@ -6,13 +6,17 @@
     {
       "path": "worker/app.js",
       "symbol": "createHandler"
+    },
+    {
+      "path": "worker/space.js",
+      "symbol": "spaceRoutes"
     }
   ],
   "entities": [
     {
       "id": "oauth-sign-in",
-      "name": "Sign in with GitHub, with the token kept off the page",
-      "description": "A reader signs in with GitHub and the page reads GitHub as them without ever holding their token.",
+      "name": "Connect GitHub, with the token kept off the page",
+      "description": "A reader connects their GitHub account and the page reads GitHub as them without ever holding their token. It says nothing about who the reader is (that is [reader-identity](worker#feature/reader-identity)).",
       "sources": [
         {
           "path": "worker/app.js",
@@ -31,6 +35,7 @@
       "outcome": "A reader can read their private repositories in the page, and nothing in the page, or in a script on it, can read their token.",
       "constraints": [
         "Off without its three secrets; the page then offers pasted tokens.",
+        "With REQUIRE_SIGN_IN on, only a reader signed in to icelander.net can start or finish it.",
         "GitHub has no read-only scope for private repositories: the private option asks for repo.",
         "The return path is kept on the app's own host.",
         "A session lasts 7 days; signing out clears it in this browser without revoking the token at GitHub.",
@@ -77,7 +82,8 @@
       "outcome": "The page reads private repositories the same way it reads public ones, and GitHub's limits apply to the reader's own account.",
       "constraints": [
         "GET only; every other path is refused, and so is any . or .. segment, encoded or not.",
-        "A 401 from GitHub ends the session, so the page offers a fresh sign-in."
+        "A 401 from GitHub ends the session, so the page offers a fresh sign-in.",
+        "With REQUIRE_SIGN_IN on, the reader must also be signed in to icelander.net."
       ],
       "implementation": [
         {
@@ -93,6 +99,166 @@
           "symbol": "ALLOWED"
         }
       ]
+    },
+    {
+      "id": "reader-identity",
+      "name": "Sign in through icelander.net",
+      "description": "When the owner turns it on, the explorer is only for readers signed in to icelander.net, with Google or GitHub there.",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "REQUIRE_SIGN_IN"
+        }
+      ],
+      "behavior": "With REQUIRE_SIGN_IN \"true\", a visitor without an explorer_identity session the login service accepts is sent to /identity/auth/sign-in, on to icelander.net/accounts and back to the address they asked for; the page, /auth/github/start, /auth/github/callback, /api/github/* and /api/space* need that sign-in. /auth/me, /auth/sign-out and /crawler never do, and /admin always does.",
+      "outcome": "Who the reader is comes from the login service shared by the owner's apps, apart from the GitHub connection, which only reads repositories.",
+      "constraints": [
+        "Off as deployed: REQUIRE_SIGN_IN is \"false\" until icelander.net's accounts Worker is deployed with the app explorer ([blocker](worker#blockers/require-sign-in-off)).",
+        "Fails closed: without ACCOUNTS and ACCOUNTS_JWKS, or with the login service unreachable, nobody is signed in.",
+        "The return address is kept to a plain path on this host.",
+        "Served as a plain file, the page has no sign-in at all."
+      ],
+      "implementation": [
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "signInRequired"
+        },
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "crawled-addresses",
+      "name": "Explore an address the crawler reads",
+      "description": "The page shows an address the crawler explores from what it stored, and an approach asks for fresher data when it is stale.",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        },
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "approach"
+        }
+      ],
+      "behavior": "The page asks /api/space for the address; the Worker answers with what the crawler stored for it, when it was last scanned and whether that is stale, and serves its files. When a player opens it, the page posts an approach, and a stale address gets one rescan queued.",
+      "outcome": "Websites and repositories the crawler explores can be read in the page without the reader reaching them, and a visit keeps them fresh without letting visitors set the crawler's pace.",
+      "constraints": [
+        "Only addresses the admins put on the list and left enabled.",
+        "A rescan only when the data is older than the address's staleness limit, and never two queued at once ([approach-rescan](worker#decisions/approach-rescan)).",
+        "Off (503) until the crawler's database, bucket and queue are bound."
+      ],
+      "implementation": [
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "safeFile"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "isStale"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "admin-page",
+      "name": "The crawler's admin page",
+      "description": "At /admin the admins edit what the crawler explores and how often.",
+      "sources": [
+        {
+          "path": "worker/admin.html",
+          "symbol": "api"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
+        }
+      ],
+      "behavior": "The page lists the addresses with their state; an admin adds one (it is scanned at once), changes its label, interval or staleness limit, rescans, stops or allows it, or removes it with everything collected, and sets the crawler's defaults. When its API answers 401, it sends the admin to sign in again.",
+      "outcome": "The admins steer the crawler without a deploy.",
+      "constraints": [
+        "Only for icelander.net's role explorer:admin ([admin-door](worker#decisions/admin-door)); nobody holds it until the login service defines it ([blocker](worker#blockers/explorer-admin-role)).",
+        "Changes only from the page's own origin; the page can't be framed.",
+        "Numbers are whole and within bounds; intervals are at least 15 minutes."
+      ],
+      "implementation": [
+        {
+          "path": "worker/admin.html",
+          "symbol": "api"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "admin"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "protocol-page",
+      "name": "The crawler explains itself",
+      "description": "/crawler is the page the crawler's user agent points to: what it is, how it behaves, how to keep it out and how to cooperate.",
+      "sources": [
+        {
+          "path": "worker/markdown.js",
+          "symbol": "protocolPage"
+        },
+        {
+          "path": "worker/index.js",
+          "symbol": "default"
+        },
+        {
+          "path": "crawler/src/scan.js",
+          "symbol": "userAgent"
+        }
+      ],
+      "behavior": "docs/cyberspace-protocol.md is imported as text and rendered once at start-up by a small Markdown renderer that escapes every character before adding markup; links resolve against the document's place on GitHub.",
+      "outcome": "A site owner who finds cyberspace-crawler in their logs can read what it does, without signing in.",
+      "constraints": [
+        "Public, whatever REQUIRE_SIGN_IN says.",
+        "Only the Markdown the protocol uses: headings, paragraphs, lists, fenced code, tables, inline code, bold and links."
+      ],
+      "implementation": [
+        {
+          "path": "worker/markdown.js",
+          "symbol": "protocolPage"
+        },
+        {
+          "path": "worker/markdown.js",
+          "symbol": "markdown"
+        }
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [

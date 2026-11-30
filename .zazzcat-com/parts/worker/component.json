@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "The Worker",
-  "description": "The parts of the Worker: the entry that binds the page to the handler, the routes, GitHub sign-in, the sealed cookies and the read-only door to GitHub's API.",
+  "description": "The parts of the Worker: the entry that binds the pages to the handler, the routes, the icelander.net sign-in, GitHub sign-in, the sealed cookies, the read-only door to GitHub's API, the crawler's routes with the admin page, and the protocol page.",
   "sources": [
     {
       "path": "worker/index.js",
@@ -30,6 +30,18 @@
     {
       "path": "worker/space.js",
       "symbol": "spaceRoutes"
+    },
+    {
+      "path": "worker/app.js",
+      "symbol": "identity"
+    },
+    {
+      "path": "worker/markdown.js",
+      "symbol": "protocolPage"
+    },
+    {
+      "path": "worker/admin.html",
+      "symbol": "api"
     }
   ],
   "components": [
@@ -42,13 +54,19 @@
     {
       "id": "entry",
       "name": "Entry",
-      "responsibility": "index.js: imports the page's source text and exports createHandler(html) as the Worker's fetch handler.",
+      "responsibility": "index.js: imports the page's source text, admin.html and docs/cyberspace-protocol.md (rendered once by the protocol page), and exports createHandler with them as the Worker's fetch handler.",
       "area": "worker"
     },
     {
       "id": "routes",
       "name": "Routes",
-      "responsibility": "createHandler: serves the page at / and /index.html, sends /auth/* and /api/github/* to their handlers, and answers 404 to anything else.",
+      "responsibility": "createHandler: hands /identity/auth/* to the icelander.net sign-in, asks it who the reader is when REQUIRE_SIGN_IN is on, serves the page at / and /index.html, sends /auth/* and /api/github/* to their handlers, everything else to the crawler routes, and answers 404 to what they don't take.",
+      "area": "worker"
+    },
+    {
+      "id": "identity",
+      "name": "icelander.net sign-in",
+      "responsibility": "The vendored icelander-auth library (worker/vendor/icelander-auth, never edited here), as identity in app.js: the routes under /identity/auth, the explorer_identity cookie, and who a request comes from, with their roles.",
       "area": "worker"
     },
     {
@@ -70,16 +88,34 @@
       "area": "worker"
     },
     {
+      "id": "space",
+      "name": "Crawler routes",
+      "responsibility": "space.js: /admin and its API for the admins, /api/space for the page, and /crawler for site owners, over the crawler's database, bucket and queue.",
+      "area": "worker"
+    },
+    {
+      "id": "admin-page",
+      "name": "Admin page",
+      "responsibility": "admin.html: the page at /admin that lists the crawler's addresses and settings and changes them through /api/admin.",
+      "area": "worker"
+    },
+    {
+      "id": "protocol",
+      "name": "Protocol page",
+      "responsibility": "markdown.js: renders docs/cyberspace-protocol.md as the HTML page served at /crawler, escaping everything first.",
+      "area": "worker"
+    },
+    {
       "id": "page",
       "name": "The page",
       "responsibility": "index.html, the whole page, served as it is.",
       "area": "."
     },
     {
-      "id": "space",
-      "name": "Crawler routes",
-      "responsibility": "/admin and its API for the admins, /api/space for the page, and /crawler for site owners, over the crawler's database, bucket and queue.",
-      "area": "worker"
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "responsibility": "The accounts Worker on the same Cloudflare account, reached through the ACCOUNTS service binding; the reader signs in at icelander.net/accounts.",
+      "external": true
     },
     {
       "id": "github-oauth",
@@ -96,8 +132,9 @@
     {
       "id": "crawler",
       "name": "Crawler",
-      "responsibility": "cyberspace-crawler: its data layer, database, bucket and scan queue, shared with this Worker.",
-      "external": true
+      "responsibility": "cyberspace-crawler's data layer (crawler/src/store.js, address.js), and the D1 database, R2 bucket and scan queue it shares with this Worker.",
+      "area": "crawler",
+      "diagram": "crawler#component"
     }
   ],
   "relationships": [
@@ -189,19 +226,85 @@
       "from": "routes",
       "to": "space",
       "kind": "depends-on",
-      "description": "Every path the sign-in and the GitHub door don't answer."
-    },
-    {
-      "from": "space",
-      "to": "sign-in",
-      "kind": "depends-on",
-      "description": "Who is signed in, for /admin."
+      "description": "Every path the sign-ins and the GitHub door don't answer: /admin, /api/admin/*, /api/space* and /crawler."
     },
     {
       "from": "space",
       "to": "crawler",
       "kind": "depends-on",
       "description": "Reads and changes addresses and settings, reads stored views, queues rescans."
+    },
+    {
+      "from": "worker",
+      "to": "identity",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "worker",
+      "to": "space",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "worker",
+      "to": "admin-page",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "worker",
+      "to": "protocol",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "entry",
+      "to": "admin-page",
+      "kind": "depends-on",
+      "description": "Imports its source text."
+    },
+    {
+      "from": "entry",
+      "to": "protocol",
+      "kind": "depends-on",
+      "description": "Renders the protocol with protocolPage."
+    },
+    {
+      "from": "routes",
+      "to": "identity",
+      "kind": "depends-on",
+      "description": "/identity/auth/*, and who the reader is when REQUIRE_SIGN_IN is on."
+    },
+    {
+      "from": "space",
+      "to": "identity",
+      "kind": "depends-on",
+      "description": "Who is signed in to icelander.net and their roles, for /admin and its API."
+    },
+    {
+      "from": "space",
+      "to": "admin-page",
+      "kind": "depends-on",
+      "description": "Serves it at /admin."
+    },
+    {
+      "from": "space",
+      "to": "protocol",
+      "kind": "depends-on",
+      "description": "Serves the rendered page at /crawler."
+    },
+    {
+      "from": "admin-page",
+      "to": "space",
+      "kind": "depends-on",
+      "description": "Calls /api/admin."
+    },
+    {
+      "from": "identity",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Sends the reader to sign in, and redeems tokens and checks sessions through ACCOUNTS."
     }
   ]
 }

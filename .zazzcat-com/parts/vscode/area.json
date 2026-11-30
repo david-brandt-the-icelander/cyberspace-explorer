@@ -16,6 +16,10 @@
         {
           "ref": ".#area",
           "relation": "part-of"
+        },
+        {
+          "ref": ".#decisions/vscode-extension",
+          "relation": "implements"
         }
       ],
       "evidenceStatus": "source-verified",
