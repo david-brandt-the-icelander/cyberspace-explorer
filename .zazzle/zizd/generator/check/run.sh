@@ -12,5 +12,5 @@ step python3 -c 'import jsonschema, referencing'
 step cargo fmt --all --check
 step cargo clippy --workspace --all-targets --locked -- -D warnings
 step cargo test --workspace --locked
-step python3 docs/standard/tools/check.py .zazzcat-com/zspace.json
+step cargo run -q --locked -p cyberspace-generator -- validate
 echo "the generator's checks passed"

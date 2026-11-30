@@ -29,12 +29,13 @@
       ],
       "actorKind": "person",
       "goals": [
-        "Order bread for tomorrow",
+        "Order bread for tomorrow ([placing an order](api#use-case/place-order))",
         "Collect it without queuing"
       ],
       "reach": [
         "The storefront in a browser"
-      ]
+      ],
+      "details": "Evidence: `web/storefront.js` (`Storefront.placeOrder` takes the order)."
     },
     {
       "id": "baker",

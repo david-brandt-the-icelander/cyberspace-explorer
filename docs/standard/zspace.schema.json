@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://zazzcat.com/pearls/zspace/1/draft/5/zspace.schema.json",
+  "$id": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
   "title": "zspace",
   "description": "The entry document of a zspace: what a system is, how it is built and what is known about it. Version 1, under development.",
   "type": "object",
@@ -14,7 +14,7 @@
       "description": "The format version."
     },
     "draft": {
-      "const": 5,
+      "const": 6,
       "description": "While version 1 is under development: the draft this document follows. A draft may change without notice. Version 1 as released has no such field."
     },
     "name": {
@@ -1273,6 +1273,11 @@
               },
               "evidenceStatus": {
                 "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
               }
             },
             "required": [
@@ -1467,6 +1472,11 @@
               },
               "evidenceStatus": {
                 "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
               }
             },
             "required": [
@@ -1611,6 +1621,11 @@
               },
               "evidenceStatus": {
                 "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
               }
             },
             "required": [
@@ -1758,6 +1773,11 @@
               },
               "evidenceStatus": {
                 "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
               }
             },
             "required": [
@@ -1912,6 +1932,11 @@
               },
               "evidenceStatus": {
                 "$ref": "#/$defs/evidenceStatus"
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
               }
             },
             "required": [
@@ -2002,7 +2027,13 @@
               },
               "description": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "Who they are, in a sentence. Markdown."
+              },
+              "details": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The full explanation, as Markdown. A link whose target names a document or record of this zspace is a reference to it."
               },
               "sources": {
                 "type": "array",
@@ -2029,7 +2060,7 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "What they want, in their own terms, one per line. Say what they want, not what the system does for them."
+                "description": "What they want, in their own terms, one per line, as Markdown, linking the views that serve each. Say what they want, not what the system does for them."
               },
               "reach": {
                 "type": "array",
@@ -2037,7 +2068,7 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "The channels the evidence shows: an app, an admin page, an API, a webhook."
+                "description": "The channels the evidence shows: an app, an admin page, an API, a webhook. Markdown."
               },
               "notToBeConfusedWith": {
                 "type": "array",
@@ -2045,7 +2076,7 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "Who they are easily mistaken for, and the distinction."
+                "description": "Who they are easily mistaken for, and the distinction. Markdown."
               }
             },
             "required": [

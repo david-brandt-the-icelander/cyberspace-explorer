@@ -108,7 +108,7 @@ It obeys robots.txt and keeps to a budget of requests per run. It needs a databa
 
 This repository has no GitHub Actions. Its CI, deploys and releases run in a Docker container defined in [`cyberspace-explorer/` of continuous_integration_and_delivery](https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer), a **private** repository; its README says how to set it up and run it by hand. The container polls this repository ([pipeline](.zazzcat-com/parts/pipeline.json), [decision `leave-github-actions`](.zazzcat-com/parts/decisions.json)):
 
-- **Every new commit on a branch** gets the checks: `npm test` (the Worker, the page's pure functions, the VS Code extension and the crawler), then `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` and the zspace check (`python3 docs/standard/tools/check.py .zazzcat-com/zspace.json`). The result is the commit status `ci/cyberspace-explorer`, which a pull request shows; branch protection makes it required.
+- **Every new commit on a branch** gets the checks: `npm test` (the Worker, the page's pure functions, the VS Code extension and the crawler), then `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked` and `cyberspace-generator validate`. The result is the commit status `ci/cyberspace-explorer`, which a pull request shows; branch protection makes it required.
 - **A green `main`** is deployed while the container's `DEPLOY_ENABLED` is `true`: it stops if `wrangler.jsonc` or `crawler/wrangler.jsonc` still holds `REPLACE-WITH-D1-DATABASE-ID` ([crawler/README.md](crawler/README.md), "Setting it up once"), deploys the explorer's Worker with `wrangler deploy --config wrangler.jsonc`, then the crawler, then checks that `/`, `/auth/me` and `/crawler` answer, and rolls back the Workers it deployed with `wrangler rollback` if they don't. The result is the commit status `deploy/cyberspace-explorer`. To redeploy by hand: `docker compose run --rm ci deploy <sha>` on the container's machine.
 
 The same checks, deploys and the Linux half of a release are also written as step containers for zazzle's builders and deployers, reported to zizd, in [`.zazzle/zizd/`](.zazzle/zizd/README.md): three pipelines, `site`, `crawler` and `generator`, the last releasing from the branch `release/generator` instead of a tag. The container above stays until they are registered and have deployed ([backlog `zizd-pipelines`](.dev/backlog.json)).
@@ -121,20 +121,19 @@ The zspace-explorer is described in its own zspace, [`.zazzcat-com/`](.zazzcat-c
 
 ## cyberspace-generator
 
-`crates/` is a Cargo workspace holding `cyberspace-generator`, a command-line tool that checks and maintains the `.dev` files this page shows, and the libraries it is built from:
+`crates/` is a Cargo workspace holding `cyberspace-generator`, a command-line tool that checks and lists a repository's zspace, and the library it is built on:
 
-- `cyberspace-diagrams` and `cyberspace-knowledge` are Rust ports of `Meta/Agents/Skills/validate_diagrams.py` and `Meta/Agents/Knowledge/validate_knowledge.py`. They read the schemas from the checked repository's `Meta/Agents` at run time. Where the Python diagram validator stops at the first problem, they report every file's first problem.
-- `cyberspace-common` reads JSON strictly (a repeated key is an error) and walks a repository, skipping `.git`, dependencies and build output.
+- `zspace` reads a zspace (the single form, the files and the directory form) and checks it: the shape of every document against the standard's JSON Schema, which it carries built in, and the integrity rules of the [validation companion](docs/standard/companion-validation.md). It is the Rust twin of the reference checker, [`docs/standard/tools/check.py`](docs/standard/tools/check.py).
 
-Commands, from a repository's root:
+Commands, from a repository's root (or given the entry document, `zspace.json`, itself):
 
 ```bash
-cyberspace-generator validate          # both validators; exit 1 on any problem; --json for agents
-cyberspace-generator scan              # each folder's .dev kinds, and .dev folders without folder.json
-cyberspace-generator stale origin/main # .dev files citing files changed since that revision
+cyberspace-generator validate          # the shape and the integrity; exit 1 on any problem; --json for agents
+cyberspace-generator scan              # each area's documents by kind, and areas with no area document
+cyberspace-generator stale origin/main # documents citing files changed since that revision
 ```
 
-Develop with `cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace`. The parity tests in `crates/cyberspace-generator/tests/parity.rs` break a copy of this repository in known ways and check that the Rust and, when `jsonschema` is installed, the Python validators report the same problem.
+Develop with `cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace`. The conformance tests in `crates/zspace/tests/conformance.rs` are the cases of the validation companion: each is a small change to the standard's example zspace, with the verdict the standard gives, and, when `jsonschema` is installed, the reference checker must reach the same verdict. They also check this repository's own zspace.
 
 To release, set `version` under `[workspace.package]` in `Cargo.toml`, merge, and push the tag `generator-v<that version>`. The release is made in two halves, both of which refuse a tag that does not match ([runbook `release-generator`](.zazzcat-com/parts/runbooks.json)):
 

@@ -1,5 +1,4 @@
-// Views made from what the AI step read: code, not the model, writes them, so they always follow Meta/Agents/Skills and
-// the knowledge catalogue. Paths are tree paths: "x.json" for the address as a whole, "<section>/x.json" for one section.
+// Views made from what the AI step read: code, not the model, writes them, so each is shaped as a document of the zspace standard (docs/standard), its `folder` read as its `area`. Paths are tree paths: "x.json" for the address as a whole, "<section>/x.json" for one section.
 
 import { registrable } from "./web.js";
 

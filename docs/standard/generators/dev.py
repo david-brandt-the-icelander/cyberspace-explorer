@@ -14,10 +14,9 @@ Usage: python3 dev.py <repository root> <name> <output> [--prefix P] [--director
 Every `.dev/*.json` file becomes a document (area = its folder, id = its kind or
 state machine; a `folder` file becomes the `area` kind); `Actors/<name>.md` become
 the `actor` view of the root; paths that named other `.dev` files become references;
-a quality requirement's `area` is renamed `quality`; a Markdown link in a text to a
-`.dev` file or an actor file becomes the plain text of the link, because the standard
-has no way to link from text to another document. A path to a `.dev` file or an actor
-file written in a text becomes the reference to that document or record (`api#decisions/x`). It needs the `jsonschema`
+a quality requirement's `area` is renamed `quality`; a Markdown link to a `.dev` file or
+an actor file becomes a link to that document or record (`[text](api#use-case/x)`), and
+a path to one written in a text becomes the reference. It needs the `jsonschema`
 package, to find the fields the standard does not name.
 """
 import json
@@ -103,6 +102,27 @@ class Converter:
                 out[key] = item[key]
         return out
 
+    def relink(self, node, base=""):
+        """A Markdown link to a `.dev` file or an actor file, as a link to the document or record: [text](area#id/record)."""
+        def link(match):
+            text, target = match.groups()
+            path, _, fragment = target.partition("#")
+            if re.match(r"[a-z][a-z0-9+.-]*:", path) or not path:
+                return match.group(0)
+            normal = posixpath.normpath(posixpath.join(base, path) if not path.startswith("/") else path[1:])
+            if normal in self.key:
+                return f"[{text}]({'{}#{}'.format(*self.key[normal])}{'/' + fragment if fragment else ''})"
+            if normal.startswith("Actors/") and normal.endswith(".md"):
+                return f"[{text}](.#actor/{Path(normal).stem})"
+            return match.group(0)
+        if isinstance(node, str):
+            return MARKDOWN_LINK.sub(link, node)
+        if isinstance(node, list):
+            return [self.relink(x, base) for x in node]
+        if isinstance(node, dict):
+            return {k: self.relink(v, base) for k, v in node.items()}
+        return node
+
     def mentions(self, node):
         """A path to a `.dev` file or an actor file, written in a text, as the zspace reference to that document or record."""
         def ref(match):
@@ -184,8 +204,10 @@ def actors(root, converter):
         title = re.search(r"^# (.+)$", text, re.M).group(1).strip()
         found = sources_in(evidence) or [{"path": f"Actors/{path.name}", "symbol": title}]
         who = (kind[:1].upper() + kind[1:]).strip() or "Actor"
-        record = {"id": path.stem, "name": title, "description": f"{who}. Evidence: {evidence}" if evidence else f"{who}.", "sources": found,
+        record = {"id": path.stem, "name": title, "description": f"{who}.", "sources": found,
                   "actorKind": "external-system" if "system" in kind else ("agent" if "agent" in kind else "person"), "goals": goals or [title]}
+        if evidence:
+            record["details"] = f"Evidence: {evidence}"
         for field, heading in (("reach", "How they reach it"), ("notToBeConfusedWith", "Not to be confused with")):
             if section(heading):
                 record[field] = section(heading)
@@ -221,26 +243,11 @@ def rename_unknown_fields(doc, owner):
 MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
-def unlink(node, root):
-    """The text of a Markdown link to a `.dev` file or an actor file, in place of the link."""
-    def plain(match):
-        target = match.group(2).split("#")[0]
-        inside = re.search(r"(^|/)\.dev/[^/]+\.json$", target) or re.search(r"(^|/)Actors/[^/]+\.md$", target) or (
-            "/" not in target and target.endswith(".md") and Path(root, "Actors", target).is_file())
-        return match.group(1) if inside else match.group(0)
-    if isinstance(node, str):
-        return MARKDOWN_LINK.sub(plain, node)
-    if isinstance(node, list):
-        return [unlink(x, root) for x in node]
-    if isinstance(node, dict):
-        return {k: unlink(v, root) for k, v in node.items()}
-    return node
-
-
 def generate(root, name, prefix="", owner=None, description=None):
     files = {p: without_prefix(d, prefix) for p, d in read_dev_files(Path(root)).items()}
     converter = Converter(files)
-    documents = [converter.mentions(unlink(d, root)) for d in list(converter.documents()) + actors(root, converter)]
+    documents = [converter.mentions(converter.relink(d)) for d in converter.documents()]
+    documents += [converter.mentions(converter.relink(d, "Actors")) for d in actors(root, converter)]
     for doc in documents:
         rename_unknown_fields(doc, owner)
     header = {"$schema": ENTRY["$id"], "zspace": 1, "draft": ENTRY["properties"]["draft"]["const"], "name": name}

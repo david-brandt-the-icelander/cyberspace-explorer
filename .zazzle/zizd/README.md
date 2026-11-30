@@ -122,7 +122,7 @@ step publishes in one go.
 {
   "id": "david-brandt-the-icelander/cyberspace-explorer:generator",
   "repos": ["https://github.com/david-brandt-the-icelander/cyberspace-explorer.git"],
-  "paths": ["crates", "Cargo.toml", "Cargo.lock", "Meta", ".zazzcat-com", "docs/standard", ".zazzle/zizd/generator"],
+  "paths": ["crates", "Cargo.toml", "Cargo.lock", ".zazzcat-com", "docs/standard", ".zazzle/zizd/generator"],
   "steps": [
     { "name": "check", "path": ".zazzle/zizd/generator/check" },
     { "name": "build", "path": ".zazzle/zizd/generator/build" },
@@ -140,7 +140,7 @@ Notes on these files:
 
 - **`paths`.** The explorer's Worker imports `crawler/src/address.js` and `store.js`, and the crawler's tests are part
   of `npm test`, so `crawler/` changes run `site` too. `generator` includes `.zazzcat-com/` and `docs/standard/` because
-  the zspace check reads them, and `Meta/` because the parity tests compare with its validators.
+  `cyberspace-generator validate` checks the one and carries the other's schemas.
 - **Order between the Workers.** The two Workers' pipelines are independent. The legacy runner deployed the explorer
   first and then the crawler, but neither needs the other to be deployed first: they share a database, a bucket and a
   queue, which the owner created once.

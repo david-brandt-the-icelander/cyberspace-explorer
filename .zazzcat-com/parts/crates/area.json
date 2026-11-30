@@ -5,10 +5,10 @@
     {
       "id": "folder",
       "title": "Rust crates",
-      "summary": "The validators for .dev files, ported from Python to Rust, and cyberspace-generator, the command-line tool built on them.",
-      "purpose": "Lets agents and CI check and maintain the .dev files the explorer shows, with one binary that needs no Python. cyberspace-common reads JSON strictly and walks a repository; cyberspace-diagrams and cyberspace-knowledge replace Meta/Agents/Skills/validate_diagrams.py and Meta/Agents/Knowledge/validate_knowledge.py; cyberspace-generator offers validate, scan and stale.",
+      "summary": "The zspace checker, in Rust, and cyberspace-generator, the command-line tool built on it.",
+      "purpose": "Lets agents and CI check a repository's zspace with one binary that needs no Python. The zspace crate reads a zspace in its three forms and checks it: the shape of every document against the standard's JSON Schema, which it carries built in, and the integrity rules of the validation companion. cyberspace-generator offers validate, scan and stale.",
       "boundaries": [
-        "The schemas are read at run time from the checked repository's Meta/Agents, never embedded.",
+        "The schemas are the standard's (docs/standard), built into the binary when it is compiled; the tool never reads a schema from the checked repository.",
         "The tool is released from generator-v* tags, by the CI/CD container and the owner's Mac (.#pipeline, entity generator-release), and installed as part of zazzle, which pins each release; this repository does not publish it to Homebrew itself."
       ],
       "evidenceStatus": "source-verified",
@@ -18,16 +18,12 @@
           "symbol": "Cmd"
         },
         {
-          "path": "crates/cyberspace-diagrams/src/lib.rs",
+          "path": "crates/zspace/src/lib.rs",
           "symbol": "validate"
         },
         {
-          "path": "crates/cyberspace-knowledge/src/lib.rs",
-          "symbol": "validate"
-        },
-        {
-          "path": "crates/cyberspace-generator/tests/parity.rs",
-          "symbol": "case"
+          "path": "crates/zspace/tests/conformance.rs",
+          "symbol": "invalid"
         }
       ]
     }

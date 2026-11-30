@@ -1,9 +1,0 @@
-{
-  "$schema": "../Meta/Agents/Knowledge/schemas/requirements.schema.json",
-  "kind": "requirements",
-  "title": "Fixture requirements",
-  "folder": ".",
-  "entities": [
-    { "id": "r1", "title": "Made-up requirement", "summary": "A requirement that exists to be linked to.", "statement": "The made-up application runs." }
-  ]
-}

@@ -1,7 +1,7 @@
 {
-  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/5/zspace.schema.json",
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
   "zspace": 1,
-  "draft": 5,
+  "draft": 6,
   "name": "Crumb",
   "description": "A fictional pre-order app for a small bakery; not a description of any real system.",
   "documents": [
@@ -52,12 +52,13 @@
           ],
           "actorKind": "person",
           "goals": [
-            "Order bread for tomorrow",
+            "Order bread for tomorrow ([placing an order](api#use-case/place-order))",
             "Collect it without queuing"
           ],
           "reach": [
             "The storefront in a browser"
-          ]
+          ],
+          "details": "Evidence: `web/storefront.js` (`Storefront.placeOrder` takes the order)."
         },
         {
           "id": "baker",
@@ -255,7 +256,8 @@
               ]
             }
           ],
-          "actorRef": ".#actor/customer"
+          "actorRef": ".#actor/customer",
+          "details": "The customer chooses loaves and a pickup time on the [storefront](.#component); the [orders API](api#component) stores the order and charges the card. A declined card stops here: see [the decision on how to tell the customer](api#decisions/sms-or-email)."
         }
       ],
       "relatedViews": [

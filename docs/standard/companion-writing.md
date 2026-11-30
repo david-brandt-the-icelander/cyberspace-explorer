@@ -1,6 +1,6 @@
 # Companion standard: writing a zspace
 
-**Draft 5.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs and agents that produce a zspace, whether from `.dev` files in other folders, attributes on C# classes, a sitemap, or by reading code. The standard says what a result must look like; this says how to make a good one.
+**Draft 6.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs and agents that produce a zspace, whether from `.dev` files in other folders, attributes on C# classes, a sitemap, or by reading code. The standard says what a result must look like; this says how to make a good one.
 
 ## 1. Put it where it is found
 
@@ -46,6 +46,10 @@
 | C# attributes | (A reference generator is planned.) An attribute names a kind and an id; the namespace or project is the area; the type's qualified name is the `symbol` of a source and the basis of a stable id |
 | Code read by an agent | One document per kind, per area, with `sources` for every claim, and `evidenceStatus` `source-verified` only after a second read |
 
-## 7. Check before you publish
+## 7. Links in text
+
+In Markdown (`details`, and an actor's `description`, `goals`, `reach` and `notToBeConfusedWith`) link to another document or record with its reference, `[the parts](.#component)` or `[placing an order](api#use-case/place-order)` ([standard §5.4](zspace-metadata-standard.md#54-references-in-text)). Link to the system's own files with a locator, and to anything else with a URL. Do not write a reference that names nothing: it will be read as a locator.
+
+## 8. Check before you publish
 
 Run a validator ([Validation](companion-validation.md)). A zspace that is valid is well-formed, not true: truth is checked by reading what it cites.

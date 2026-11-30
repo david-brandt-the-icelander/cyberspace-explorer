@@ -166,35 +166,22 @@
     },
     {
       "id": "well-known",
-      "title": "A fixed address for cooperating sites",
-      "summary": "/.well-known/cyberspace.json, read before anything else on a site.",
-      "status": "accepted",
-      "context": "The owner asked for a fixed URL from which cooperating websites give their cyberspace data. RFC 8615 reserves /.well-known/ for such files.",
-      "options": [
-        {
-          "title": "/.well-known/cyberspace.json",
-          "consequences": "A standard place; the file names a repository, serves a tree of views in the explorer's formats, or both."
-        },
-        {
-          "title": "A <link> in the front page",
-          "consequences": "Needs the page parsed first, and a change to every page template."
-        }
-      ],
-      "decision": "/.well-known/cyberspace.json, documented in docs/cyberspace-protocol.md.",
+      "title": "How a website declares its description",
+      "summary": "Replaced: a website publishes the entry document at `/.well-known/zazzcat-com/zspace.json`.",
+      "status": "superseded",
+      "context": "Cooperating websites needed a fixed address from which to give their description. RFC 8615 reserves /.well-known/ for such files.",
+      "decision": "The zspace standard fixes it: the entry document, `/.well-known/zazzcat-com/zspace.json`, read before anything else on a site.",
+      "rationale": "One entry document for a website and for a repository.",
       "origin": {
         "kind": "conversation",
         "by": "owner",
-        "date": "2026-11-19"
+        "date": "2026-11-30"
       },
-      "evidenceStatus": "source-verified",
-      "sources": [
+      "evidenceStatus": "documented",
+      "relationships": [
         {
-          "path": "crawler/src/wellknown.js",
-          "symbol": "readDeclaration"
-        },
-        {
-          "path": "docs/cyberspace-protocol.md",
-          "symbol": "The file"
+          "relation": "resolved-by",
+          "ref": ".#decisions/standard-layouts"
         }
       ]
     },

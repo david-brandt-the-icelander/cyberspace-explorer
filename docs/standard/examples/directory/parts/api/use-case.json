@@ -67,7 +67,8 @@
           ]
         }
       ],
-      "actorRef": ".#actor/customer"
+      "actorRef": ".#actor/customer",
+      "details": "The customer chooses loaves and a pickup time on the [storefront](.#component); the [orders API](api#component) stores the order and charges the card. A declined card stops here: see [the decision on how to tell the customer](api#decisions/sms-or-email)."
     }
   ],
   "relatedViews": [

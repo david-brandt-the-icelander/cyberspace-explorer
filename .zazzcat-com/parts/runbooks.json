@@ -21,7 +21,7 @@
           "symbol": "How it works"
         }
       ],
-      "details": "Served this way there is no Worker, so there is no GitHub sign-in: the page offers a pasted token instead. The Worker itself is checked with `npm test` (its verification)."
+      "details": "Served this way there is no Worker, so there is no GitHub sign-in: the page offers a pasted token instead. The Worker itself is checked with `npm test` ([its verification](worker#verification))."
     },
     {
       "id": "check-description",

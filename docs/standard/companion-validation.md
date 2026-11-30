@@ -1,6 +1,6 @@
 # Companion standard: validating a zspace
 
-**Draft 5.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. That standard says what is correct; this one says how to find out, and how to show that a validator does.
+**Draft 6.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. That standard says what is correct; this one says how to find out, and how to show that a validator does.
 
 ## 1. Three kinds of check
 
@@ -29,7 +29,7 @@ A validator reports every rule that fails, each with where (the document and the
 
 A validator SHOULD print one problem per line as `<where>: <what>` and exit non-zero if any problem is an error. It SHOULD offer the same as JSON. It SHOULD report every problem it finds, not stop at the first.
 
-[`tools/check.py`](tools/check.py) is a small reference validator for shape and integrity (it needs the Python `jsonschema` package):
+[`tools/check.py`](tools/check.py) is the reference validator for shape and integrity (it needs the Python `jsonschema` package), and `cyberspace-generator validate` is a second implementation in Rust, with the schemas built in:
 
 ```bash
 python3 docs/standard/tools/check.py docs/standard/examples/single/zspace.json
@@ -52,6 +52,7 @@ An implementation conforms when it gives the expected verdict on every case. A c
 | A relationship with `path` and no `ref` | A locator is allowed |
 | `related` entries by `location` and by zspace reference (`#foo`, `api#foo`) | Both forms are allowed |
 | `evidenceStatus` on a view and on a behaviour record | Allowed |
+| `details` on a record of each behaviour view, with a link to a document and to a record | Allowed; the link is not checked, since a target that names nothing is a locator |
 | A source whose path names nothing that exists | Locators need not resolve |
 
 **Invalid: shape**
@@ -88,6 +89,6 @@ An implementation conforms when it gives the expected verdict on every case. A c
 
 **Source rule** (checked by looking at the source, not the zspace): a source that has a `zspaces/zspace/` folder under `.zazzcat-com/` is wrong; that name is the default zspace's.
 
-## 5. Fixtures
+## 5. Tests
 
-The cases above are not yet files. They are the backlog item `conformance-fixtures`.
+The cases above are tests: [`crates/zspace/tests/conformance.rs`](../../crates/zspace/tests/conformance.rs) runs them against the Rust checker, each as a small change to the examples, and, where `jsonschema` is installed, requires the reference checker to reach the same verdict. A new implementation is shown to conform by passing the same cases.

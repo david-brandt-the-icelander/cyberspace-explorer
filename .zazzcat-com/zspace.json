@@ -1,7 +1,7 @@
 {
-  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/5/zspace.schema.json",
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
   "zspace": 1,
-  "draft": 5,
+  "draft": 6,
   "name": "zspace-explorer",
   "description": "A page that shows a repository's description, and the Worker that serves it at its own domain and signs readers in with GitHub.",
   "documents": {

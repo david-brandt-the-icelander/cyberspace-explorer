@@ -1,6 +1,22 @@
 # Companion standard: reading a zspace
 
-**Draft 5.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs that show, search or query a zspace: viewers, crawlers, agents. It says what they MUST and SHOULD do; how a viewer draws is its own business.
+**Draft 6.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs that show, search or query a zspace: viewers, crawlers, agents. It says what they MUST and SHOULD do; how a viewer draws is its own business.
+
+## What a reader needs
+
+To read a zspace a program needs this, and only this:
+
+| Need | For |
+| --- | --- |
+| **A way to fetch a file by address**: an HTTP GET of a URL, or a file read of a path | The entry document, and every `file` entry. Nothing is needed of the host beyond that |
+| **A JSON parser** (UTF-8) | Every document |
+| **A way to list a directory**, where the zspace uses the directory form | The directory form only: a git tree or a file system can be listed, a plain website cannot, and a zspace on a website uses embedded documents or `file` entries instead |
+| **The draft it supports**, by exact number, while version 1 is under development | Deciding to read or to stop (§1) |
+| **Markdown, the safe part**: paragraphs, lists, bold, inline code, links | `details`, and an actor's `description`, `goals`, `reach` and `notToBeConfusedWith` (§4) |
+
+It does not need the schema (only a validator does), any file of the described system, or any file outside the entry document's directory. A program that can do the five things above can read any zspace; a program that wants to show its sources as links to the system also needs to know where the system is (a repository host, a workspace).
+
+For an address in a repository the second row is the host's way of reading a file at a branch, tag or commit; for a website it is the entry document's URL and the URLs of its `file` entries, relative to it.
 
 ## 1. Loading
 
@@ -13,6 +29,7 @@
 
 - **Areas** form a tree by prefix (`api/orders` inside `api` inside `.`). An area with no document is still a place in the tree.
 - **A reference** resolves to a document or a record of the same zspace. A reference that does not resolve MUST NOT break the rest of the document: show the text without a link, or the id as it is, and say so if asked. An edge in a diagram whose end is missing is left out of the picture and kept in its table.
+- **A link in Markdown text** whose target names a document or record of the zspace is a reference ([standard §5.4](zspace-metadata-standard.md#54-references-in-text)): link it to that document or record. A target that names nothing and is not an absolute URL is a locator: show it as text, or as a link to the system if the system is known.
 - **An actor reference** (`actorRef`, or `actor` on a component or node) is a reference like any other. If it does not resolve, show the name the document gives (`actor`, `persona`).
 - **A locator** (`path`, a source) is shown as text. If the viewer knows the system (a repository host, a workspace), it MAY turn a locator into a link, but never fails because it cannot.
 

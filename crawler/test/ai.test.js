@@ -54,16 +54,32 @@ async function seedSite(e, id, { noAi = [] } = {}) {
   await store.addAddress(e.DB, { id, url: "https://shop.is", kind: "web" });
 }
 
-/** Validates a view against its skill's schema with Python's jsonschema, when it is installed. */
-function validates(doc, kind) {
+/** A view the crawler writes, as a document of the zspace standard: its folder is its area, and a component's folder is its area. */
+function asDocument(doc) {
+  const { $schema, folder, ...rest } = doc;
+  const out = { ...rest, area: folder === "" || folder == null ? "." : folder };
+  if (out.components) out.components = out.components.map(({ folder: f, ...c }) => (f === undefined ? c : { ...c, area: f }));
+  return out;
+}
+
+/** Validates a view, as a document, against the standard's schema with Python's jsonschema, when it is installed. */
+function validates(doc) {
   const dir = mkdtempSync(join(tmpdir(), "view-"));
-  writeFileSync(join(dir, "v.json"), JSON.stringify({ $schema: "schema.json", ...doc }));
-  const schema = new URL(`../../Meta/Agents/Skills/describe-${kind}-diagram/schema.json`, import.meta.url).pathname;
+  writeFileSync(join(dir, "v.json"), JSON.stringify(asDocument(doc)));
+  const standard = new URL("../../docs/standard/", import.meta.url).pathname;
+  const check = [
+    "import json,sys",
+    "from jsonschema import Draft202012Validator",
+    "from referencing import Registry, Resource",
+    "d=sys.argv[2]; e=json.load(open(d+'zspace.schema.json')); x=json.load(open(d+'document.schema.json'))",
+    "r=Registry().with_resources([(e['$id'],Resource.from_contents(e)),(x['$id'],Resource.from_contents(x))])",
+    "Draft202012Validator(x,registry=r).validate(json.load(open(sys.argv[1])))",
+  ].join("\n");
   try {
-    execFileSync("python3", ["-I", "-c", "import json,sys,jsonschema; jsonschema.validate(json.load(open(sys.argv[1])), json.load(open(sys.argv[2])))", join(dir, "v.json"), schema], { stdio: "pipe" });
+    execFileSync("python3", ["-I", "-c", check, join(dir, "v.json"), standard], { stdio: "pipe" });
     return true;
   } catch (e) {
-    if (/No module named 'jsonschema'/.test(String(e.stderr))) return "skipped";
+    if (/No module named '(jsonschema|referencing)'/.test(String(e.stderr))) return "skipped";
     throw new Error(String(e.stderr));
   }
 }
@@ -117,16 +133,16 @@ test("AI step on a website: each section read once, noAi never sent, a refusal s
   assert.ok(JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`)).paths.includes("frettir/folder.json"));
 });
 
-test("AI step: the views it writes follow the skills' schemas", async () => {
+test("AI step: the views it writes are documents of the zspace standard", async () => {
   const site = { origin: "https://shop.is", observedAt: "2026-11-19", sitemap: { urls: 3 }, sections: { vorur: { urls: 3, samples: ["/vorur/a"], read: [] } }, dns: { NS: ["ns1.t.is"], MX: ["10 mx.example.com"] } };
   const files = siteViews({ site, classes: { vorur: { ...reading("catalog"), family: "commerce", evidence: "pages" } }, pages: [{ url: "https://shop.is/vorur/a", loads: { "d.cloudfront.net": ["image"] } }], label: "Shop", front: null });
-  assert.notEqual(validates(files["component-diagram.json"], "component"), false);
-  assert.notEqual(validates(files["deployment-diagram.json"], "deployment"), false);
+  assert.notEqual(validates(files["component-diagram.json"]), false);
+  assert.notEqual(validates(files["deployment-diagram.json"]), false);
   const repo = repoViews({ repo: { url: "https://github.com/o/r", head: "abc1234", layout: { src: {}, "src/api": {} } }, data: { summary: "A service.", components: [{ id: "api", name: "API", folder: "src/api", responsibility: "Serves." }, { id: "ghost", name: "Ghost", folder: "nowhere", responsibility: "Made up." }], externals: [{ id: "pg", name: "PostgreSQL", responsibility: "Stores." }], relationships: [{ from: "api", to: "pg", description: "Queries." }, { from: "ghost", to: "pg", description: "x" }] }, label: "o/r" });
   const c = repo["component-diagram.json"];
   assert.deepEqual(c.components.map((x) => x.id), ["api", "ext-pg"], "a folder that doesn't exist is dropped");
   assert.deepEqual(c.relationships, [{ from: "api", to: "ext-pg", kind: "depends-on", description: "Queries." }]);
-  assert.notEqual(validates(c, "component"), false);
+  assert.notEqual(validates(c), false);
   assert.equal(providerOf("dxyz.cloudfront.net"), "Amazon Web Services");
   assert.equal(providerOf("img.example.co.uk"), "example.co.uk");
 });

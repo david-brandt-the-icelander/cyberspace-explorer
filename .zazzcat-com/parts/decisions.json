@@ -33,7 +33,7 @@
           "symbol": "default"
         }
       ],
-      "details": "Earlier the decision was \"no server\" too. The Worker, with its sign-in, came later (its decisions); served as a plain file the page still works, with pasted tokens.",
+      "details": "Earlier the decision was \"no server\" too. The Worker, with its sign-in, came later ([its decisions](worker#decisions)); served as a plain file the page still works, with pasted tokens.",
       "relationships": [
         {
           "ref": "worker#decisions/token-off-the-page",
@@ -336,29 +336,26 @@
           "symbol": "github"
         }
       ],
-      "details": "A reader signed in with GitHub through the Worker uses that sign-in for GitHub instead, and the Worker holds that token (token-off-the-page)."
+      "details": "A reader signed in with GitHub through the Worker uses that sign-in for GitHub instead, and the Worker holds that token ([token-off-the-page](worker#decisions))."
     },
     {
       "id": "one-tree",
-      "title": "A repository may keep all its views in .cyberspace-explorer",
-      "summary": "A .cyberspace-explorer folder at the root can hold what the .dev folders would, folder by folder.",
-      "status": "accepted",
-      "context": "A .dev folder in every folder spreads views through the source tree, which some repositories would rather keep out of it.",
-      "decision": "foo/.dev/x.json and .cyberspace-explorer/foo/x.json mean the same, and .cyberspace-explorer/x.json is the root folder's x.json. If the root has a .cyberspace-explorer folder the page reads only that and does not look for .dev folders. A path written either way in a view finds the same view.",
-      "rationale": "One folder at the root holds every view, and a repository that has not moved is read as before.",
-      "evidenceStatus": "source-verified",
-      "sources": [
+      "title": "Where a repository keeps its description",
+      "summary": "Replaced: a zspace has one entry document, found at a default place.",
+      "status": "superseded",
+      "context": "A description spread through the folders of a repository, or kept in one tree at its root, left more than one way to find it.",
+      "decision": "The zspace standard replaces both with one entry document, `.zazzcat-com/zspace.json`, and a directory form for a system that changes quickly.",
+      "rationale": "One way to find the files, the same in every source.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30"
+      },
+      "evidenceStatus": "documented",
+      "relationships": [
         {
-          "path": "index.html",
-          "symbol": "placeOf"
-        },
-        {
-          "path": "index.html",
-          "symbol": "devPath"
-        },
-        {
-          "path": "index.html",
-          "symbol": "load"
+          "relation": "resolved-by",
+          "ref": ".#decisions/standard-layouts"
         }
       ]
     },
@@ -421,7 +418,7 @@
     {
       "id": "cyberspace-mode",
       "title": "Cyberspace: a second way in, in 3D",
-      "summary": "Beside Flat, the same .dev files can be read as a WebGL scene laid out on the flat drawing's ground plan, drawn with three.js core and the page's own controls and labels.",
+      "summary": "Beside Flat, the same documents can be read as a WebGL scene laid out on the flat drawing's ground plan, drawn with three.js core and the page's own controls and labels.",
       "status": "accepted",
       "context": "Flat shows a folder's views as drawings, cards and tables. The design canvas Cyberspace explorer in 3D (copied in docs/cyberspace-design/) shows the same views as a tower of floors, a city of glass towers and a street to walk.",
       "decision": "Cyberspace is a second way into the same data, never the only one: everything it shows stays readable in Flat, which shows instead wherever Cyberspace can't run. Its ground plan is the flat layout: a part stands where dagre puts its plate on the flat sheet. It is drawn with three.js core only (no OrbitControls, CSS2DRenderer or any other addon, and no post-processing); the camera controls and the labels are the page's own. three.js is pinned to one version and imported from jsDelivr on first entry, as dagre is. An address whose last segment is ~space opens it.",
@@ -452,7 +449,7 @@
           "relation": "relates-to"
         }
       ],
-      "details": "Built (plan cyberspace-mode, done 2026-11-15): the address, the Flat / Cyberspace switch (shown in the bar since 2026-11-15) and the fallbacks; four scenes. The folder tower, a folder's .dev files as floors with a drawn view pulled out and its city small on it. The city: a drawn view standing on the flat layout's ground plan, with its labels, legend and camera controls; a tower, plate or beacon can be selected, which lights its beams, opens the inspector on it with the text Flat shows and puts it in the address. The street: eye level by a part, walking with the keys among towers that are solid and plates that are steps, with a map, a breadcrumb and a hover card. The skyline: a repository with several folders as a building per folder, which the reader rises to from a tower and flies into. A city can stand the folder's other drawn views beside it, ticked in its Layers panel, as many as keep the scene within 40 draw calls. Everything works from the keyboard and with reduced motion.",
+      "details": "Built (plan cyberspace-mode, done 2026-11-15): the address, the Flat / Cyberspace switch (shown in the bar since 2026-11-15) and the fallbacks; four scenes. The folder tower, a folder's documents as floors with a drawn view pulled out and its city small on it. The city: a drawn view standing on the flat layout's ground plan, with its labels, legend and camera controls; a tower, plate or beacon can be selected, which lights its beams, opens the inspector on it with the text Flat shows and puts it in the address. The street: eye level by a part, walking with the keys among towers that are solid and plates that are steps, with a map, a breadcrumb and a hover card. The skyline: a repository with several folders as a building per folder, which the reader rises to from a tower and flies into. A city can stand the folder's other drawn views beside it, ticked in its Layers panel, as many as keep the scene within 40 draw calls. Everything works from the keyboard and with reduced motion.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -1035,7 +1032,7 @@
       ],
       "decision": "cyberspace-explorer/ in continuous_integration_and_delivery replaces each job. The jobs test and rust are its ci.sh, on every new branch tip, reporting the commit status ci/cyberspace-explorer. The job deploy is its deploy.sh: on a green main, while the container's DEPLOY_ENABLED is true, it checks the crawler's database id, deploys both Workers, smoke-tests the site, rolls back on a failure and reports deploy/cyberspace-explorer. cyberspace-generator-release.yml is split: on a new generator-v* tag, while RELEASE_ENABLED is true, the container checks the version, runs cargo test and builds the two static Linux binaries into a draft release; release-macos.sh on the owner's Mac builds the two macOS ones; whichever half completes the four binaries and SHA256SUMS publishes the release, with the same asset names as before. The Cloudflare token is the container's secret file, not a repository secret. DEPLOY_ENABLED and RELEASE_ENABLED are false until Actions is turned off in the repository.",
       "rationale": "One way of running CI/CD across the owner's repositories, with the secrets on a machine the owner controls; a draft release keeps consumers from seeing one with binaries missing.",
-      "details": "What the owner does once (the container on an always-on machine, its tokens, Actions turned off, ci/cyberspace-explorer required in branch protection) is runbook set-up-ci; cutting a release is runbook release-generator. The pipeline is pipeline.json. There is no approval step before a deploy any more; the production environment's reviewer, if one was set, has no equivalent beyond leaving DEPLOY_ENABLED false. continuous_integration_and_delivery is a private repository.",
+      "details": "What the owner does once (the container on an always-on machine, its tokens, Actions turned off, ci/cyberspace-explorer required in branch protection) is runbook set-up-ci; cutting a release is runbook release-generator. The pipeline is [pipeline.json](.#pipeline). There is no approval step before a deploy any more; the production environment's reviewer, if one was set, has no equivalent beyond leaving DEPLOY_ENABLED false. continuous_integration_and_delivery is a private repository.",
       "evidenceStatus": "source-verified",
       "links": [
         {

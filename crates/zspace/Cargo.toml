@@ -1,0 +1,12 @@
+[package]
+name = "zspace"
+description = "Reads and checks a zspace: its shape against the standard's JSON Schema, and its integrity."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+jsonschema.workspace = true
+serde.workspace = true
+serde_json.workspace = true

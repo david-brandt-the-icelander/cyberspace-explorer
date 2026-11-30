@@ -1,6 +1,6 @@
 # The zspace metadata standard
 
-**Version 1, under development (draft 5).** Published at <https://zazzcat.com/pearls/zspace-metadata-standard.md>. This standard says what a zspace is and exactly what its files contain. It does not describe any program. It is the layout we recommend.
+**Version 1, under development (draft 6).** Published at <https://zazzcat.com/pearls/zspace-metadata-standard.md>. This standard says what a zspace is and exactly what its files contain. It does not describe any program. It is the layout we recommend.
 
 A **zspace** is a description of a system: its parts, how they connect, what it does for whom, and what is known about it (decisions, risks, requirements, runbooks and so on). It is written as JSON, usually by tools and agents, and read by viewers such as the **zspace-explorer**. *Cyberspace* is a particular way the zspace-explorer can render a zspace, in 3D; it is a rendering, not part of this standard.
 
@@ -20,9 +20,9 @@ The words MUST, SHOULD and MAY are used as in RFC 2119. The JSON Schema in this 
 
 ```json
 {
-  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/5/zspace.schema.json",
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
   "zspace": 1,
-  "draft": 5,
+  "draft": 6,
   "name": "Crumb",
   "documents": [
     { "kind": "vision",    "area": ".",   "title": "Why Crumb exists", "entities": [ … ] },
@@ -83,9 +83,9 @@ A zspace is complete in itself.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `$schema` | no | `https://zazzcat.com/pearls/zspace/1/draft/5/zspace.schema.json` |
+| `$schema` | no | `https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json` |
 | `zspace` | **yes** | The format version: `1` |
-| `draft` | **yes**, while version 1 is under development | The draft this document follows: `5` (§11) |
+| `draft` | **yes**, while version 1 is under development | The draft this document follows: `6` (§11) |
 | `name` | **yes** | What to call the system, at most 200 characters |
 | `description` | no | One sentence |
 | `documents` | **yes** | The content: a list of documents, or a directory of them (§4) |
@@ -105,7 +105,7 @@ A document holds one view or one set of records about **one area**. Every docume
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `kind` | **yes** | What the document is (§6) |
-| `area` | **yes** in an entry document, optional in a file of its own (§4.3) | The part of the system it is about (§5.1) |
+| `area` | **yes**; in the directory form (§4.3) the path says it and the field may be left out | The part of the system it is about (§5.1) |
 | `id` | no; **yes** for a state diagram | Its name within the area. Defaults to the kind |
 | `title` | **yes** | What the document is |
 | `description` | views: **yes**; knowledge: no | One sentence |
@@ -174,6 +174,10 @@ An id is any non-empty text without `/` or `#`. Ids are unique where the standar
 
 The root area is `.`: `.#vision`, `.#actor/customer`. A reference to a document or a record MUST name something in the same zspace. To point at something outside it, use a locator (§2.4).
 
+### 5.4 References in text
+
+Some text is Markdown: every `details`, and the `description`, `goals`, `reach` and `notToBeConfusedWith` of an actor. A Markdown link in such text whose target names a document or a record of this zspace (`[its decisions](worker#decisions)`, `[placing an order](api#use-case/place-order)`) is a **reference**: it links to that document or record. Any other target that is not an absolute URL is a locator (§2.4). Which of the two a target is, is decided by whether it names something in the zspace, so no marker is needed, and a link that names nothing is a locator, not an error.
+
 ---
 
 ## 6. Choosing a kind
@@ -229,7 +233,7 @@ Nothing is more important than the others. An actor, a use case, a journey and a
 
 ## 7. Views
 
-A **view** describes how an area is built or what it does. Each requires `title`, `description` and `sources` (at least one; §10), and may have an `evidenceStatus` (§8.1), on the document and on the records of the behaviour views. Fields marked ✱ are required.
+A **view** describes how an area is built or what it does. Each requires `title`, `description` and `sources` (at least one; §10), and may have an `evidenceStatus` (§8.1), on the document and on the records of the behaviour views. Every record of a behaviour view may also have `details`, the full explanation as Markdown (§5.4). Fields marked ✱ are required.
 
 "Drawn" means a viewer is expected to draw the view as a diagram. The standard fixes the data, not the picture; the reference implementation, the zspace-explorer, shows how each kind is drawn, and is the place to look for examples.
 
@@ -328,7 +332,7 @@ A relationship: `from` ✱, `to` ✱ (component ids), `kind` ✱, `description` 
 
 **Not for.** Anything inside the system: a component, a job or an agent the system runs is a component. Infrastructure the system merely uses (a database, a broker) is an external component. People who care about the system but never use it (a funder, a regulator) are `stakeholders`.
 
-`entities` ✱ ≥ 1: `id` ✱, `name` ✱ (the name other views show), `description` ✱, `sources` ✱ (where the system knows about them: a role, a claim, a client credential, a webhook sender), `actorKind` ✱ (`person`, `external-system`, `agent`), `goals` (what they want, in their own terms, one per line: what they want, not what the system does for them), `reach` (the channels the evidence shows), `notToBeConfusedWith` (who they are easily mistaken for, and the distinction).
+`entities` ✱ ≥ 1: `id` ✱, `name` ✱ (the name other views show), `description` ✱ (who they are, in a sentence), `details` (the evidence in words: what the code does at each place it cites), `sources` ✱ (where the system knows about them: a role, a claim, a client credential, a webhook sender), `actorKind` ✱ (`person`, `external-system`, `agent`), `goals` (what they want, in their own terms, one per line, linking the views that serve each: what they want, not what the system does for them), `reach` (the channels the evidence shows), `notToBeConfusedWith` (who they are easily mistaken for, and the distinction). Their `description`, `goals`, `reach` and `notToBeConfusedWith` are Markdown (§5.4).
 
 ### 7.11 The fields of the behaviour views
 
@@ -354,7 +358,7 @@ Knowledge documents have `entities` ✱ (≥ 1), the records. Every record has `
 
 | Field | Meaning |
 | --- | --- |
-| `details` | The full explanation, as Markdown: paragraphs, lists, bold, inline code, links |
+| `details` | The full explanation, as Markdown: paragraphs, lists, bold, inline code, links, and references (§5.4) |
 | `status` | Where the record stands; each kind has usual values |
 | `origin` | A sentence, or `{ kind, by, date, reference, description }`: who or what asked, and where |
 | `evidenceStatus` | `source-verified` (checked against the system), `documented` (written down, not checked) or `proposed` (intended, not yet true). Views have it too (§7) |
@@ -485,7 +489,7 @@ Sources are a promise to people: a reviewer can go to the cited place and check.
 
 ## 11. Versions and drafts
 
-The format version is the entry document's `zspace`: `1`. **Version 1 is under development**, so it may still change. While it does, the entry document also says which draft of it the document follows: `"draft": 5`, the current one.
+The format version is the entry document's `zspace`: `1`. **Version 1 is under development**, so it may still change. While it does, the entry document also says which draft of it the document follows: `"draft": 6`, the current one.
 
 - A draft may change in any way, without notice. Nothing in it is promised.
 - Each draft has its own schema, at `https://zazzcat.com/pearls/zspace/1/draft/<n>/`. A document is valid for the draft it names and for no other.

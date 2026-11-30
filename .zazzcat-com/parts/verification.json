@@ -46,12 +46,12 @@
         }
       ],
       "evidenceStatus": "documented",
-      "details": "The Worker has automated tests of its own (worker verification); the page has none."
+      "details": "The Worker has automated tests of its own ([worker verification](worker#verification)); the page has none."
     },
     {
       "id": "own-description",
       "title": "This description stays valid",
-      "summary": "The validators check this folder's .dev files against the skills' and the catalogue's schemas.",
+      "summary": "The checker validates this zspace against the standard's schema and its integrity rules.",
       "subject": [
         {
           "ref": ".#area"
@@ -64,20 +64,53 @@
         }
       ],
       "criteria": [
-        "Every .dev file in the repository matches its schema, and every path it cites exists; every actor named has a file in Actors/, and every file there is linked."
+        "Every document of this zspace matches the standard's schema for the draft it names, every id is unique where it must be, and every reference names a document or record that exists."
       ],
       "checks": [
         {
           "type": "automated",
-          "path": "Meta/Agents/Skills/validate_diagrams.py",
+          "path": "crates/zspace/src/lib.rs",
           "symbol": "validate",
-          "command": "python3 Meta/Agents/Skills/validate_diagrams.py"
+          "command": "cargo run -q --locked -p cyberspace-generator -- validate"
         },
         {
           "type": "automated",
-          "path": "Meta/Agents/Knowledge/validate_knowledge.py",
-          "symbol": "main",
-          "command": "python3 Meta/Agents/Knowledge/validate_knowledge.py"
+          "path": "docs/standard/tools/check.py",
+          "symbol": "check",
+          "command": "python3 docs/standard/tools/check.py .zazzcat-com/zspace.json"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "zspace-conformance",
+      "title": "The checker conforms to the standard",
+      "summary": "Each case of the validation companion gives the verdict the standard gives, in the Rust checker and in the reference checker.",
+      "subject": [
+        {
+          "path": "docs/standard/companion-validation.md"
+        },
+        {
+          "ref": "crates#area"
+        }
+      ],
+      "criteria": [
+        "Both examples, in their two forms, and this repository's own zspace are valid.",
+        "Every invalid case of the validation companion is refused, with the problem named, by the Rust checker.",
+        "Where jsonschema is installed, the reference checker reaches the same verdict on every case."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "crates/zspace/tests/conformance.rs",
+          "symbol": "invalid",
+          "command": "cargo test --workspace --locked"
+        },
+        {
+          "type": "automated",
+          "path": "crates/cyberspace-generator/tests/cli.rs",
+          "symbol": "validate_refuses_a_broken_zspace_and_says_what_is_wrong",
+          "command": "cargo test --workspace --locked"
         }
       ],
       "evidenceStatus": "source-verified"
