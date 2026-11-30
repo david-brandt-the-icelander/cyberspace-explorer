@@ -29,7 +29,7 @@
       "title": "The owner",
       "summary": "Owns human-assisted software development and the browser, and decides what changes.",
       "role": "Owner of the repository",
-      "interest": "That the browser shows everything the skills and the catalogue define, and that the methodology is easy to adopt.",
+      "interest": "That the browser shows everything the zspace metadata standard defines, and that the methodology is easy to adopt.",
       "influence": "Decides.",
       "reach": "Pull requests and issues on this repository.",
       "evidenceStatus": "documented",
@@ -43,10 +43,10 @@
     {
       "id": "agents",
       "title": "Agents that write the zspace",
-      "summary": "Keep the files the browser reads, in the repositories it shows.",
+      "summary": "Keep the zspace documents the browser reads, in the repositories it shows.",
       "role": "Agent",
-      "interest": "What they record, including fields no schema names, is seen by the people they work for.",
-      "influence": "Consulted through the schemas: the browser shows what the schemas allow.",
+      "interest": "What they record, their own x- fields included, is seen by the people they work for.",
+      "influence": "Consulted through the standard: the browser shows what it allows.",
       "reach": "The skills in Meta/Agents/Skills and Meta/Agents/Knowledge.",
       "evidenceStatus": "source-verified",
       "sources": [

@@ -1,7 +1,7 @@
 {
   "kind": "pipeline",
   "title": "CI, deploys and releases, in a container",
-  "description": "The pipeline is defined outside this repository, in the folder cyberspace-explorer/ of the private repository continuous_integration_and_delivery (https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer): a Docker container that polls this repository, and a script the owner runs on a Mac for the macOS half of a release. GitHub Actions is not used (decision leave-github-actions).",
+  "description": "The pipeline is defined outside this repository, in the folder cyberspace-explorer/ of the private repository continuous_integration_and_delivery (https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer): a Docker container that polls this repository, and a script the owner runs on a Mac for the macOS half of a release. GitHub Actions is not used (decision leave-github-actions). The same checks, deploys and the Linux half of a release are also written as step pipelines for zizd in .zazzle/zizd/ (site, crawler and generator); they take over once registered (backlog zizd-pipelines).",
   "entities": [
     {
       "id": "pull-request",
@@ -10,7 +10,7 @@
       "trigger": "A new commit at the tip of any branch of this repository, seen when the container polls (every minute by default). Branches from forks are never built. Runs queue one at a time.",
       "checks": [
         "npm test on Node 22: test/, vscode/test/ and crawler/test/",
-        "Python has jsonschema and referencing, so the parity tests compare with the Python validators instead of skipping them",
+        "Python has jsonschema and referencing, so the crawler's tests check its views against the standard's schemas and the conformance tests run the reference checker, docs/standard/tools/check.py, instead of skipping them",
         "cargo fmt --all --check",
         "cargo clippy --workspace --all-targets --locked -- -D warnings",
         "cargo test --workspace --locked",

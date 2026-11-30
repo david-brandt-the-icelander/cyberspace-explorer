@@ -6,7 +6,7 @@
       "id": "hosts",
       "title": "GitHub and GitLab only",
       "summary": "Other git hosts can't be read.",
-      "impact": "A repository on another host can't be opened; a self-hosted GitLab works only if it allows the page's origin.",
+      "impact": "A repository on another host can't be opened; a self-hosted GitLab works only if it allows the page's origin. A website is shown only on cyberspace-explorer.com, and only if the crawler explores it.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -34,7 +34,7 @@
       "id": "large-repositories",
       "title": "Very large repositories are listed in part",
       "summary": "GitHub cuts a large tree short; the GitLab listing stops after 200 pages of 100 files.",
-      "impact": "Some folders may be missing; the status line says so for GitHub, not for GitLab.",
+      "impact": "Documents of a zspace in the directory form, which the page finds in the listing, may be missing; the status line says so for GitHub, not for GitLab.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -55,7 +55,7 @@
     {
       "id": "filter-names",
       "title": "The filter matches names only",
-      "summary": "The tree's filter looks at folder names, view titles and part names and IDs.",
+      "summary": "The tree's filter looks at folder names, document titles, part names and record titles and IDs.",
       "impact": "Words in a summary, a description or a record's details are not found.",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -166,8 +166,8 @@
     {
       "id": "one-status-line",
       "title": "One line for every problem",
-      "summary": "Skipped files are listed in the one status line.",
-      "impact": "With many unreadable files the line becomes a long paragraph at the top of the page.",
+      "summary": "Skipped documents are listed in the one status line.",
+      "impact": "With many unreadable documents the line becomes a long paragraph at the top of the page.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

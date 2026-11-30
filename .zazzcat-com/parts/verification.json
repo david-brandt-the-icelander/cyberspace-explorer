@@ -5,7 +5,7 @@
     {
       "id": "manual-pass",
       "title": "A pass through a real repository",
-      "summary": "There are no automated tests of the page; it is checked by hand in a browser.",
+      "summary": "Beyond the tests of its pure functions (test/space.test.js), the page is checked by hand in a browser.",
       "subject": [
         {
           "ref": ".#feature"
@@ -18,7 +18,7 @@
         }
       ],
       "criteria": [
-        "Every kind of view and knowledge file in the repository shows, and nothing is listed as skipped that should not be.",
+        "Every kind of view and knowledge document in the zspace shows, and nothing is listed as skipped that should not be.",
         "Every drawing lays out, pans, zooms, lights neighbours, inspects and drills.",
         "Links between views and records land where they say.",
         "There are no errors in the browser's console."
@@ -46,7 +46,7 @@
         }
       ],
       "evidenceStatus": "documented",
-      "details": "The Worker has automated tests of its own ([worker verification](worker#verification)); the page has none."
+      "details": "The Worker has automated tests of its own ([worker verification](worker#verification)); of the page, only the pure functions are tested automatically (`npm test`, test/space.test.js)."
     },
     {
       "id": "own-description",
@@ -61,6 +61,15 @@
         },
         {
           "ref": "test#area"
+        },
+        {
+          "ref": "crates#area"
+        },
+        {
+          "ref": "crawler#area"
+        },
+        {
+          "ref": "vscode#area"
         }
       ],
       "criteria": [
