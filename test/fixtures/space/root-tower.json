@@ -47,7 +47,7 @@
   {
    "kind": "component",
    "path": ".dev/component-diagram.json",
-   "title": "Cyberspace explorer"
+   "title": "zspace-explorer"
   },
   {
    "kind": "contracts",
@@ -220,13 +220,13 @@
    ]
   },
   {
-   "kind": "folder",
-   "path": ".dev/folder.json",
-   "title": "The cyberspace explorer",
+   "kind": "area",
+   "path": ".dev/area.json",
+   "title": "The zspace-explorer",
    "entities": [
     {
      "id": "cyberspace-explorer",
-     "title": "Cyberspace explorer"
+     "title": "zspace-explorer"
     }
    ]
   },

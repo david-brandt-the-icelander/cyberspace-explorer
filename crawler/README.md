@@ -1,6 +1,6 @@
 # cyberspace-crawler
 
-The part of the cyberspace explorer that goes out and reads. It keeps a list of addresses, which are git repositories and websites. It visits each one on a schedule, or sooner when a player approaches it in Cyberspace and its data is too old. It collects what the explorer needs to draw it. The explorer's Worker (`../worker`) serves what it collected, and runs `/admin`, where the list and the schedule are edited.
+The part of the zspace-explorer that goes out and reads. It keeps a list of addresses, which are git repositories and websites. It visits each one on a schedule, or sooner when a player approaches it in Cyberspace and its data is too old. It collects what the explorer needs to draw it. The explorer's Worker (`../worker`) serves what it collected, and runs `/admin`, where the list and the schedule are edited.
 
 It is a Cloudflare Worker of its own, with no public routes:
 
@@ -9,17 +9,17 @@ It is a Cloudflare Worker of its own, with no public routes:
 - **D1** (`cyberspace`) holds the addresses, their scan state, the settings and the HTTP cache state of every URL fetched (`schema.sql`).
 - **R2** (`cyberspace`) holds, under `space/<address id>/`:
   - `index.json`: what the explorer reads first;
-  - `files/`: the address's views;
+  - `files/`: the address's zspace, its entry document `zspace.json` at the root and the documents it names;
   - `raw/`: what was collected for the AI step.
 
   The bodies of the HTTP cache are under `fetch/`.
 
 ## How each kind of address is read
 
-**Git repositories** (github.com, gitlab.com) are read through the host's API. A scan first asks for the head commit, with a conditional request that GitHub doesn't count against the rate limit when nothing changed. If the head is the one read last time, the scan stops there. Otherwise the compare endpoint says which files changed since then, and only changed views are read again. Views whose cited sources changed are listed as `stale`. A repository with no `.dev` folders or `.cyberspace-explorer/` tree is summarised for the AI step instead: its layout, README and manifests.
+**Git repositories** (github.com, gitlab.com) are read through the host's API. A scan first asks for the head commit, with a conditional request that GitHub doesn't count against the rate limit when nothing changed. If the head is the one read last time, the scan stops there. Otherwise the compare endpoint says which files changed since then, and only the entry document and the documents that changed are read again. Documents whose cited sources changed are listed as `stale`. The entry document is `.zazzcat-com/zspace.json`, in the address's folder or else at the root; it and the documents it names (by `file`, or every `.json` file below its `directory`) are kept under `space/<id>/files/`, the entry document as `zspace.json`. A repository with no entry document is summarised for the AI step instead: its layout, README and manifests.
 
-**Websites** are read as [docs/cyberspace-protocol.md](../docs/cyberspace-protocol.md) describes:
-- `/.well-known/cyberspace.json` first. A site that publishes it is shown as it describes itself.
+**Websites** are read as the [zspace standard](../docs/standard/zspace-metadata-standard.md) describes:
+- `/.well-known/zazzcat-com/zspace.json` first. A site that publishes it is shown as it describes itself: the entry document and the files it names are kept as they are. A site cannot be listed, so its documents are embedded or named by `file`.
 - Otherwise robots.txt, its sitemaps, the front page, a sample of each section's pages, DNS and RDAP.
 
 Every request goes through `src/fetcher.js`, which does four things:
@@ -35,16 +35,16 @@ A scan that collected something new queues an `ai` message for the same address,
 - **A website section:**
   - **Input:** its path, its size, sample URLs, and the title, headings, description and first 900 characters of up to three of its pages, with the site's menus and footers removed.
   - **Output:** what it is for, who it is for, what a visitor does there, what data they hand over, whether it is still alive, and its topics. This is the classification scheme tried on the Festi group.
-- **A repository without views:** its main parts, from its layout, README and manifests.
+- **A repository without a zspace:** its main parts, from its layout, README and manifests.
 
 Each answer is kept with a hash of its input, so a section whose pages didn't change is not asked about again. Sections a site lists under `noAi` are never sent. A refused or cut-off answer skips that item; a rate limit sends the message back to the queue.
 
-The views are then written by code (`src/views.js`), not by the model, so they always follow the skills:
+The documents are then written by code (`src/views.js`), not by the model, as documents of the zspace standard, with an entry document naming them (`src/zspace.js`):
 - a component diagram of the site's sections on zones, with the outside services their pages load;
 - a deployment diagram of where it runs, from DNS, mail and the hosts its pages load from;
-- a folder record per section that carries its reading.
+- an area record per section that carries its reading, in fields of its own (`x-zazzcat.com-…`).
 
-Cyberspace uses those readings to shape each section's building.
+The explorer uses those readings to shape each section's building.
 
 ## Settings
 
@@ -55,7 +55,7 @@ Changed from `/admin`, stored in the `settings` table:
 | `default_interval_minutes` | 1440 | How often an address is rescanned, unless it has its own interval |
 | `default_max_stale_minutes` | 10080 | How old an address's data may be when a player approaches it before a rescan is asked for, unless it has its own limit |
 | `pages_per_scan` | 60 | Pages read from a website in one run |
-| `ai_enabled` | 1 | Whether the AI step turns collected metadata into views |
+| `ai_enabled` | 1 | Whether the AI step turns collected metadata into a zspace |
 
 ## Setting it up once (the owner)
 

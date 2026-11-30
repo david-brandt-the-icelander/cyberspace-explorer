@@ -1,0 +1,10 @@
+{
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
+  "zspace": 1,
+  "draft": 6,
+  "name": "Crumb",
+  "description": "A fictional pre-order app for a small bakery; not a description of any real system.",
+  "documents": {
+    "directory": "parts"
+  }
+}

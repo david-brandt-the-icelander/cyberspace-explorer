@@ -158,7 +158,7 @@ test("/crawler: the protocol as a page; markdown escapes everything first", asyn
   assert.equal(res.status, 200);
   assert.equal(await res.text(), "<html>protocol</html>");
   const page = protocolPage(readFileSync(new URL("../docs/cyberspace-protocol.md", import.meta.url), "utf8"));
-  assert.match(page, /<h1>The cyberspace protocol<\/h1>/);
+  assert.match(page, /<h1>How a website tells the crawler what it is<\/h1>/);
   assert.match(page, /<table>/);
   assert.match(page, /User-agent: cyberspace-crawler/);
   const hostile = markdown("<script>x</script> [a](javascript:alert(1))");

@@ -1,4 +1,4 @@
-// The cyberspace explorer as a service: serves the page, signs readers in with GitHub (OAuth 2.0 code
+// The zspace-explorer as a service: serves the page, signs readers in with GitHub (OAuth 2.0 code
 // flow with PKCE) and reads GitHub for them. The access token never reaches the page: it is kept in an
 // encrypted HttpOnly cookie and added to the GitHub calls here. No dependencies; runs in Workers and Node.
 // space.js adds the crawler's side: /admin for the owner, /api/space for the page and /crawler for site owners.

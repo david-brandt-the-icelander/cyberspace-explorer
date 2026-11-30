@@ -2,7 +2,7 @@
 #   1. refuse without CLOUDFLARE_API_TOKEN, without the artifacts, with the crawler's database placeholder still in
 #      wrangler.jsonc, or with a custom build command in it;
 #   2. wrangler deploy of the bundle as it is (--no-bundle);
-#   3. smoke: / says "Cyberspace explorer", /auth/me answers, /crawler says "cyberspace-crawler";
+#   3. smoke: / says "zspace-explorer", /auth/me answers, /crawler says "cyberspace-crawler";
 #   4. if the smoke test fails, wrangler rollback, and the step fails.
 # A halt request (ZAZZLE_HALT_FILE) is honoured before the deploy, with exit 75. Once the Worker is deployed the smoke
 # test and its rollback always run: they decide whether what was just deployed may stay. No migrations: the crawler's
@@ -35,7 +35,7 @@ page_says() { # page_says URL TEXT: it answers 200 (after redirects) and contain
 answers() { curl -fsS -o /dev/null --retry 5 --retry-delay 3 --retry-all-errors -m 20 "$1" && echo "smoke ok: $1" || { echo "smoke test failed: $1"; return 1; }; }
 smoke() {
   sleep "${SMOKE_DELAY:-5}"
-  page_says "$site/" "Cyberspace explorer" && answers "$site/auth/me" && page_says "$site/crawler" "cyberspace-crawler"
+  page_says "$site/" "zspace-explorer" && answers "$site/auth/me" && page_says "$site/crawler" "cyberspace-crawler"
 }
 
 halted "the deploy"

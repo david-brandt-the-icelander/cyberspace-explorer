@@ -22,7 +22,7 @@ the copies below are what goes there.
 |---|---|---|---|---|
 | `test` | build | `node:22.21.1-bookworm-slim`, python3 with jsonschema 4.26.0 | `npm test`: the Worker, the page's pure functions, the VS Code extension and the crawler (whose tests check its views against the skills' schemas with Python's jsonschema) | nothing |
 | `site/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `wrangler deploy --dry-run --outdir` of `wrangler.jsonc` | `worker/` (the bundle: `index.js` and the modules it imports as text), `wrangler.jsonc`, `BUILD` |
-| `site/deploy` | deploy (`deploys: true`) | the same, with curl | from the build's artifacts only: `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`/` says "Cyberspace explorer", `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
+| `site/deploy` | deploy (`deploys: true`) | the same, with curl | from the build's artifacts only: `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`/` says "zspace-explorer", `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
 | `crawler/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `npm ci --prefix crawler`, then `wrangler deploy --dry-run --outdir` of `crawler/wrangler.jsonc` | `src/` (the bundle, with `@anthropic-ai/sdk` inside it), `wrangler.jsonc` (the crawler's), `BUILD` |
 | `crawler/deploy` | deploy (`deploys: true`) | the same | from the build's artifacts only: `wrangler deploy src/index.js --no-bundle` | nothing |
 | `generator/check` | build | `rust:1.100.0-slim-bookworm`, clippy, rustfmt, Python's jsonschema 4.26.0 | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cyberspace-generator validate` | nothing |
@@ -122,7 +122,7 @@ step publishes in one go.
 {
   "id": "david-brandt-the-icelander/cyberspace-explorer:generator",
   "repos": ["https://github.com/david-brandt-the-icelander/cyberspace-explorer.git"],
-  "paths": ["crates", "Cargo.toml", "Cargo.lock", "Meta", ".dev", "**/.dev/**", "Actors", ".zazzle/zizd/generator"],
+  "paths": ["crates", "Cargo.toml", "Cargo.lock", ".zazzcat-com", "docs/standard", ".zazzle/zizd/generator"],
   "steps": [
     { "name": "check", "path": ".zazzle/zizd/generator/check" },
     { "name": "build", "path": ".zazzle/zizd/generator/build" },
@@ -139,8 +139,8 @@ step publishes in one go.
 Notes on these files:
 
 - **`paths`.** The explorer's Worker imports `crawler/src/address.js` and `store.js`, and the crawler's tests are part
-  of `npm test`, so `crawler/` changes run `site` too. `generator` includes the `.dev` folders and `Actors/` because
-  `cyberspace-generator validate` checks them, and `Meta/` because the parity tests compare with its validators.
+  of `npm test`, so `crawler/` changes run `site` too. `generator` includes `.zazzcat-com/` and `docs/standard/` because
+  `cyberspace-generator validate` checks the one and carries the other's schemas.
 - **Order between the Workers.** The two Workers' pipelines are independent. The legacy runner deployed the explorer
   first and then the crawler, but neither needs the other to be deployed first: they share a database, a bucket and a
   queue, which the owner created once.
@@ -186,7 +186,7 @@ Not removed yet. These go once the pipelines are registered and have deployed:
 - **The legacy runner.** The folder `cyberspace-explorer/` of continuous_integration_and_delivery (its `Dockerfile`,
   `docker-compose.yml`, `scripts/` and the watcher container on the owner's machine). `release-macos.sh` stays
   until there is a Tart step.
-- **This repository's description of it.** README.md "Deploying", `.dev/pipeline.json` and the runbooks `set-up-ci`
+- **This repository's description of it.** README.md "Deploying", `.zazzcat-com/parts/pipeline.json` and the runbooks `set-up-ci`
   and `release-generator` describe the legacy runner and change with the cutover.
 - **Branch protection.** The commit statuses `ci/cyberspace-explorer` and `deploy/cyberspace-explorer` come from the
   legacy runner. Pull-request checks are deferred in zizd, so the required status check goes until they exist.

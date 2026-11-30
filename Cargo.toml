@@ -1,7 +1,7 @@
-# The Rust half of the repository: the validators for .dev files and the cyberspace-generator tool built on them.
+# The Rust half of the repository: the zspace checker, and the cyberspace-generator tool built on it.
 [workspace]
 resolver = "2"
-members = ["crates/cyberspace-*"]
+members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.2"
@@ -10,13 +10,10 @@ license = "AGPL-3.0-or-later"
 repository = "https://github.com/david-brandt-the-icelander/cyberspace-explorer"
 
 [workspace.dependencies]
-cyberspace-common = { path = "crates/cyberspace-common" }
-cyberspace-diagrams = { path = "crates/cyberspace-diagrams" }
-cyberspace-knowledge = { path = "crates/cyberspace-knowledge" }
+zspace = { path = "crates/zspace" }
 jsonschema = { version = "0.61.2", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
-regex = "1"
 clap = { version = "4.6.7", features = ["derive"] }
 
 [profile.release]

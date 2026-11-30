@@ -1,0 +1,119 @@
+{
+  "kind": "verification",
+  "title": "How the browser is checked",
+  "entities": [
+    {
+      "id": "manual-pass",
+      "title": "A pass through a real repository",
+      "summary": "There are no automated tests of the page; it is checked by hand in a browser.",
+      "subject": [
+        {
+          "ref": ".#feature"
+        },
+        {
+          "ref": ".#requirements"
+        },
+        {
+          "ref": ".#quality-requirements"
+        }
+      ],
+      "criteria": [
+        "Every kind of view and knowledge file in the repository shows, and nothing is listed as skipped that should not be.",
+        "Every drawing lays out, pans, zooms, lights neighbours, inspects and drills.",
+        "Links between views and records land where they say.",
+        "There are no errors in the browser's console."
+      ],
+      "checks": [
+        {
+          "type": "manual",
+          "description": "Open a public repository with every kind of view, such as retro-games, and walk each folder and tab."
+        },
+        {
+          "type": "manual",
+          "description": "Open the same page in dark mode, with reduced motion, and in full browser windows at about 1440 × 900, 2560 × 1440 and 3440 × 1440."
+        },
+        {
+          "type": "manual",
+          "description": "Block cdn.jsdelivr.net and check that every view falls back to its tables."
+        },
+        {
+          "type": "manual",
+          "description": "Open a private repository, add a token, browse, then forget it."
+        },
+        {
+          "type": "manual",
+          "description": "On cyberspace-explorer.com, sign in with GitHub with and without private repositories, pick a repository from the drop-down, open a private one, and sign out."
+        }
+      ],
+      "evidenceStatus": "documented",
+      "details": "The Worker has automated tests of its own ([worker verification](worker#verification)); the page has none."
+    },
+    {
+      "id": "own-description",
+      "title": "This description stays valid",
+      "summary": "The checker validates this zspace against the standard's schema and its integrity rules.",
+      "subject": [
+        {
+          "ref": ".#area"
+        },
+        {
+          "ref": "worker#area"
+        },
+        {
+          "ref": "test#area"
+        }
+      ],
+      "criteria": [
+        "Every document of this zspace matches the standard's schema for the draft it names, every id is unique where it must be, and every reference names a document or record that exists."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "crates/zspace/src/lib.rs",
+          "symbol": "validate",
+          "command": "cargo run -q --locked -p cyberspace-generator -- validate"
+        },
+        {
+          "type": "automated",
+          "path": "docs/standard/tools/check.py",
+          "symbol": "check",
+          "command": "python3 docs/standard/tools/check.py .zazzcat-com/zspace.json"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "zspace-conformance",
+      "title": "The checker conforms to the standard",
+      "summary": "Each case of the validation companion gives the verdict the standard gives, in the Rust checker and in the reference checker.",
+      "subject": [
+        {
+          "path": "docs/standard/companion-validation.md"
+        },
+        {
+          "ref": "crates#area"
+        }
+      ],
+      "criteria": [
+        "Both examples, in their two forms, and this repository's own zspace are valid.",
+        "Every invalid case of the validation companion is refused, with the problem named, by the Rust checker.",
+        "Where jsonschema is installed, the reference checker reaches the same verdict on every case."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "crates/zspace/tests/conformance.rs",
+          "symbol": "invalid",
+          "command": "cargo test --workspace --locked"
+        },
+        {
+          "type": "automated",
+          "path": "crates/cyberspace-generator/tests/cli.rs",
+          "symbol": "validate_refuses_a_broken_zspace_and_says_what_is_wrong",
+          "command": "cargo test --workspace --locked"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ]
+}

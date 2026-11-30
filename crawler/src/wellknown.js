@@ -1,35 +1,36 @@
-// /.well-known/cyberspace.json: how a cooperating website tells the crawler what to show (docs/cyberspace-protocol.md).
+// /.well-known/zazzcat-com/zspace.json: the entry document of a cooperating website's zspace, which tells the crawler what to show (docs/standard).
 
-export const WELL_KNOWN = "/.well-known/cyberspace.json";
-const RELATIONS = new Set(["subsidiary", "parent", "sibling", "partner", "same-owner", "service", "other"]);
+import { ZSPACE, DRAFT, WELL_KNOWN, documentsOf } from "./zspace.js";
+
+export { WELL_KNOWN };
+const RELATIONS = new Set(["subsidiary", "parent", "sibling", "partner", "same-owner", "service", "source", "other"]);
 const MAX_FILES = 500, MAX_RELATED = 50;
 
-/** Whether a declaration gives views of its own (a repository or a tree), so nothing about the site is inferred. */
-export const givesViews = (d) => !!(d?.repository || d?.tree);
+/** Whether a declaration gives documents of its own, so nothing about the site is inferred. */
+export const givesViews = (d) => !!d?.documents && (d.documents.files.length > 0 || d.documents.embedded > 0);
 
-/** Checks a site's cyberspace.json and returns what it declares, or { error } saying what is wrong with it. `origin` is the site it came from. */
+/**
+ * Checks a site's entry document and returns what it declares, or { error } saying what is wrong with it. `origin` is the site it came from.
+ * `documents` holds the files it names (paths from the entry document) and how many documents it embeds; a website cannot be listed, so a directory is an error.
+ */
 export function readDeclaration(data, origin) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return { error: "not a JSON object" };
-  if (data.cyberspace !== 1) return { error: "cyberspace must be 1" };
-  const out = { name: typeof data.name === "string" ? data.name.slice(0, 200) : null, repository: null, tree: null, related: [], noAi: [] };
-  if (data.repository != null) {
-    if (typeof data.repository !== "string" || !/^https:\/\/(github\.com|gitlab\.com)\/[^/]+\/[^/]+/.test(data.repository)) return { error: "repository must be an https address on github.com or gitlab.com" };
-    out.repository = data.repository;
-  }
-  if (data.tree != null) {
-    const t = data.tree;
-    if (!t || typeof t.base !== "string" || !Array.isArray(t.files)) return { error: "tree needs base and files" };
-    let base;
-    try { base = new URL(t.base, origin); } catch { return { error: "tree.base is not a URL" }; }
-    if (base.protocol !== "https:" && base.origin !== origin) return { error: "tree.base must be https" };
-    const files = t.files.filter((f) => typeof f === "string" && /^[^/][^\\]*\.json$/.test(f) && !f.split("/").includes("..")).slice(0, MAX_FILES);
-    out.tree = { base: base.href.endsWith("/") ? base.href : base.href + "/", files };
-  }
-  // A file with neither still counts: its related addresses and noAi sections apply while the crawler infers the site's views.
+  if (data.zspace !== ZSPACE) return { error: `zspace must be ${ZSPACE}` };
+  if (data.draft !== DRAFT) return { error: `draft ${data.draft} is not a draft this crawler reads (it reads draft ${DRAFT})` };
+  const docs = documentsOf(data);
+  if (docs.directory) return { error: "a website cannot be listed, so its documents are embedded or named by file" };
+  const out = {
+    name: typeof data.name === "string" ? data.name.slice(0, 200) : null, entry: data, related: [], noAi: [],
+    documents: { files: docs.files.slice(0, MAX_FILES), embedded: docs.embedded },
+  };
+  // A file with no documents still counts: its related addresses and noAi sections apply while the crawler infers the site's views.
   for (const r of Array.isArray(data.related) ? data.related.slice(0, MAX_RELATED) : []) {
-    const url = typeof r === "string" ? r : r?.url;
-    if (typeof url !== "string" || !/^https?:\/\//.test(url)) continue;
-    out.related.push({ url, relation: RELATIONS.has(r?.relation) ? r.relation : "other" });
+    const url = r?.location;
+    if (typeof url !== "string") continue;
+    let abs;
+    try { abs = new URL(url, origin).href; } catch { continue; }
+    if (!/^https?:\/\//.test(abs)) continue;
+    out.related.push({ url: abs, relation: RELATIONS.has(r?.relation) ? r.relation : "other" });
   }
   for (const p of Array.isArray(data.noAi) ? data.noAi.slice(0, 200) : []) if (typeof p === "string" && p.startsWith("/")) out.noAi.push(p);
   return out;

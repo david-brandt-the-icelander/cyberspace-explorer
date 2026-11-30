@@ -1,0 +1,302 @@
+{
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
+  "zspace": 1,
+  "draft": 6,
+  "name": "Crumb",
+  "description": "A fictional pre-order app for a small bakery; not a description of any real system.",
+  "documents": [
+    {
+      "kind": "vision",
+      "area": ".",
+      "title": "Why Crumb exists",
+      "entities": [
+        {
+          "id": "pre-orders",
+          "title": "Pre-orders for a small bakery",
+          "summary": "Customers order bread the evening before and collect it in the morning.",
+          "problem": "The bakery sells out by 9 and turns customers away.",
+          "outcome": "Most loaves are sold before they are baked.",
+          "evidenceStatus": "documented"
+        }
+      ]
+    },
+    {
+      "kind": "actor",
+      "area": ".",
+      "title": "Who uses Crumb",
+      "description": "The people and the outside service Crumb is for.",
+      "sources": [
+        {
+          "path": "web/storefront.js",
+          "symbol": "Storefront.placeOrder"
+        },
+        {
+          "path": "api/orders.js",
+          "symbol": "markReady"
+        },
+        {
+          "path": "api/payments.js",
+          "symbol": "charge"
+        }
+      ],
+      "entities": [
+        {
+          "id": "customer",
+          "name": "Customer",
+          "description": "A person who orders bread.",
+          "sources": [
+            {
+              "path": "web/storefront.js",
+              "symbol": "Storefront.placeOrder"
+            }
+          ],
+          "actorKind": "person",
+          "goals": [
+            "Order bread for tomorrow ([placing an order](api#use-case/place-order))",
+            "Collect it without queuing"
+          ],
+          "reach": [
+            "The storefront in a browser"
+          ],
+          "details": "Evidence: `web/storefront.js` (`Storefront.placeOrder` takes the order)."
+        },
+        {
+          "id": "baker",
+          "name": "Baker",
+          "description": "The person who bakes what was ordered.",
+          "sources": [
+            {
+              "path": "api/orders.js",
+              "symbol": "markReady"
+            }
+          ],
+          "actorKind": "person",
+          "goals": [
+            "Know tonight how much to bake"
+          ],
+          "reach": [
+            "The order list on a tablet"
+          ]
+        },
+        {
+          "id": "card-processor",
+          "name": "Card processor",
+          "description": "The outside service that takes payment.",
+          "sources": [
+            {
+              "path": "api/payments.js",
+              "symbol": "charge"
+            }
+          ],
+          "actorKind": "external-system",
+          "goals": [
+            "Be asked to charge a card, and to refund it"
+          ],
+          "reach": [
+            "Its API, called by the Orders API"
+          ]
+        }
+      ],
+      "relatedViews": [
+        {
+          "ref": "api#use-case",
+          "relationship": "Where the customer reaches the system."
+        }
+      ]
+    },
+    {
+      "kind": "component",
+      "area": ".",
+      "title": "Crumb: its parts",
+      "description": "A storefront in front of an orders API.",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Architecture"
+        }
+      ],
+      "components": [
+        {
+          "id": "web",
+          "name": "Storefront",
+          "responsibility": "Shows the menu and takes the order.",
+          "area": "web"
+        },
+        {
+          "id": "api",
+          "name": "Orders API",
+          "responsibility": "Stores orders and tells the baker.",
+          "area": "api",
+          "diagram": "api#component"
+        },
+        {
+          "id": "card-processor",
+          "name": "Card processor",
+          "responsibility": "Takes payment.",
+          "external": true,
+          "actor": ".#actor/card-processor"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "web",
+          "to": "api",
+          "kind": "depends-on",
+          "description": "Sends orders."
+        },
+        {
+          "from": "api",
+          "to": "card-processor",
+          "kind": "depends-on",
+          "description": "Charges the card."
+        }
+      ]
+    },
+    {
+      "kind": "component",
+      "area": "api",
+      "title": "Orders API: its parts",
+      "description": "Two modules: orders and payments.",
+      "sources": [
+        {
+          "path": "api/server.js",
+          "symbol": "default"
+        }
+      ],
+      "components": [
+        {
+          "id": "orders",
+          "name": "Orders",
+          "responsibility": "Creates and lists orders.",
+          "area": "api/orders"
+        },
+        {
+          "id": "payments",
+          "name": "Payments",
+          "responsibility": "Charges and refunds.",
+          "area": "api/payments"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "orders",
+          "to": "payments",
+          "kind": "depends-on",
+          "description": "Charges when an order is placed."
+        }
+      ]
+    },
+    {
+      "kind": "use-case",
+      "area": "api",
+      "title": "Placing an order",
+      "description": "A customer orders bread for tomorrow.",
+      "sources": [
+        {
+          "path": "api/orders.js",
+          "symbol": "createOrder"
+        }
+      ],
+      "entities": [
+        {
+          "id": "place-order",
+          "name": "Place an order",
+          "description": "From the menu to a confirmed order.",
+          "sources": [
+            {
+              "path": "api/orders.js",
+              "symbol": "createOrder"
+            }
+          ],
+          "actor": "Customer",
+          "goal": "Have bread waiting tomorrow morning.",
+          "preconditions": [
+            "The menu has bread left for tomorrow."
+          ],
+          "postconditions": [
+            "The order is stored and the card charged."
+          ],
+          "flow": [
+            {
+              "id": "choose",
+              "actor": "Customer",
+              "participantKind": "actor",
+              "action": "Chooses loaves and a pickup time.",
+              "sources": [
+                {
+                  "path": "web/cart.js",
+                  "symbol": "checkout"
+                }
+              ],
+              "actorRef": ".#actor/customer"
+            },
+            {
+              "id": "store",
+              "actor": "System",
+              "participantKind": "system",
+              "action": "Stores the order and charges the card.",
+              "sources": [
+                {
+                  "path": "api/orders.js",
+                  "symbol": "createOrder"
+                }
+              ]
+            }
+          ],
+          "alternatives": [
+            {
+              "atStep": "store",
+              "condition": "The card is declined.",
+              "outcome": "The order is not stored.",
+              "sources": [
+                {
+                  "path": "api/payments.js",
+                  "symbol": "charge"
+                }
+              ]
+            }
+          ],
+          "actorRef": ".#actor/customer",
+          "details": "The customer chooses loaves and a pickup time on the [storefront](.#component); the [orders API](api#component) stores the order and charges the card. A declined card stops here: see [the decision on how to tell the customer](api#decisions/sms-or-email)."
+        }
+      ],
+      "relatedViews": [
+        {
+          "ref": ".#component",
+          "relationship": "The parts that take part."
+        }
+      ]
+    },
+    {
+      "kind": "decisions",
+      "area": "api",
+      "title": "Decisions about the API",
+      "entities": [
+        {
+          "id": "sms-or-email",
+          "title": "Tell the customer by SMS or by email?",
+          "summary": "The baker's tablet is certain; the customer's channel is not.",
+          "status": "open",
+          "waitingOn": "Owner",
+          "context": "Customers rarely read email before 7 in the morning, and SMS costs a little for every order.",
+          "options": [
+            {
+              "title": "SMS",
+              "consequences": "Read at once; costs per message."
+            },
+            {
+              "title": "Email",
+              "consequences": "Free; often read late."
+            }
+          ],
+          "relationships": [
+            {
+              "relation": "relates-to",
+              "ref": ".#vision/pre-orders"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

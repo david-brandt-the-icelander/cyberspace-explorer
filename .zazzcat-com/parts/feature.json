@@ -1,0 +1,896 @@
+{
+  "kind": "feature",
+  "title": "What the browser offers",
+  "description": "Every feature a reader meets, with the limits it works within. Together they are what a design of the page has to carry.",
+  "sources": [
+    {
+      "path": "index.html",
+      "symbol": "load"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showFolder"
+    },
+    {
+      "path": "index.html",
+      "symbol": "drawDiagram"
+    },
+    {
+      "path": "index.html",
+      "symbol": "recordCard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showWaiting"
+    }
+  ],
+  "entities": [
+    {
+      "id": "open-by-address",
+      "name": "Open any repository by its address",
+      "description": "The browser reads a GitHub or GitLab repository from the address alone.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "parseAddress"
+        },
+        {
+          "path": "index.html",
+          "symbol": "resolveRef"
+        }
+      ],
+      "behavior": "The landing page takes an address; a link can carry it as ?url=. It may be a repository, a branch, tag or commit (/tree/<ref>, slashes in the name included), or a folder in one, which limits the browser to that folder. git@ addresses are read as https. Anything not on github.com is tried as a GitLab, on gitlab.com or a self-hosted one.",
+      "outcome": "A reader needs nothing but the address, and a link opens straight on the repository.",
+      "constraints": [
+        "GitHub and GitLab only: a plain git server cannot be listed from a browser.",
+        "A self-hosted GitLab must allow the page's origin.",
+        "Once a repository is open there is no address field: Choose another repository goes back to the landing page."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "parseAddress"
+        },
+        {
+          "path": "index.html",
+          "symbol": "resolveRef"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        }
+      ]
+    },
+    {
+      "id": "tokens",
+      "name": "Access tokens that stay with the reader",
+      "description": "Private repositories are read with the reader's own token, which never leaves their browser except to its host.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "openTokenPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "saveToken"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenScope"
+        }
+      ],
+      "behavior": "When a host refuses, the status line offers to add a token. The panel takes a token, a scope (every repository on the host, everything under an owner or group, or one repository) and whether to keep it after the tab closes. A repository uses the narrowest token around it, so tokens for several accounts can sit side by side. The bar's button shows when a token is in use, and the panel lists every token kept, marks the one in use and forgets any of them.",
+      "outcome": "Readers can browse private repositories without trusting a server with their access.",
+      "constraints": [
+        "A token is sent only to the host it was saved for.",
+        "Tokens are kept in sessionStorage, or localStorage when asked, under cyberspace-explorer.tokens.",
+        "Saving or forgetting the token in use reloads the page."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "openTokenPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "saveToken"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenScope"
+        },
+        {
+          "path": "index.html",
+          "symbol": "heldTokens"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showTokenButton"
+        },
+        {
+          "path": "index.html",
+          "symbol": "auth"
+        }
+      ]
+    },
+    {
+      "id": "github-sign-in",
+      "name": "Sign in with GitHub, and pick from your repositories",
+      "description": "A reader can sign in with GitHub, optionally, and then choose from their own repositories.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showSignIn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "setupCombo"
+        },
+        {
+          "path": "index.html",
+          "symbol": "loadMyRepos"
+        }
+      ],
+      "behavior": "The landing page asks the Worker whether it signs readers in. If it does, Sign in with GitHub (optional) goes to GitHub through the Worker, asking for private repositories only when include my private repositories is ticked; signed in, GitHub is read through the Worker. Without the Worker, signing in means pasting a GitHub personal access token, kept like any other token for the whole of github.com. Either way, the reader's repositories then fill a drop-down on the address box, which doubles as its filter: typing part of a name, or pasting a GitHub address, narrows it to that owner or repository. When GitHub refuses a repository on the Worker, the status line offers Sign in with GitHub, or Include private repositories to a reader already signed in.",
+      "outcome": "A reader opens their own repositories, private ones included, without copying addresses, and on cyberspace-explorer.com without making a token.",
+      "constraints": [
+        "Optional: an address can always be pasted, and public repositories need no sign-in.",
+        "GitHub only.",
+        "The list holds at most 1,000 repositories (ten pages of a hundred), those the reader owns, collaborates on or reaches through an organization.",
+        "It is sorted by last update, oldest first; OLDEST_FIRST in the page flips it.",
+        "Signed in through the Worker, pasted GitHub tokens are not used and the Tokens button is hidden for GitHub repositories."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "detectService"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showSignIn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "signInUrl"
+        },
+        {
+          "path": "index.html",
+          "symbol": "loadMyRepos"
+        },
+        {
+          "path": "index.html",
+          "symbol": "setupCombo"
+        },
+        {
+          "path": "index.html",
+          "symbol": "filterText"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenOffer"
+        },
+        {
+          "path": "index.html",
+          "symbol": "viaService"
+        },
+        {
+          "path": "index.html",
+          "symbol": "OLDEST_FIRST"
+        }
+      ]
+    },
+    {
+      "id": "folder-tree",
+      "name": "A tree of the folders that have views",
+      "description": "The left column lists the areas with documents, nested under the nearest such area above them.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showTree"
+        }
+      ],
+      "behavior": "Each folder shows its name relative to its parent in the tree, and a small icon in its kind's colour for each kind of view it holds, with a count when there is more than one; a file of several use cases, journeys, capabilities, features or operations counts each of them. The folder being read is marked and scrolled into sight. A filter narrows the tree to folders whose name, view titles, or part names and IDs match, keeping their parents.",
+      "outcome": "A reader sees at a glance where in the repository there is something to read, and of what kind.",
+      "constraints": [
+        "Areas without documents are not shown; an area with documents under an area without them hangs from the nearest one above that has them.",
+        "The filter matches names, titles and IDs, not summaries or details.",
+        "Under 860 px wide the column moves above the content and takes at most a third of the screen."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "showTree"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pips"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parentOf"
+        }
+      ]
+    },
+    {
+      "id": "folder-head",
+      "name": "A folder's head",
+      "description": "Above the tabs, a folder says where it is, what it is for and what is inside it.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showFolder"
+        }
+      ],
+      "behavior": "Crumbs link the folders above that have views. The folder's name is set large, with its area record's purpose under it. The folders inside it that have views are chips, each with its kind icons.",
+      "outcome": "A reader knows where they are and where they can go before reading any view.",
+      "constraints": [
+        "The purpose comes from the first record of the folder's area document; without one there is none."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "showFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "childrenOf"
+        }
+      ]
+    },
+    {
+      "id": "kind-tabs",
+      "name": "One kind of view at a time",
+      "description": "A folder shows one kind of view at a time, under a tab per kind.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "selectKind"
+        }
+      ],
+      "behavior": "Each tab names its kind in the plural, in that kind's colour. The open kind stays open when the reader moves to another folder that has it. Arrow keys, Home and End move between tabs. All knowledge files share one Knowledge tab, which has a second row of tabs beneath it, one per group (Direction, Requirements, Work and the rest) the folder has files in; only one group shows at a time, and the arrow keys, Home and End move between them. Opening a tab scrolls the tabs back into sight if the page was scrolled past them.",
+      "outcome": "A folder with many views stays readable, and a reader following one kind through the tree stays on it.",
+      "constraints": [
+        "Structural diagrams come first, then use cases, journeys, capabilities, features and operations, then knowledge."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "showFolder"
+        },
+        {
+          "path": "index.html",
+          "symbol": "selectKind"
+        },
+        {
+          "path": "index.html",
+          "symbol": "knowledgePanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "selectGroup"
+        },
+        {
+          "path": "index.html",
+          "symbol": "KIND_ORDER"
+        }
+      ]
+    },
+    {
+      "id": "drawings",
+      "name": "Drawn diagrams",
+      "description": "Component, deployment, class and state diagrams are drawn as SVG on a sheet of grid crosses.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "componentModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "deploymentModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "classModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "stateModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "drawSvg"
+        }
+      ],
+      "behavior": "Components are plates with an icon chosen from their names, nested in the plate of the part that contains them; external ones are dashed. Deployment nodes are plates, and a host is a frame around what it runs, with its artifacts inside. Classes are cards with their members. A state machine has a start point, states as rounded plates, final states with a double ring, transitions to the same state looped above it, and each transition labelled with what fires it. A legend under each drawing says what its lines and marks mean. Separate pieces are packed in rows; state and deployment diagrams are laid out left to right or top to bottom, whichever is drawn larger.",
+      "outcome": "A reader sees the shape of a folder before reading its parts.",
+      "constraints": [
+        "dagre places the parts; everything else is drawn by the page.",
+        "A drawing is laid out when its tab first opens, and again when a late web font changes the text widths.",
+        "Labels are measured in the Barlow typefaces and wrapped to two lines, three for use-case steps and journey stages."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "componentModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "deploymentModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "classModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "stateModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "layout"
+        },
+        {
+          "path": "index.html",
+          "symbol": "drawSvg"
+        },
+        {
+          "path": "index.html",
+          "symbol": "LEGENDS"
+        }
+      ]
+    },
+    {
+      "id": "behavior-drawings",
+      "name": "Use cases and journeys drawn as flows",
+      "description": "Use cases and user journeys go through the same drawing as the diagrams.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "useCaseModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "journeyModel"
+        }
+      ],
+      "behavior": "A use case is its steps from top to bottom, a person's or outside system's steps apart from the system's by their icon, each alternative branching off its step as a dashed outcome with its condition on the line. A journey is its stages from left to right, each what the person does at a touchpoint. Every use case and every journey has its own card and its own drawing, one under the other. Above its drawing, the card names the actor or persona, anyone else involved, the goal and, for a use case, what holds before and after.",
+      "outcome": "A reader follows a flow in order and sees where it can go another way.",
+      "constraints": [
+        "Several use cases or journeys in one file are laid out as separate pieces."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "useCaseModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "journeyModel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "cards"
+        }
+      ]
+    },
+    {
+      "id": "pan-zoom",
+      "name": "Pan and zoom",
+      "description": "Each drawing has its own camera.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "camera"
+        }
+      ],
+      "behavior": "A drawing is fitted to the page's width, between 55% and 100%, and is as tall as it needs, up to a screen and a half. Dragging pans it; ⌘ or Ctrl with the wheel, or a pinch, zooms about the pointer, between 30% and 250%; three buttons in its corner zoom out, zoom in and fit again. The camera keeps the drawing in its frame.",
+      "outcome": "Large drawings stay usable without leaving the page.",
+      "constraints": [
+        "A plain scroll wheel scrolls the page, not the drawing.",
+        "A drawing that fits its frame can't be dragged."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "camera"
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "name": "Hover, select and inspect parts",
+      "description": "A drawing answers the pointer and the keyboard.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "wire"
+        },
+        {
+          "path": "index.html",
+          "symbol": "select"
+        }
+      ],
+      "behavior": "Hovering a part lights it and its neighbours and fades everything else; hovering a line lights it and its ends and says what the relationship is. A tooltip says what is under the pointer and what a click does. Clicking a part, or Enter or Space on it, opens the inspector at the right with everything the view says about it, its neighbours as links; following one moves to that part and pulses it. Escape or the close button closes it. Under each drawing, a disclosure lists the view in full as tables, and a part's name there selects it in the drawing.",
+      "outcome": "A reader learns about one part without losing the whole.",
+      "constraints": [
+        "Parts are reachable with Tab; lines are not.",
+        "The inspector covers the right of the page and moves no focus."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "wire"
+        },
+        {
+          "path": "index.html",
+          "symbol": "light"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showTip"
+        },
+        {
+          "path": "index.html",
+          "symbol": "select"
+        },
+        {
+          "path": "index.html",
+          "symbol": "closeInspector"
+        },
+        {
+          "path": "index.html",
+          "symbol": "details"
+        }
+      ]
+    },
+    {
+      "id": "drill-down",
+      "name": "Walk into a folder through a drawing",
+      "description": "The drawings are the way around the repository.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "navFor"
+        },
+        {
+          "path": "index.html",
+          "symbol": "drill"
+        }
+      ],
+      "behavior": "A part with a round badge stands for a folder with views of its own: a sub-component, the folder an artifact is built from, or the folder that declares an external type. Clicking it grows its outline into the page and opens that folder.",
+      "outcome": "A reader moves from the whole to its parts by clicking what they are looking at.",
+      "constraints": [
+        "This is the page's one deliberate animation; with reduced motion the folder opens at once."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "navFor"
+        },
+        {
+          "path": "index.html",
+          "symbol": "drill"
+        }
+      ]
+    },
+    {
+      "id": "cyberspace",
+      "name": "Fly through a repository in 3D",
+      "description": "Cyberspace, the second way in: the same views, standing as towers and cities a reader can fly through and walk in.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showSpace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "modeSwitch"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceScene"
+        }
+      ],
+      "behavior": "The Flat / Cyberspace switch in the bar, or an address ending in ~space, opens the folder as a tower of glass floors, one per view, with a drawn view pulled out and its city small on it. Entering the floor flies down into the city: the flat layout's ground plan raised into towers as tall as their relationships make them, groups as plates, outside services as beacons, relationships as glowing traces on the floor between pads at the parts' bases. Clicking a part lights its traces and raises them as arcs of light, opens the inspector with what Flat shows for it, and turns the view toward it; Walk to puts the reader at street level beside it, to walk with W A S D. The Layers panel stands the folder's other drawn views beside it, and above the towers a repository with several folders is a skyline of buildings, one per folder. Esc goes up a level; the switch goes back to the same place in Flat. Everything works from the keyboard, with reduced motion, in light and dark.",
+      "outcome": "A reader sees how a repository's parts stand to each other, and moves through it the way it is built.",
+      "constraints": [
+        "Needs WebGL 2 and three.js from jsDelivr; without them the page says why and shows Flat.",
+        "Everything Cyberspace shows is in Flat too, one press away.",
+        "A city scene draws in at most 40 calls, so the Layers panel stands only as many views as fit.",
+        "The street is walked with keys; on a touch screen, through its map."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "showSpace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "towerScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "skylineScene"
+        },
+        {
+          "path": "index.html",
+          "symbol": "buildCity"
+        },
+        {
+          "path": "index.html",
+          "symbol": "buildTower"
+        },
+        {
+          "path": "index.html",
+          "symbol": "buildSkyline"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceRig"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceSelect"
+        },
+        {
+          "path": "index.html",
+          "symbol": "spaceParts"
+        },
+        {
+          "path": "index.html",
+          "symbol": "switchHash"
+        }
+      ]
+    },
+    {
+      "id": "written-views",
+      "name": "Capabilities, features and operations written out",
+      "description": "The views that are not drawn are written as cards and a table.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "cards"
+        }
+      ],
+      "behavior": "A capability card gives its responsibility, who may use it and its operations; a feature card its behavior, outcome, constraints and where it is implemented; the operations of a folder are one table of action (a command or query pill), entrypoint, authorization, result and what can make it fail. Each links to the source symbol it was read from.",
+      "outcome": "A reader reads behavior as prose, with the code a click away.",
+      "constraints": [
+        "The operations table is at least 860 px wide, and scrolls sideways in a narrower space."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "cards"
+        },
+        {
+          "path": "index.html",
+          "symbol": "symRefs"
+        }
+      ]
+    },
+    {
+      "id": "related-views",
+      "name": "Related views",
+      "description": "Every view lists the views it relates to.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "details"
+        },
+        {
+          "path": "index.html",
+          "symbol": "viewHash"
+        }
+      ],
+      "behavior": "Under each view, its related views are links that open the other view in its own folder, with why they are related, which is the way from a feature to the operations and capability that carry it out.",
+      "outcome": "A reader moves between the angles on one piece of behavior.",
+      "constraints": [
+        "A related view the page did not read links to the file on the host."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "details"
+        },
+        {
+          "path": "index.html",
+          "symbol": "viewHash"
+        }
+      ]
+    },
+    {
+      "id": "knowledge-cards",
+      "name": "Knowledge files as cards",
+      "description": "A folder's knowledge files share one tab, grouped as the catalogue groups them.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "knowledgePanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "recordCard"
+        },
+        {
+          "path": "index.html",
+          "symbol": "md"
+        }
+      ],
+      "behavior": "The groups are direction, requirements, work, structure, verification, delivery, operation and reference, each headed with its icon. Each file has a heading, and each record is a card: its title, a status badge in the kind's colour, an evidence badge (source-verified in green, documented plain, proposed dashed) and its ID; then its summary, its details as Markdown, every other field it carries with its name as the label, and where it came from, its relationships, its sources and its links. A link or relationship to another document or record of the zspace opens it here, at the record it names; a locator opens on the host.",
+      "outcome": "Everything an agent recorded is visible, including fields no schema names.",
+      "constraints": [
+        "Only the safe part of Markdown is rendered: paragraphs, lists, headings as bold lines, bold, inline code and links. HTML stays text.",
+        "A field's value is shown as it comes: lists as lists, objects as their fields, paths and URLs as links."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "knowledgePanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "knowledgeSection"
+        },
+        {
+          "path": "index.html",
+          "symbol": "recordCard"
+        },
+        {
+          "path": "index.html",
+          "symbol": "md"
+        },
+        {
+          "path": "index.html",
+          "symbol": "value"
+        },
+        {
+          "path": "index.html",
+          "symbol": "originText"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pathLink"
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "name": "Waiting",
+      "description": "One view of everything in the repository that waits on someone.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "waitingRecords"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWaiting"
+        }
+      ],
+      "behavior": "Above the tree, Waiting counts the open decisions and blockers in the whole repository. It opens a view with two tables: open decisions, with their folder, who they wait on, what they block and their context; and blockers, with their folder, who can unblock them, what they block and when they are unblocked. Each row links to its record.",
+      "outcome": "Nothing an agent is waiting on stays hidden in a folder nobody opens.",
+      "constraints": [
+        "Shown only when something is waiting.",
+        "A blocker counts until its status is resolved, done, closed, removed, unblocked or cancelled."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "waitingRecords"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWaitingLink"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWaiting"
+        }
+      ]
+    },
+    {
+      "id": "deep-links",
+      "name": "Addresses for everything",
+      "description": "Every place in the browser has an address that can be shared.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "route"
+        },
+        {
+          "path": "index.html",
+          "symbol": "focusPart"
+        }
+      ],
+      "behavior": "#<folder> opens a folder; |<kind>:<part> after it opens that part in its drawing; |view:<file> scrolls to a view; |entity:<file>#<id> scrolls to a record and flashes it; #~waiting opens Waiting. Back and forward move through them.",
+      "outcome": "A reader can point anyone at exactly what they are looking at.",
+      "constraints": [
+        "Selecting a part with the pointer does not change the address; only links do."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "route"
+        },
+        {
+          "path": "index.html",
+          "symbol": "focusPart"
+        },
+        {
+          "path": "index.html",
+          "symbol": "folderHash"
+        },
+        {
+          "path": "index.html",
+          "symbol": "recordHash"
+        }
+      ]
+    },
+    {
+      "id": "status-line",
+      "name": "One line for what is happening",
+      "description": "Progress, problems and what was skipped are said in one line under the bar.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "status"
+        }
+      ],
+      "behavior": "The line says what the page is doing, with a small ticking square while it works; turns red when something went wrong; and carries at most one button, for the one thing worth doing about it. When the repository is shown, it notes what was left out and why, or is empty.",
+      "outcome": "A reader always knows why they see what they see.",
+      "constraints": [
+        "Problems with single files are listed in that one line, however many there are."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "status"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        }
+      ]
+    },
+    {
+      "id": "light-dark",
+      "name": "Light and dark, wide and narrow",
+      "description": "Flat is light or dark, as the reader chooses or as the system is set; Cyberspace is always dark.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "applyTheme"
+        },
+        {
+          "path": "index.html",
+          "symbol": "max-width: 860px"
+        }
+      ],
+      "behavior": "The switch at the right of the bar has three buttons for Flat's theme: System follows the system's light or dark setting as it changes, Light and Dark fix one and are remembered by the browser. Cyberspace is always dark, and the whole window with it while it shows; the switch stays in the bar, its buttons disabled with the title Cyberspace is always dark: the theme is Flat's, and a choice made meanwhile in another tab, or a change of the system's setting, shows when the reader goes back to Flat. Under 860 px the folder column moves above the content and the bar drops the ref and shortens Choose another repository to Choose; under 560 px the brand keeps only its mark. With reduced motion the drill, pulses, flashes, ticking and fades are off and scrolling jumps.",
+      "outcome": "The page reads well at night, in a narrowed window, and for readers who turn motion off.",
+      "constraints": [
+        "In the VS Code extension the editor's theme decides Flat's and the switch hides; Cyberspace is dark there too."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "applyTheme"
+        },
+        {
+          "path": "index.html",
+          "symbol": ":root.space"
+        },
+        {
+          "path": "index.html",
+          "symbol": "max-width: 860px"
+        },
+        {
+          "path": "index.html",
+          "symbol": "prefers-reduced-motion: reduce"
+        }
+      ]
+    },
+    {
+      "id": "cyberspace-dock",
+      "name": "Move about Cyberspace",
+      "description": "A dock at the left edge of Cyberspace for going back and forward, finding places again, and bringing any drawn view over the scene.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "dockShow"
+        },
+        {
+          "path": "index.html",
+          "symbol": "openDiagram"
+        },
+        {
+          "path": "index.html",
+          "symbol": "warpTo"
+        }
+      ],
+      "behavior": "Back and Forward follow the browser's history, enabled as far as there is somewhere to go. History lists the places visited in Cyberspace, newest first; a bookmark marks the place shown, and Bookmarks lists them. A button per kind of drawn view in the folder draws that view in neon over the blurred scene; a use case or journey over a city lights what its steps seem to touch. Choosing a part of the drawing turns the camera toward it, lets the drawing go with an afterglow, warps there and clears from darkness onto the place.",
+      "outcome": "A reader can go from any view of a folder straight to a part of it, and back, without leaving Cyberspace.",
+      "constraints": [
+        "History and bookmarks are kept in this browser only.",
+        "What a use case touches is inferred (decision inferred-reach).",
+        "With reduced motion, the trip is instant."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "dockShow"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showPop"
+        },
+        {
+          "path": "index.html",
+          "symbol": "openDiagram"
+        },
+        {
+          "path": "index.html",
+          "symbol": "closeDiagram"
+        },
+        {
+          "path": "index.html",
+          "symbol": "diagramGo"
+        },
+        {
+          "path": "index.html",
+          "symbol": "warpTo"
+        },
+        {
+          "path": "index.html",
+          "symbol": "warpStreaks"
+        },
+        {
+          "path": "index.html",
+          "symbol": "placeTitle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pushVisit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "toggleBookmark"
+        },
+        {
+          "path": "index.html",
+          "symbol": "affectedBy"
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#capability",
+      "relationship": "The capabilities these features make up."
+    },
+    {
+      "ref": ".#operation",
+      "relationship": "The entrypoints that reach them."
+    },
+    {
+      "ref": ".#use-case",
+      "relationship": "What readers do with them."
+    },
+    {
+      "ref": ".#component",
+      "relationship": "The parts of the page that carry them out."
+    },
+    {
+      "ref": "worker#feature",
+      "relationship": "The Worker's sign-in and door to GitHub, behind the sign-in feature."
+    }
+  ]
+}

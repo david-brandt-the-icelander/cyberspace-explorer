@@ -327,7 +327,7 @@ test("the root's 24 files stand as a tower of 7 drawn, 3 written and 14 knowledg
   assert.deepEqual(w.floors.map((f) => f.file), [
     "component-diagram.json", "deployment-diagram.json", "drawing.state-diagram.json", "page.state-diagram.json", "token-panel.state-diagram.json", "use-case.json", "user-journey.json",
     "capability.json", "feature.json", "operation.json",
-    "vision.json", "stakeholders.json", "requirements.json", "quality-requirements.json", "glossary.json", "backlog.json", "decisions.json", "folder.json", "contracts.json", "verification.json", "delivery.json", "runbooks.json", "limitations.json", "references.json",
+    "vision.json", "stakeholders.json", "requirements.json", "quality-requirements.json", "glossary.json", "backlog.json", "decisions.json", "area.json", "contracts.json", "verification.json", "delivery.json", "runbooks.json", "limitations.json", "references.json",
   ]);
   // Floors 1.05 apart, 1.4 more between groups.
   for (let i = 1; i < 24; i++) {
@@ -370,14 +370,14 @@ test("a floor holds its written view's cards by name, its knowledge file's recor
 
 test("a folder with no drawn views has no drawer, and its first group starts on the ground", () => {
   const github = [
-    { kind: "folder", path: ".github/.dev/folder.json", title: "The pipeline" },
+    { kind: "area", path: ".github/area.json", title: "The pipeline" },
     { kind: "backlog", path: ".github/.dev/backlog.json", title: "Work wanted on the pipeline" },
     { kind: "feature", path: ".github/.dev/feature.json", title: "What the pipeline offers", entities: [{ id: "a", name: "Test" }] },
   ];
   const w = towerOf(github);
   assert.equal(w.drawer, -1);
   assert.deepEqual(w.groups.map((g) => [g.name, g.count]), [["written", 1], ["knowledge", 2]]);
-  assert.deepEqual(w.floors.map((f) => f.kind), ["feature", "backlog", "folder"]);
+  assert.deepEqual(w.floors.map((f) => f.kind), ["feature", "backlog", "area"]);
   assert.deepEqual(w.floors.map((f) => f.y), [0, 2.45, 3.5]);
   assert.equal(w.climb, 0);
   const none = towerOf([]);
@@ -685,7 +685,7 @@ test("retro-games' 93 folders of 2026-11-13 stand on rings 20 units apart, no tw
 });
 
 test("this repository's five folders keep ring 14, the root at the origin and the rest round it", () => {
-  const five = ["", ".github", "crates", "test", "worker"].map((folder) => ({ folder, floors: ["component", "folder"] }));
+  const five = ["", ".github", "crates", "test", "worker"].map((folder) => ({ folder, floors: ["component", "area"] }));
   const w = skyline(five);
   assert.equal(w.ring, 14);
   assert.deepEqual([w.buildings[0].x, w.buildings[0].z, w.buildings[0].depth], [0, 0, 0]);
@@ -1172,9 +1172,9 @@ test("a face draws a glyph it lacks as its letter without accents, else as a dot
 });
 
 test("a floor carries its kind and title framed, its file and count, then the names it holds, wrapped and cut to the floor", () => {
-  const floor = { word: "component", title: "Cyberspace explorer", file: "component-diagram.json", names: Array.from({ length: 60 }, (_, i) => "Part " + i), noun: "part" };
+  const floor = { word: "component", title: "zspace-explorer", file: "component-diagram.json", names: Array.from({ length: 60 }, (_, i) => "Part " + i), noun: "part" };
   const lines = floorText(floor, 50);
-  assert.equal(lines[1].t, "│ " + "COMPONENT · CYBERSPACE EXPLORER".padEnd(46) + " │");
+  assert.equal(lines[1].t, "│ " + "COMPONENT · ZSPACE-EXPLORER".padEnd(46) + " │");
   assert.equal(lines[3].t, "component-diagram.json · 60 parts");
   assert.ok(lines.slice(4).every((l) => l.t.length <= 50 && l.t.startsWith("› ")));
   assert.deepEqual(lines.slice(4).flatMap((l) => l.t.split("   ").map((n) => n.slice(2))), floor.names);

@@ -1,6 +1,6 @@
 [package]
 name = "cyberspace-generator"
-description = "Checks and maintains a repository's .dev files, the views and knowledge the cyberspace explorer shows."
+description = "Checks and lists a repository's zspace, the description the zspace-explorer shows."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,9 +11,7 @@ name = "cyberspace-generator"
 path = "src/main.rs"
 
 [dependencies]
-cyberspace-common.workspace = true
-cyberspace-diagrams.workspace = true
-cyberspace-knowledge.workspace = true
+zspace.workspace = true
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyberspace explorer</title>
-<meta name="description" content="Browse a repository's architecture and behavior from the JSON views in its .dev folders.">
+<title>zspace-explorer</title>
+<meta name="description" content="Browse a system's architecture, behavior and knowledge from its zspace.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%232c6e8e%22/%3E%3Cg%20transform=%22translate%282%202%29%20scale%281.1%29%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222.5%22%20y=%222.5%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22%20fill=%22%23fff%22%20stroke=%22none%22/%3E%3Cpath%20d=%22M7%209v9.75h5.5M7%2012.25h5.5%22/%3E%3Crect%20x=%2212.5%22%20y=%229%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22%20fill=%22%23fff%22%20fill-opacity=%22.28%22/%3E%3Crect%20x=%2212.5%22%20y=%229%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22/%3E%3Crect%20x=%2212.5%22%20y=%2215.5%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/400.css">
@@ -36,7 +36,7 @@
     --rule: #c9d3d5; --grid: #d9e1e3; --edge: #81939b; --hot: #1d2b33;
     --k-component: #2c6e8e; --k-deployment: #a26a14; --k-class: #527a31; --k-state: #8b4a8c;
     --k-use-case: #bb5430; --k-capability: #4f58b0; --k-feature: #b0456f; --k-operation: #5b6a72;
-    --k-user-journey: #1f7f74; --k-knowledge: #7a5f36;
+    --k-user-journey: #1f7f74; --k-knowledge: #7a5f36; --k-actor: #8a5a2b;
     --error: #b3261e; --verified: #2c6e3a;
     --sans: "Barlow", "Avenir Next", system-ui, sans-serif;
     --semi: "Barlow Semi Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
@@ -53,7 +53,7 @@
     --rule: #2a3a42; --grid: #22333b; --edge: #6f858e; --hot: #eef4f4;
     --k-component: #6cb2d6; --k-deployment: #e0a54a; --k-class: #9bc472; --k-state: #cb8cd3;
     --k-use-case: #ee8f66; --k-capability: #97a0ea; --k-feature: #e58aae; --k-operation: #a7b6bd;
-    --k-user-journey: #5cc4b6; --k-knowledge: #d2b585;
+    --k-user-journey: #5cc4b6; --k-knowledge: #d2b585; --k-actor: #d9a066;
     --error: #ff8a80; --verified: #8fd39d;
   }
   /* Cyberspace's own colours (the spec's Palette): the Gibson of Hackers, always dark, so they have no light value. */
@@ -77,6 +77,8 @@
   .kind-feature { --k: var(--k-feature); }
   .kind-operation { --k: var(--k-operation); }
   .kind-user-journey { --k: var(--k-user-journey); }
+  .kind-actor { --k: var(--k-actor); }
+  .mdli p { margin: 0; }
   .kind-knowledge { --k: var(--k-knowledge); }
 
   * { box-sizing: border-box; }
@@ -675,7 +677,7 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="./"><svg class="ic"><use href="#i-mark"/></svg><span>Cyberspace explorer</span></a>
+  <a class="brand" href="./"><svg class="ic"><use href="#i-mark"/></svg><span>zspace-explorer</span></a>
   <div class="repo" id="repo" hidden></div>
   <span class="spacer"></span>
   <div class="modes" id="modes" role="group" aria-label="View mode" hidden><button type="button" data-mode="flat" aria-pressed="true">Flat</button><button type="button" data-mode="space" aria-pressed="false">Cyberspace</button></div>
@@ -688,7 +690,7 @@
 
 <section id="landing" hidden>
   <h1>See how a repository is put together</h1>
-  <p class="lede">Give the address of a GitHub or GitLab repository, or of a folder in one. The browser draws the diagrams, lists the behavior views and shows the knowledge files kept in its <code>.dev/</code> folders, and you walk from one folder into the next by clicking the parts in the drawings.</p>
+  <p class="lede">Give the address of a GitHub or GitLab repository, or of a folder in one. The browser reads its zspace, <code>.zazzcat-com/zspace.json</code>, draws the diagrams, lists the behavior views and shows the knowledge it holds, and you walk from one area into the next by clicking the parts in the drawings.</p>
   <form id="pick" autocomplete="off">
     <label for="repo-url" hidden>Repository address</label>
     <div class="combo">
@@ -699,7 +701,7 @@
     <ul id="repo-list" role="listbox" aria-label="Your GitHub repositories" hidden></ul>
   </form>
   <div id="signin"></div>
-  <p class="example">Or open <a href="?url=https%3A%2F%2Fgithub.com%2Fdavid-brandt-the-icelander%2Fretro-games">retro-games</a> as an example. The views follow the <a href="https://github.com/david-brandt-the-icelander/human-assisted-software-development/tree/main/Agents/Skills">skills</a> and the <a href="https://github.com/david-brandt-the-icelander/human-assisted-software-development/tree/main/Agents/Knowledge">knowledge catalogue</a> of human-assisted software development.</p>
+  <p class="example">Or open <a href="?url=https%3A%2F%2Fgithub.com%2Fdavid-brandt-the-icelander%2Fcyberspace-explorer">this page's own repository</a> as an example. A zspace follows <a href="https://zazzcat.com/pearls/zspace-metadata-standard.md">the zspace metadata standard</a>.</p>
   <p class="example">A private repository needs you to sign in with GitHub, or an access token. Give its address and the browser will ask; a token pasted here stays in this browser and goes to that host alone.</p>
   <div class="kinds">
     <div class="kind-component"><span class="tile"><svg class="ic"><use href="#i-kind-component"/></svg></span><h2>Component</h2><p>What a folder is made of, and what each part depends on.</p></div>
@@ -710,6 +712,7 @@
     <div class="kind-capability"><span class="tile"><svg class="ic"><use href="#i-kind-capability"/></svg></span><h2>Capability</h2><p>What a part of the system can do, and who may ask for it.</p></div>
     <div class="kind-feature"><span class="tile"><svg class="ic"><use href="#i-kind-feature"/></svg></span><h2>Feature</h2><p>The behavior offered, its outcome and the limits on it.</p></div>
     <div class="kind-operation"><span class="tile"><svg class="ic"><use href="#i-kind-operation"/></svg></span><h2>Operation</h2><p>The callable entrypoints: what each does, who may call it and how it can fail.</p></div>
+    <div class="kind-actor"><span class="tile"><svg class="ic"><use href="#i-kind-actor"/></svg></span><h2>Actor</h2><p>Who is outside the system, and what each wants from it.</p></div>
     <div class="kind-user-journey"><span class="tile"><svg class="ic"><use href="#i-kind-user-journey"/></svg></span><h2>User journey</h2><p>A person's way toward a goal over time, stage by stage, across touchpoints.</p></div>
     <div class="kind-knowledge"><span class="tile"><svg class="ic"><use href="#i-kind-knowledge"/></svg></span><h2>Knowledge</h2><p>What a folder knows about itself: vision, backlog, decisions, requirements, delivery and operation.</p></div>
   </div>
@@ -731,7 +734,7 @@
     <div id="space-flash" aria-hidden="true"></div>
     <div id="space-diagram" role="dialog" aria-label="Diagram over the scene" hidden></div>
     <div id="space-hud"></div>
-    <p id="space-help" class="sr">The repository's .dev views in 3D, standing on a dark floor. Everything here can be read in the flat view too.</p>
+    <p id="space-help" class="sr">The system's zspace in 3D, standing on a dark floor. Everything here can be read in the flat view too.</p>
     <p id="space-live" class="sr" aria-live="polite"></p>
   </section>
 </div>
@@ -742,15 +745,15 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // Structural diagrams first, then the functional views, which describe behavior.
-const KIND_ORDER = { component: 0, deployment: 1, class: 2, state: 3, "use-case": 4, "user-journey": 5, capability: 6, feature: 7, operation: 8 };
-const KIND_NAME = { component: "Component diagram", deployment: "Deployment diagram", class: "Class diagram", state: "State diagram", "use-case": "Use case", "user-journey": "User journey", capability: "Capability", feature: "Feature", operation: "Operations" };
+const KIND_ORDER = { component: 0, deployment: 1, class: 2, state: 3, "use-case": 4, "user-journey": 5, capability: 6, feature: 7, operation: 8, actor: 9 };
+const KIND_NAME = { component: "Component diagram", deployment: "Deployment diagram", class: "Class diagram", state: "State diagram", "use-case": "Use case", "user-journey": "User journey", capability: "Capability", feature: "Feature", operation: "Operations", actor: "Actors" };
 // The knowledge catalogue (Meta/Agents/Knowledge): every kind, in its group, in the catalogue's order.
 // A folder shows all its knowledge files under one tab, grouped like this.
 const KNOWLEDGE_GROUPS = [
   ["Direction", "g-direction", [["vision", "Vision"], ["stakeholders", "Stakeholders"], ["risks", "Risks"], ["roadmap", "Roadmap"]]],
   ["Requirements", "g-requirements", [["requirements", "Requirements"], ["quality-requirements", "Quality requirements"], ["glossary", "Glossary"]]],
   ["Work", "g-work", [["backlog", "Backlog"], ["plan", "Plan"], ["estimation", "Estimation"], ["tasks", "Tasks"], ["decisions", "Decisions"], ["blockers", "Blockers"]]],
-  ["Structure", "folder", [["folder", "Folder"], ["contracts", "Contracts"]]],
+  ["Structure", "folder", [["area", "Area"], ["contracts", "Contracts"]]],
   ["Verification", "g-verification", [["verification", "Verification"]]],
   ["Delivery", "package", [["pipeline", "Pipeline"], ["delivery", "Delivery"], ["versions", "Versions"]]],
   ["Operation", "g-operation", [["configuration", "Configuration"], ["observability", "Observability"], ["runbooks", "Runbooks"], ["limitations", "Limitations"], ["contacts", "Contacts"]]],
@@ -759,11 +762,11 @@ const KNOWLEDGE_GROUPS = [
 /** knowledge kind → { name, group, icon, order }. */
 const KNOWLEDGE = Object.fromEntries(KNOWLEDGE_GROUPS.flatMap(([group, icon, kinds], g) => kinds.map(([k, name], j) => [k, { name, group, icon, order: 100 + g * 10 + j }])));
 /** The tab a file is shown under: its kind, or "knowledge" for every knowledge kind. */
-const tabOf = (d) => (d.kind in KNOWLEDGE ? "knowledge" : d.kind);
+const tabOf = (d) => (Object.hasOwn(KNOWLEDGE, d.kind) ? "knowledge" : d.kind);
 const orderOf = (d) => KIND_ORDER[d.kind] ?? KNOWLEDGE[d.kind]?.order ?? 999;
 /** "2 class diagrams", "1 feature", "3 knowledge files". */
 /** How many things a view holds: one diagram, but each use case, journey, capability, feature or operation in a file. */
-const countOf = (d) => ["use-case", "user-journey", "capability", "feature", "operation"].includes(d.kind) ? Math.max(d.entities?.length ?? 0, 1) : 1;
+const countOf = (d) => ["use-case", "user-journey", "capability", "feature", "operation", "actor"].includes(d.kind) ? Math.max(d.entities?.length ?? 0, 1) : 1;
 /** A tab's label: the kind, plural, with no count. */
 const kindLabel = (k) => kindCount(k, 2).replace(/^2 /, "");
 const kindCount = (k, n) => `${n} ${k === "knowledge" ? "knowledge file" : KIND_ORDER[k] < 4 ? k + " diagram" : k.replace("-", " ")}`.replace(/([^aeiou])y$/, n > 1 ? "$1ie" : "$1y") + (n > 1 ? "s" : "");
@@ -820,6 +823,7 @@ const ICONS = {
   "kind-capability": `<rect x="3.5" y="3.5" width="17" height="17" rx="4.2" ${F}/><rect x="3.5" y="3.5" width="17" height="17" rx="4.2"/><path d="M13.2 6.8 9 12.6h3.6L10.8 17.4" stroke-width="1.8"/>`,
   "kind-feature": `<path d="M12 3.2l2.5 5.3 5.8.8-4.2 4 1 5.8-5.1-2.8-5.1 2.8 1-5.8-4.2-4 5.8-.8z" ${F}/><path d="M12 3.2l2.5 5.3 5.8.8-4.2 4 1 5.8-5.1-2.8-5.1 2.8 1-5.8-4.2-4 5.8-.8z"/>`,
   "kind-operation": `<path d="M9 4H8a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-1"/><circle cx="12" cy="12" r="1.4" ${S}/>`,
+  "kind-actor": `<circle cx="12" cy="7.8" r="3.6" ${F}/><circle cx="12" cy="7.8" r="3.6"/><path d="M4.5 20.5v-1.4a5.6 5.6 0 0 1 5.6-5.6h3.8a5.6 5.6 0 0 1 5.6 5.6v1.4"/>`,
   "kind-user-journey": `<circle cx="5" cy="18.5" r="2.2" ${S}/><path d="M7.2 18.5h6.3a3.25 3.25 0 0 0 0-6.5h-3a3.25 3.25 0 0 1 0-6.5H16.5"/><path d="M16.5 3.2h4l-1.1 1.7 1.1 1.7h-4z" ${F}/><path d="M16.5 9V3.2h4l-1.1 1.7 1.1 1.7h-4"/>`,
   "kind-knowledge": `<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" ${F}/><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/><path d="M6.6 8h2M6.6 11h2M15.4 8h2M15.4 11h2"/>`,
   // Knowledge groups
@@ -1175,9 +1179,10 @@ const crawled = {
     catch (e) { if (e.status === 404) e.message = `${new URL(r.url).host} is not one of the addresses this server explores.`; throw e; }
     Object.assign(r, { id: d.id, space: d, path: "", ref: d.scannedAt ? `scanned ${d.scannedAt.slice(0, 10)}` : "not scanned yet" });
     await approach(r);
-    return d.paths.map((p) => (/(^|\/)\.dev\//.test(p) || p.startsWith(".cyberspace-explorer/") ? p : `.cyberspace-explorer/${p}`));
+    return d.paths;
   },
-  read: (r, path) => [`${service.base}/api/space/${r.id}/files/${path.replace(/^\.cyberspace-explorer\//, "").split("/").map(encodeURIComponent).join("/")}`, {}],
+  entry: () => ENTRY,
+  read: (r, path) => [`${service.base}/api/space/${r.id}/files/${path.split("/").map(encodeURIComponent).join("/")}`, {}],
   blob: (r) => r.url,
   home: (r) => r.url,
   label: (r) => r.space?.label ?? new URL(r.url).host,
@@ -1213,31 +1218,19 @@ const local = {
 let repo = null;
 /** folder → its diagrams, sorted by kind. */
 const byFolder = new Map();
-/** repository path of a .dev file → its view, for links between views. A file kept under .cyberspace-explorer/ answers to its
- *  .dev path too, so a link written either way finds it. */
-const byPath = new (class extends Map {
-  get(p) { return super.get(devPath(p)); }
-  has(p) { return super.has(devPath(p)); }
-  set(p, v) { return super.set(devPath(p), v); }
-})();
+/** The key of a document → the document, for links between documents: its zspace directory-form path, <area>/<id>.json. */
+const byPath = new Map();
 let dagre = null;
 
-/** A repository can keep its views in one tree at the root, .cyberspace-explorer/, in place of a .dev folder in each folder. */
-const TREE = ".cyberspace-explorer";
-const inTree = (p) => p.startsWith(TREE + "/");
-/** The folder a view file belongs to and its file name: foo/.dev/x.json and .cyberspace-explorer/foo/x.json are both ("foo", "x.json"). */
-function placeOf(path) {
-  const parts = path.split("/"), file = parts.pop();
-  return { folder: inTree(path) ? parts.slice(1).join("/") : parts.slice(0, -1).join("/"), file };
+/** The zspace this page reads (docs/standard): version 1, draft 6. Its entry document is found at a default place. */
+const ZSPACE = 1, ZSPACE_DRAFT = 6, ENTRY = "zspace.json", DEFAULT_ENTRY = ".zazzcat-com/zspace.json";
+/** The key of the document with this area ("." is the root) and id: foo/x.json, or x.json at the root. */
+const docKey = (area, id) => (area && area !== "." ? area.replace(/\/$/, "") + "/" : "") + id + ".json";
+/** What a reference names: "api#decisions/one-file" is the record one-file of the document api/decisions.json. Not a reference: null. */
+function refTarget(ref) {
+  const m = /^([^#]+)#([^/#]+)(?:\/([^/#]+))?$/.exec(String(ref ?? ""));
+  return m ? { area: m[1] === "." ? "" : m[1], path: docKey(m[1], m[2]), entityId: m[3] ?? null } : null;
 }
-/** The .dev spelling of a path: .cyberspace-explorer/foo/x.json → foo/.dev/x.json. Any other path is as it was. */
-function devPath(p) {
-  if (!inTree(p) || !p.endsWith(".json")) return p;
-  const { folder, file } = placeOf(p);
-  return (folder ? folder + "/" : "") + ".dev/" + file;
-}
-/** The folder a path in a .dev folder points at: the folder holding the .dev folder. */
-const folderOfDev = (p) => placeOf(devPath(p)).folder;
 
 /** Runs fn over items with at most n in flight: a repository can have hundreds of views. */
 async function pool(items, n, fn) {
@@ -1256,39 +1249,59 @@ async function load(address) {
   try { paths = await repo.host.list(repo); } catch (e) { status(`Couldn't list ${repo.host === crawled ? "the address" : "the repository"}. ${e.message}`, "error", tokenOffer(e.status)); return; }
   if (repo.host === crawled) $("repo").querySelector("a").textContent = repo.host.label(repo);
   $("repo").insertAdjacentHTML("beforeend", `<span class="ref" title="${repo.host === crawled ? "When the crawler last read it" : "Branch, tag or commit"}">${esc(repo.ref)}</span>`);
-  const base = repo.path ? repo.path.replace(/\/$/, "") : "";
-  // A .cyberspace-explorer folder at the root holds every view, so the repository's folders are not searched for .dev folders.
-  const tree = paths.some(inTree);
-  const under = (folder) => !base || folder === base || folder.startsWith(base + "/");
-  const wanted = tree
-    ? paths.filter((p) => inTree(p) && /\.json$/.test(p) && under(placeOf(p).folder))
-    : paths.filter((p) => /(^|\/)\.dev\/[^/]+\.json$/.test(p) && under(placeOf(p).folder));
-  if (!wanted.length && repo.host === crawled) {
-    const d = repo.space;
-    status(d.status === "failed" ? `The crawler couldn't read ${repo.host.label(repo)} last time it tried.`
-      : !d.scannedAt ? `The crawler hasn't scanned ${repo.host.label(repo)} yet. Its first scan is queued; reload in a few minutes.`
-      : d.needsAi ? `The crawler has read ${repo.host.label(repo)}, and its views are waiting to be made from what it read.`
-      : `The crawler found nothing to show for ${repo.host.label(repo)}.`, "error");
+  // The zspace resides at a place: the folder the address names, or the root. Its entry document is found there, or is the address itself.
+  const place = (repo.path ?? "").replace(/\/$/, "");
+  const entry = repo.host.entry ? repo.host.entry(repo) : /(^|\/)zspace\.json$/.test(place) ? place : (place ? place + "/" : "") + DEFAULT_ENTRY;
+  if (!paths.includes(entry)) { status(`${repo.host.label(repo)} has no zspace at ${entry} at ${repo.ref}. The standard says how to write one.`, "error"); return; }
+  status("Reading the zspace…", "loading");
+  const problems = [];
+  const fetchJson = async (path) => {
+    const [url, headers] = repo.host.read(repo, path);
+    const res = await fetch(url, { headers: { ...headers, ...auth(repo) } });
+    if (!res.ok) throw Object.assign(new Error(`${res.status}`), { status: res.status });
+    return res.json();
+  };
+  let head;
+  try { head = await fetchJson(entry); } catch (e) { status(`Couldn't read ${entry} (${e.message}).`, "error", tokenOffer(e.status)); return; }
+  if (!head || head.zspace !== ZSPACE || head.draft !== ZSPACE_DRAFT) {
+    status(`${entry} is zspace ${head?.zspace ?? "?"}${head?.draft != null ? `, draft ${head.draft}` : ""}; this page reads version ${ZSPACE}, draft ${ZSPACE_DRAFT}.`, "error");
     return;
   }
-  if (!wanted.length) { status(`${repo.host.label(repo)}${base ? "/" + base : ""} has no views or knowledge files in ${tree ? TREE + "/" : ".dev/*.json"} at ${repo.ref}. The skills describe how to add them.`, "error"); return; }
-  status(`Reading ${wanted.length} view and knowledge files…`, "loading");
-  const problems = [];
-  await pool(wanted, 12, async (path) => {
+  const here = entry.includes("/") ? entry.slice(0, entry.lastIndexOf("/") + 1) : "";
+  const inside = (p) => { if (/^\/|\\|(^|\/)\.\.(\/|$)/.test(p)) throw new Error("outside the zspace"); return here + p.replace(/^\.\//, ""); };
+  const found = [];
+  const listed = head.documents;
+  if (Array.isArray(listed)) {
+    await pool(listed.map((item, i) => [item, i]), 12, async ([item, i]) => {
+      try { found.push(typeof item?.file === "string" ? { doc: await fetchJson(inside(item.file)), at: item.file } : { doc: item, at: `documents/${i}` }); }
+      catch (e) { problems.push(`${item?.file ?? `documents/${i}`} (${e.message})`); }
+    });
+  } else if (typeof listed?.directory === "string") {
+    // The directory form: every .json file below the directory is a document, at <area>/<id>.json.
+    let dir;
+    try { dir = inside(listed.directory).replace(/\/$/, "") + "/"; } catch (e) { status(`${entry}: ${e.message}.`, "error"); return; }
+    await pool(paths.filter((p) => p.startsWith(dir) && p.endsWith(".json")), 12, async (path) => {
+      try {
+        const parts = path.slice(dir.length, -".json".length).split("/"), id = parts.pop();
+        found.push({ doc: await fetchJson(path), at: path, area: parts.join("/") || ".", id });
+      } catch (e) { problems.push(`${path} (${e.message})`); }
+    });
+  }
+  for (const { doc, at, area: placeArea, id: placeId } of found) {
     try {
-      const [url, headers] = repo.host.read(repo, path);
-      const res = await fetch(url, { headers: { ...headers, ...auth(repo) } });
-      if (!res.ok) throw new Error(`${res.status}`);
-      const doc = await res.json();
-      if (!doc || !(doc.kind in KIND_ORDER || doc.kind in KNOWLEDGE)) throw new Error(`no view or knowledge kind ${JSON.stringify(doc?.kind ?? null)}`);
-      const folder = typeof doc.folder === "string" ? normFolder(doc.folder) : placeOf(path).folder;
-      doc._path = path;
-      doc._folder = folder;
-      byPath.set(path, doc);
-      if (!byFolder.has(folder)) byFolder.set(folder, []);
-      byFolder.get(folder).push(doc);
-    } catch (e) { problems.push(`${path} (${e.message})`); }
-  });
+      if (!doc || typeof doc !== "object" || !(Object.hasOwn(KIND_ORDER, doc.kind) || Object.hasOwn(KNOWLEDGE, doc.kind))) throw new Error(`no view or knowledge kind ${JSON.stringify(doc?.kind ?? null)}`);
+      const area = doc.area ?? placeArea;
+      if (typeof area !== "string") throw new Error("no area");
+      const key = docKey(area, doc.id ?? placeId ?? doc.kind);
+      if (byPath.has(key)) throw new Error(`${key} twice`);
+      doc._path = key;
+      doc._folder = normFolder(area);
+      for (const c of doc.components ?? []) if (c.area !== undefined) c.folder = c.area;
+      byPath.set(key, doc);
+      if (!byFolder.has(doc._folder)) byFolder.set(doc._folder, []);
+      byFolder.get(doc._folder).push(doc);
+    } catch (e) { problems.push(`${at} (${e.message})`); }
+  }
   for (const docs of byFolder.values()) docs.sort((a, b) => orderOf(a) - orderOf(b) || a._path.localeCompare(b._path));
   await drawing;
   await Promise.race([Promise.all([F_NAME, F_HEAD, F_LABEL].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
@@ -1475,7 +1488,7 @@ function componentModel(d, folder) {
   const nameOf = (id) => splitName(comps.get(id).name)[0];
   const nodes = d.components.map((c) => {
     const [name, file] = splitName(c.name);
-    const target = c.diagram ? folderOfDev(c.diagram) : c.folder;
+    const target = c.diagram ? refTarget(c.diagram)?.area ?? "" : c.folder;
     const nav = c.external ? null : navFor(target);
     const sub = file || (c.external ? "elsewhere" : c.folder && c.folder !== folder ? rel(c.folder, folder) + "/" : "");
     const out = deps.filter((r) => r.from === c.id), inc = deps.filter((r) => r.to === c.id);
@@ -1483,7 +1496,7 @@ function componentModel(d, folder) {
       `<p>${esc(c.responsibility)}</p>`
       + (nav ? `<a class="open" href="${esc(nav)}">${ic("drill")}Open ${esc(rel(target, folder))}</a>` : "")
       + (c.folder ? `<h4>Folder</h4><p>${folderLink(c.folder)}</p>` : "")
-      + (c.diagram ? `<h4>Its diagram</h4><p>${fileLink(c.diagram)}</p>` : "")
+      + (c.diagram ? `<h4>Its diagram</h4><p>${refLink(c.diagram)}</p>` : "")
       + relList("Depends on", out.map((r) => `${sel(r.to, comps.get(r.to).name)}<span class="d">${esc(r.description)}</span>`))
       + relList("Used by", inc.map((r) => `${sel(r.from, comps.get(r.from).name)}<span class="d">${esc(r.description)}</span>`))
       + relList("Contains", contains.filter((r) => r.from === c.id).map((r) => sel(r.to, comps.get(r.to).name))));
@@ -1732,7 +1745,7 @@ function useCaseModel(d) {
       const here = alts.map((a, j) => [a, j]).filter(([a]) => a.atStep === st.id);
       const info = item("use-case", `${i + 1}. ${st.actor}`, person ? "Step by a person or outside system" : "Step by the system",
         `<p>${esc(st.action)}</p>`
-        + (st.actorDocument ? `<h4>Actor</h4><p>${fileLink(st.actorDocument)}</p>` : "")
+        + (st.actorRef ? `<h4>Actor</h4><p>${refLink(st.actorRef)}</p>` : "")
         + (st.sources?.length ? `<h4>Sources</h4>${symRefs(st.sources)}` : "")
         + relList("Otherwise", here.map(([a, j]) => `${sel(jump(e, "alt" + j), a.outcome)}<span class="d">${esc(a.condition)}</span>`))
         + relList("Before", prev ? [sel(jump(e, prev.id), `${i}. ${prev.actor}`)] : [])
@@ -2050,7 +2063,7 @@ function showFolder(folder) {
   const counts = new Map();
   docs.forEach((d, i) => { const t = tabOf(d); if (!counts.has(t)) counts.set(t, []); counts.get(t).push(i); });
   // A folder's knowledge says what it is for: that goes under its name.
-  const self = docs.find((d) => d.kind === "folder")?.entities?.[0];
+  const self = docs.find((d) => d.kind === "area")?.entities?.[0];
   const purpose = self?.purpose ?? self?.summary;
   const kinds = [...counts.keys()];
   // Stay on the kind being read when the next folder has it too; otherwise open the first.
@@ -2309,18 +2322,21 @@ const table = (head, rows) => rows.length ? `<table><thead><tr>${head.map((h) =>
 /** Labelled facts; a fact with no value is left out. */
 const facts = (pairs) => { const rows = pairs.filter(([, v]) => v); return rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>` : ""; };
 const bullets = (list) => list?.length ? `<ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
-const card = (e, body) => `<article class="entity"><h3>${esc(e.name)}</h3>${e.description ? `<p>${esc(e.description)}</p>` : ""}${body}</article>`;
+const card = (e, body) => `<article class="entity"><h3>${esc(e.name)}</h3>${e.description ? `<p>${esc(e.description)}</p>` : ""}${e.details ? `<div class="md">${md(e.details)}</div>` : ""}${body}</article>`;
+/** A list of Markdown lines, each a bullet: an actor's goals link the views that serve them. */
+const mdBullets = (list) => list?.length ? `<ul>${list.map((x) => `<li class="mdli">${md(x)}</li>`).join("")}</ul>` : "";
 
 /** The other people and outside systems a use case or journey involves, each with its actor file. */
-const supporting = (e) => (e.supportingActors ?? []).map((a) => `<span class="src">${esc(a.name)}${a.actorDocument ? ` ${fileLink(a.actorDocument)}` : ""}</span>`).join("");
+const supporting = (e) => (e.supportingActors ?? []).map((a) => `<span class="src">${esc(a.name)}${a.actorRef ? ` ${refLink(a.actorRef)}` : ""}</span>`).join("");
 
 /** The views that are written rather than drawn; a use case shows its framing here, above its flow. */
 function cards(d) {
   const all = d.entities ?? [];
   if (d.kind === "feature") return all.map((e) => card(e, facts([["Behavior", esc(e.behavior)], ["Outcome", esc(e.outcome)], ["Constraints", bullets(e.constraints)], ["Implemented in", symRefs(e.implementation)]]))).join("");
   if (d.kind === "capability") return all.map((e) => card(e, facts([["Responsibility", esc(e.responsibility)], ["Access", bullets(e.access)], ["Operations", symRefs(e.operations)]]))).join("");
-  if (d.kind === "use-case") return all.map((e) => card(e, facts([["Actor", esc(e.actor) + (e.actorDocument ? `<span class="src">${fileLink(e.actorDocument)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)], ["Before", bullets(e.preconditions)], ["After", bullets(e.postconditions)]]))).join("");
-  if (d.kind === "user-journey") return all.map((e) => card(e, facts([["Persona", esc(e.persona) + (e.actorDocument ? `<span class="src">${fileLink(e.actorDocument)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)]]))).join("");
+  if (d.kind === "use-case") return all.map((e) => card(e, facts([["Actor", esc(e.actor) + (e.actorRef ? `<span class="src">${refLink(e.actorRef)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)], ["Before", bullets(e.preconditions)], ["After", bullets(e.postconditions)]]))).join("");
+  if (d.kind === "user-journey") return all.map((e) => card(e, facts([["Persona", esc(e.persona) + (e.actorRef ? `<span class="src">${refLink(e.actorRef)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)]]))).join("");
+  if (d.kind === "actor") return all.map((e) => card(e, facts([["Kind", esc(e.actorKind)], ["Wants", mdBullets(e.goals)], ["Reaches it by", mdBullets(e.reach)], ["Not to be confused with", mdBullets(e.notToBeConfusedWith)], ["Read from", symRefs(e.sources)]]))).join("");
   if (d.kind === "operation") {
     return `<div class="scroll">${table(["Operation", "Action", "Entrypoint", "Authorization", "Result", "Can fail when"], all.map((e) => [
       esc(e.name), `<span class="pill">${esc(e.action)}</span>`, e.entrypoint ? symRefs([e.entrypoint]) : "", esc(e.authorization), esc(e.result), bullets(e.failures)]))}</div>`;
@@ -2328,16 +2344,14 @@ function cards(d) {
   return "";
 }
 
-/** Where a related view lives: its folder, and which file in it. */
-const viewHash = (v) => { const t = byPath.get(v.path); return t ? folderHash(t._folder, "view:" + v.path.split("/").pop()) : null; };
 
 function details(d, i) {
   const pick = (key, text) => `<button class="sel-link" data-pick="${esc(key)}" data-d="${i}">${esc(text)}</button>`;
   const rels = (d.relationships ?? []).map((r) => [esc(r.from), esc(r.kind), esc(r.to), esc(r.description)]);
   const sources = (d.sources ?? []).map((s) => [fileLink(s.path), `<code>${esc(s.symbol)}</code>${docSlot(s.path, s.symbol)}`]);
   const related = (d.relatedViews ?? []).map((v) => {
-    const t = byPath.get(v.path), h = viewHash(v);
-    return [`<span class="faint">${esc(KIND_NAME[v.kind] ?? v.kind)}</span>`, (h ? `<a href="${esc(h)}">${esc(t.title)}</a>` : fileLink(v.path)) + `<br><code>${esc(v.folder)}</code>`, esc(v.relationship)];
+    const at = refTarget(v.ref), t = at && byPath.get(at.path), h = t ? folderHash(t._folder, "view:" + fileName(t._path)) : null;
+    return [`<span class="faint">${esc(t ? KIND_NAME[t.kind] ?? t.kind : "")}</span>`, (h ? `<a href="${esc(h)}">${esc(t.title)}</a>` : refLink(v.ref)) + `<br><code>${esc(at?.area ?? "")}</code>`, esc(v.relationship)];
   });
   let main = "", what = "Relationships";
   if (d.kind === "component") { what = "Components"; main = table(["Component", "Responsibility", "Folder"], d.components.map((c) => [pick(c.id, c.name), esc(c.responsibility), c.external ? `<span class="faint">outside the repository</span>` : folderLink(c.folder)])); }
@@ -2364,9 +2378,9 @@ function details(d, i) {
     main = (d.entities ?? []).map((e) => `<h4>${esc(e.name)}</h4>`
       + table(["Stage", "Touchpoint", "When", "Does", "Then", "Sources"], (e.stages ?? []).map((st, k) => [`${k + 1}`, pick(`${e.id}:${st.id}`, st.touchpoint), esc(st.context), esc(st.action), esc(st.outcome), symRefs(st.sources)]))).join("");
   }
-  const written = ["feature", "capability", "operation"].includes(d.kind);
+  const written = ["feature", "capability", "operation", "actor"].includes(d.kind);
   const summary = written ? "Related views and sources" : `${what}, relationships and sources, in full`;
-  return `<details class="parts"><summary>${summary}</summary>${written ? "" : `<h4>${what}</h4>${main}`}${rels.length ? `<h4>Relationships</h4>` + table(["From", "Kind", "To", "Description"], rels) : ""}${related.length ? `<h4>Related views</h4>` + table(["Kind", "View", "Why"], related) : ""}${sources.length ? `<h4>Read from</h4>` + table(["File", "Symbol"], sources) : ""}<p class="from">This view is ${fileLink(d._path)}.</p></details>`;
+  return `<details class="parts"><summary>${summary}</summary>${written ? "" : `<h4>${what}</h4>${main}`}${rels.length ? `<h4>Relationships</h4>` + table(["From", "Kind", "To", "Description"], rels) : ""}${related.length ? `<h4>Related views</h4>` + table(["Kind", "View", "Why"], related) : ""}${sources.length ? `<h4>Read from</h4>` + table(["File", "Symbol"], sources) : ""}<p class="from">This view is the document <code>${esc(docRef(d))}</code>.</p></details>`;
 }
 $("view").addEventListener("click", (e) => {
   const b = e.target.closest("[data-pick]");
@@ -2502,14 +2516,23 @@ const fileName = (path) => path.split("/").pop();
 /** Where a record is shown: its folder, its file and its ID. */
 const recordHash = (d, id) => folderHash(d._folder, "entity:" + fileName(d._path) + (id ? "#" + id : ""));
 
-/** A repository path: a .dev file this page read opens here, at the record if one is named; anything else opens on the host. */
+/** The reference that names a document: area#id, the root's area being ".". */
+const docRef = (d) => `${d._folder || "."}#${d._path.split("/").pop().replace(/\.json$/, "")}`;
+
+/** A reference to a document or a record of the zspace, as a link in it; a reference that names nothing is shown as it is. */
+function refLink(ref, text) {
+  const t = refTarget(ref);
+  return t && byPath.has(t.path) ? pathLink(t.path, t.entityId, text) : `<code>${esc(ref)}</code>`;
+}
+
+/** A document key (<area>/<id>.json), or a path in the system: a document this page read opens here, at the record if one is named; anything else opens on the host. */
 function pathLink(path, entityId, text) {
   const p = String(path).replace(/^\.\//, "").replace(/\/$/, "");
   const t = byPath.get(p);
   if (t) {
     const e = entityId ? (t.entities ?? []).find((x) => x.id === entityId) : null;
     const name = text ?? (e ? e.title ?? e.name ?? entityId : t.title ?? p);
-    const h = t.kind in KNOWLEDGE ? recordHash(t, e ? entityId : null) : folderHash(t._folder, "view:" + fileName(p));
+    const h = Object.hasOwn(KNOWLEDGE, t.kind) ? recordHash(t, e ? entityId : null) : folderHash(t._folder, "view:" + fileName(p));
     return `<a href="${esc(h)}">${esc(name)}</a>${entityId && !e ? ` <code>#${esc(entityId)}</code>` : ""}`;
   }
   const f = normFolder(p);
@@ -2525,6 +2548,8 @@ function md(text) {
     const [, words, href] = x.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (isUrl(href) || /^mailto:/i.test(href)) return urlLink(href, words);
     if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return esc(words);
+    const named = refTarget(href);
+    if (named && byPath.has(named.path)) return pathLink(named.path, named.entityId, words);
     return pathLink(href.replace(/^\//, "").replace(/#.*$/, ""), null, words);
   }).join("");
   const out = [];
@@ -2561,6 +2586,7 @@ function value(v) {
     return items.length === 1 && typeof v[0] !== "object" ? items[0] : items.length ? `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>` : "";
   }
   const note = v.description ? ` <span class="d">${esc(v.description)}</span>` : "";
+  if (typeof v.ref === "string") return refLink(v.ref, v.label ?? v.title) + note;
   if (typeof v.path === "string") return pathLink(v.path, v.entityId, v.label ?? v.title) + (v.symbol ? ` <code>${esc(v.symbol)}</code>` : "") + note + docSlot(v.path, v.symbol);
   if (typeof v.url === "string" && isUrl(v.url)) return urlLink(v.url, v.label ?? v.title ?? v.url) + note;
   const head = v.title ?? v.name;
@@ -2575,7 +2601,8 @@ function originText(o) {
   const r = o.reference;
   // A reference is a URL, a repository path ("path#id" names one record in it), or words.
   const [rp, rid] = String(r ?? "").split("#");
-  const ref = !r ? "" : isUrl(r) ? urlLink(r) : byPath.has(rp) || /^[\w.-]+(\/[\w.-]+)+$/.test(rp) ? pathLink(rp, rid || null) : esc(r);
+  const named = refTarget(r);
+  const ref = !r ? "" : isUrl(r) ? urlLink(r) : named && byPath.has(named.path) ? refLink(r) : byPath.has(rp) || /^[\w.-]+(\/[\w.-]+)+$/.test(rp) ? pathLink(rp, rid || null) : esc(r);
   const rest = Object.entries(o).filter(([k]) => !["kind", "by", "date", "reference", "description"].includes(k));
   return [head, ref, o.description ? esc(o.description) : "", ...rest.map(([k, x]) => `<b>${esc(label(k))}</b> ${value(x)}`)].filter(Boolean).map((x) => `<span class="src">${x}</span>`).join("");
 }
@@ -2585,7 +2612,7 @@ function recordCard(d, e) {
   const st = e.status ? `<span class="badge st" title="Status">${esc(e.status)}</span>` : "";
   const ev = e.evidenceStatus ? `<span class="badge ev-${esc(e.evidenceStatus)}" title="${esc(EVIDENCE[e.evidenceStatus] ?? "Evidence")}">${esc(e.evidenceStatus)}</span>` : "";
   const own = Object.entries(e).filter(([k]) => !COMMON.has(k)).map(([k, v]) => [label(k), value(v)]);
-  const rels = (e.relationships ?? []).map((r) => `<span class="src"><span class="rel">${esc(label(r.relation ?? r.kind ?? "relates-to"))}</span>${r.path ? pathLink(r.path, r.entityId) : esc(r.entityId)}${r.description ? ` <span class="d">${esc(r.description)}</span>` : ""}</span>`).join("");
+  const rels = (e.relationships ?? []).map((r) => `<span class="src"><span class="rel">${esc(label(r.relation ?? r.kind ?? "relates-to"))}</span>${r.ref ? refLink(r.ref) : r.path ? pathLink(r.path, r.entityId) : esc(r.entityId)}${r.description ? ` <span class="d">${esc(r.description)}</span>` : ""}</span>`).join("");
   const srcs = (e.sources ?? []).map((x) => `<span class="src">${value(x)}</span>`).join("");
   const links = (e.links ?? []).map((x) => `<span class="src">${value(x)}</span>`).join("");
   const summary = e.summary ?? e.description;
@@ -2603,7 +2630,7 @@ const knowledgeSection = (d, i) => `
       <div class="dhead"><span class="tile">${ic(KNOWLEDGE[d.kind].icon)}</span><div><h2>${esc(d.title ?? KNOWLEDGE[d.kind].name)}</h2><p class="what">${esc(KNOWLEDGE[d.kind].name)}</p></div></div>
       ${d.description ? `<p class="ddesc">${esc(d.description)}</p>` : ""}
       ${(Array.isArray(d.entities) ? d.entities : []).filter((e) => e && typeof e === "object").map((e) => recordCard(d, e)).join("")}
-      <p class="kfoot">This file is ${fileLink(d._path)}.</p>
+      <p class="kfoot">This is the document <code>${esc(docRef(d))}</code>.</p>
     </section>`;
 
 /** A folder's knowledge files, grouped as the catalogue groups them. `items` are [file, index in the folder]. */
@@ -2673,7 +2700,7 @@ function showWaiting() {
 }
 
 // ── Cyberspace ───────────────────────────────────────────────────────────
-// A second way into the same .dev files: the repository as a WebGL scene, drawn with three.js core
+// A second way into the same zspace: the repository as a WebGL scene, drawn with three.js core
 // (docs/cyberspace-mode-spec.md). An address whose last segment is ~space opens it. It reads what load()
 // read, and writes #space and the status line.
 
@@ -6420,8 +6447,8 @@ function folderNames(folder) {
   const docs = byFolder.get(folder) ?? [];
   return {
     docs,
-    title: (docs.find((d) => d.kind === "folder")?.entities?.[0]?.title ?? folder.split("/").pop()) || "/",
-    path: docs.some((d) => inTree(d._path)) ? `${TREE}/${folder}` : `./${folder ? folder + "/" : ""}.dev`,
+    title: (docs.find((d) => d.kind === "area")?.entities?.[0]?.title ?? folder.split("/").pop()) || "/",
+    path: folder || ".",
   };
 }
 /** The tower's cards (Scene 1): the folder's, and under it the pulled-out floor's. `on` false takes them away. */
@@ -6454,7 +6481,7 @@ function folderCounts(folder) {
  *  where the repository has several folders. The skyline's (`sky`) has, in place of See the skyline, what the repository
  *  holds and Enter <the folder's title>. */
 function folderCard(folder, sky = false) {
-  const el = $("space-folder"), { docs, title, path } = folderNames(folder), self = docs.find((d) => d.kind === "folder")?.entities?.[0];
+  const el = $("space-folder"), { docs, title, path } = folderNames(folder), self = docs.find((d) => d.kind === "area")?.entities?.[0];
   // The folder's purpose, as Flat chooses it (showFolder).
   const purpose = self?.purpose ?? self?.summary, kids = childrenOf(folder), count = folderCounts(folder), skyline = spaceHash({ folder, scene: "skyline" });
   const views = [...byFolder.values()].reduce((s, d) => s + d.length, 0);
@@ -6682,7 +6709,7 @@ function buildSkyline(world, colours) {
   // glare. And their reflection, the same instances mirrored in the floor.
   const kinds = { drawn: Object.keys(MODELS), order: KIND_ORDER, knowledge: KNOWLEDGE };
   const faces = B.map((b) => {
-    const { docs, path } = folderNames(b.folder), own = docs.find((x) => x.kind === "folder")?.entities?.[0];
+    const { docs, path } = folderNames(b.folder), own = docs.find((x) => x.kind === "area")?.entities?.[0];
     const views = floorOrder(docs, kinds).map(({ d, g }) => ({ word: d.kind.replace(/-/g, " "), tone: g === "knowledge" ? "knowledge" : d.kind, title: d.title ?? KNOWLEDGE[d.kind]?.name ?? d.kind }));
     const f = { title: skylineTitle(b.folder), path, purpose: own?.purpose ?? own?.summary, views };
     const cz = faceCols(BUILDING.w, FACE.building), cx = faceCols(BUILDING.d, FACE.building), rows = faceRows(b.h, FACE.building);
@@ -6929,7 +6956,7 @@ function skylineHover(folder, by = "pointer") {
   skylineLabelled();
   const card = hoverCard();
   if (folder == null) { card.hidden = true; rig.moved = true; stage.request(); return; }
-  const { docs, path } = folderNames(folder), self = docs.find((d) => d.kind === "folder")?.entities?.[0], purpose = self?.purpose ?? self?.summary;
+  const { docs, path } = folderNames(folder), self = docs.find((d) => d.kind === "area")?.entities?.[0], purpose = self?.purpose ?? self?.summary;
   const count = folderCounts(folder), inside = skied.world.buildings.filter((b) => b.folder !== folder && b.folder.startsWith(folder ? folder + "/" : "")).length;
   card.className = "kind-component folder";
   card.innerHTML = `<div class="shh"><span>${ic("folder")}</span><b></b></div><div class="shp"></div>${purpose ? "<p></p>" : ""}<div class="scm"></div>`;
@@ -7370,7 +7397,7 @@ function spaceInspect(n, hood) {
  *  (drawn, then written, then knowledge, from the bottom), its title, path and number of files, what its tower holds, and
  *  Enter its folder. */
 function itsFolder(folder) {
-  const { docs, title, path } = folderNames(folder), group = (d) => (MODELS[d.kind] ? 0 : d.kind in KIND_ORDER ? 1 : 2);
+  const { docs, title, path } = folderNames(folder), group = (d) => (MODELS[d.kind] ? 0 : Object.hasOwn(KIND_ORDER, d.kind) ? 1 : 2);
   const floors = docs.slice().sort((a, b) => group(a) - group(b)), counts = [0, 0, 0];
   for (const d of floors) counts[group(d)]++;
   const step = floors.length > 1 ? Math.min(4.1, 49.2 / (floors.length - 1)) : 0;

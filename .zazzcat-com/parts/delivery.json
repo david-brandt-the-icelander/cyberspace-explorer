@@ -1,0 +1,46 @@
+{
+  "kind": "delivery",
+  "title": "Where the browser is published",
+  "entities": [
+    {
+      "id": "production",
+      "title": "cyberspace-explorer.com",
+      "summary": "The copy people use, at https://cyberspace-explorer.com.",
+      "environment": "production",
+      "purpose": "The page readers open and links point to.",
+      "deployedBy": "The CI/CD container in cyberspace-explorer/ of the private repository continuous_integration_and_delivery: every new commit on main that passes CI is deployed to Cloudflare with wrangler deploy (the explorer's Worker, as a Workers custom domain, then the crawler) while the container's DEPLOY_ENABLED is true; docker compose run --rm ci deploy <sha> redeploys by hand.",
+      "rollback": "If the smoke test after a deploy fails, the container rolls back each Worker it deployed with wrangler rollback. Otherwise going back means reverting the change on main, which deploys the earlier version, or wrangler rollback by hand. The crawler's database schema is never rolled back.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "README.md",
+          "symbol": "Deploying"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "routes"
+        },
+        {
+          "path": "crawler/wrangler.jsonc",
+          "symbol": "name"
+        }
+      ],
+      "links": [
+        {
+          "label": "The CI/CD container (private repository)",
+          "url": "https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": ".#pipeline/deploy",
+          "relation": "depends-on"
+        },
+        {
+          "ref": "worker#configuration",
+          "relation": "depends-on"
+        }
+      ]
+    }
+  ]
+}

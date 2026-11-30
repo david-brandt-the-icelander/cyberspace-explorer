@@ -1,0 +1,83 @@
+{
+  "kind": "actor",
+  "title": "Who uses Crumb",
+  "description": "The people and the outside service Crumb is for.",
+  "sources": [
+    {
+      "path": "web/storefront.js",
+      "symbol": "Storefront.placeOrder"
+    },
+    {
+      "path": "api/orders.js",
+      "symbol": "markReady"
+    },
+    {
+      "path": "api/payments.js",
+      "symbol": "charge"
+    }
+  ],
+  "entities": [
+    {
+      "id": "customer",
+      "name": "Customer",
+      "description": "A person who orders bread.",
+      "sources": [
+        {
+          "path": "web/storefront.js",
+          "symbol": "Storefront.placeOrder"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "Order bread for tomorrow ([placing an order](api#use-case/place-order))",
+        "Collect it without queuing"
+      ],
+      "reach": [
+        "The storefront in a browser"
+      ],
+      "details": "Evidence: `web/storefront.js` (`Storefront.placeOrder` takes the order)."
+    },
+    {
+      "id": "baker",
+      "name": "Baker",
+      "description": "The person who bakes what was ordered.",
+      "sources": [
+        {
+          "path": "api/orders.js",
+          "symbol": "markReady"
+        }
+      ],
+      "actorKind": "person",
+      "goals": [
+        "Know tonight how much to bake"
+      ],
+      "reach": [
+        "The order list on a tablet"
+      ]
+    },
+    {
+      "id": "card-processor",
+      "name": "Card processor",
+      "description": "The outside service that takes payment.",
+      "sources": [
+        {
+          "path": "api/payments.js",
+          "symbol": "charge"
+        }
+      ],
+      "actorKind": "external-system",
+      "goals": [
+        "Be asked to charge a card, and to refund it"
+      ],
+      "reach": [
+        "Its API, called by the Orders API"
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "api#use-case",
+      "relationship": "Where the customer reaches the system."
+    }
+  ]
+}

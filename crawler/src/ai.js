@@ -1,9 +1,10 @@
-// The AI step: Claude reads what a scan collected and classifies it, and views.js turns that into the views the explorer draws.
+// The AI step: Claude reads what a scan collected and classifies it, and views.js turns that into the zspace documents the explorer draws.
 // Only what changed since the last reading is sent again; sections a site marked noAi are never sent.
 
 import { getJson, putJson } from "./store.js";
 import { siteViews, repoViews } from "./views.js";
 import { noAi } from "./wellknown.js";
+import { ENTRY, entryOf } from "./zspace.js";
 
 // The classification scheme, from the Festi prototype (festi-web-city/classification/scheme.json): each facet drives one visual channel.
 export const FUNCTIONS = {
@@ -172,11 +173,14 @@ export async function runAi(env, id, { asker } = {}) {
     }
     files = repoViews({ repo, data, label: index.label });
   }
-  for (const p of index.paths ?? []) if (!(p in files)) await env.SPACE.delete(`${prefix}files/${p}`);
-  for (const [p, doc] of Object.entries(files)) await putJson(env.SPACE, `${prefix}files/${p}`, doc);
-  await putJson(env.SPACE, prefix + "index.json", { ...index, paths: Object.keys(files).sort(), needsAi: 0, aiAt: new Date().toISOString(), aiModel: asker.model ?? null });
+  // The documents, and the entry document that names them, which the explorer finds at the root of the space's files.
+  const entry = entryOf({ name: index.label || index.url, files: Object.keys(files), noAi: index.noAi ?? [] });
+  const written = { [ENTRY]: entry, ...files };
+  for (const p of index.paths ?? []) if (!(p in written)) await env.SPACE.delete(`${prefix}files/${p}`);
+  for (const [p, doc] of Object.entries(written)) await putJson(env.SPACE, `${prefix}files/${p}`, doc);
+  await putJson(env.SPACE, prefix + "index.json", { ...index, paths: Object.keys(written).sort(), needsAi: 0, aiAt: new Date().toISOString(), aiModel: asker.model ?? null });
   await env.DB.prepare("UPDATE scans SET needs_ai = 0 WHERE address_id = ?").bind(id).run();
-  return { ...out, files: Object.keys(files).length };
+  return { ...out, files: Object.keys(written).length };
 }
 
 /** Keeps a reading inside the scheme whatever came back: known values only, a family, at most five topics, evidence from what was read. */
