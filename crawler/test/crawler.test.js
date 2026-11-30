@@ -6,9 +6,9 @@ import { normalize, addressId, gitParts } from "../src/address.js";
 import { freshness, isFresh, conditional } from "../src/httpcache.js";
 import { parseRobots, allowed } from "../src/robots.js";
 import { Fetcher, BudgetSpent } from "../src/fetcher.js";
-import { readDeclaration, noAi } from "../src/wellknown.js";
+import { readDeclaration, noAi, givesViews } from "../src/wellknown.js";
 import { readPage, mainText, readSitemap, sectionOf } from "../src/html.js";
-import { viewPaths, citedPaths } from "../src/git.js";
+import { entryPath, documentPaths, citedPaths } from "../src/git.js";
 import { redactTxt, registrable } from "../src/web.js";
 import * as store from "../src/store.js";
 import { runScan } from "../src/scan.js";
@@ -104,17 +104,22 @@ test("fetcher: no-store bodies are not kept, and a network failure is status 0",
   assert.equal((await broken.get("https://y.is/", { robots: false })).status, 0);
 });
 
-test("well-known: a declaration names a repository or a tree, related addresses and sections not for AI", () => {
+test("well-known: an entry document names files, related addresses and sections not for AI", () => {
+  const ok = { zspace: 1, draft: 6, name: "X", documents: [] };
   assert.equal(readDeclaration(null, "https://x.is").error, "not a JSON object");
-  assert.equal(readDeclaration({ cyberspace: 2 }, "https://x.is").error, "cyberspace must be 1");
-  assert.deepEqual(readDeclaration({ cyberspace: 1, noAi: ["/x"] }, "https://x.is").noAi, ["/x"], "no views of its own: the site is inferred, minus /x");
-  assert.match(readDeclaration({ cyberspace: 1, repository: "https://evil.example/x/y" }, "https://x.is").error, /github\.com or gitlab\.com/);
+  assert.equal(readDeclaration({ ...ok, zspace: 2 }, "https://x.is").error, "zspace must be 1");
+  assert.match(readDeclaration({ ...ok, draft: 5 }, "https://x.is").error, /draft 5 is not a draft this crawler reads/);
+  assert.match(readDeclaration({ ...ok, documents: { directory: "d" } }, "https://x.is").error, /cannot be listed/);
+  const none = readDeclaration({ ...ok, noAi: ["/x"] }, "https://x.is");
+  assert.deepEqual(none.noAi, ["/x"], "no documents of its own: the site is inferred, minus /x");
+  assert.equal(givesViews(none), false);
   const d = readDeclaration({
-    cyberspace: 1, name: "X", tree: { base: "/cyberspace/", files: ["component-diagram.json", "../etc/passwd.json", "shop/use-case.json", 5] },
-    related: [{ url: "https://n1.is", relation: "subsidiary" }, "https://kronan.is", { url: "ftp://no" }], noAi: ["/minar-sidur", "bad"],
+    ...ok, documents: [{ file: "component.json" }, { file: "../etc/passwd.json" }, { file: "/abs.json" }, { file: "shop/use-case.json" }, { kind: "area", area: ".", title: "T", entities: [] }],
+    related: [{ location: "https://n1.is", relation: "subsidiary" }, { location: "https://kronan.is" }, { zspace: "#other" }, { location: "ftp://no" }], noAi: ["/minar-sidur", "bad"],
   }, "https://x.is");
-  assert.deepEqual(d.tree, { base: "https://x.is/cyberspace/", files: ["component-diagram.json", "shop/use-case.json"] });
-  assert.deepEqual(d.related, [{ url: "https://n1.is", relation: "subsidiary" }, { url: "https://kronan.is", relation: "other" }]);
+  assert.deepEqual(d.documents, { files: ["component.json", "shop/use-case.json"], embedded: 1 });
+  assert.equal(givesViews(d), true);
+  assert.deepEqual(d.related, [{ url: "https://n1.is/", relation: "subsidiary" }, { url: "https://kronan.is/", relation: "other" }]);
   assert.equal(noAi(d, "/minar-sidur/kort"), true);
   assert.equal(noAi(d, "/minar-sidurx"), false);
 });
@@ -147,12 +152,17 @@ test("web helpers: TXT tokens are redacted, SPF stays; registrable domains", () 
   assert.equal(registrable("shop.example.co.uk"), "example.co.uk");
 });
 
-test("git helpers: the view tree wins over .dev folders; a folder address keeps its own views; cited sources", () => {
-  const paths = ["README.md", ".dev/vision.json", "worker/.dev/component-diagram.json", "worker/app.js", ".dev/notes.md"];
-  assert.deepEqual(viewPaths(paths), [".dev/vision.json", "worker/.dev/component-diagram.json"]);
-  assert.deepEqual(viewPaths(paths, "worker"), ["worker/.dev/component-diagram.json"]);
-  assert.deepEqual(viewPaths([...paths, ".cyberspace-explorer/x.json"]), [".cyberspace-explorer/x.json"]);
-  assert.deepEqual(citedPaths({ sources: [{ path: "worker/app.js", symbol: "x" }], artifacts: [{ source: "wrangler.jsonc" }], entities: [{ sources: [{ path: "a.js" }] }] }).sort(), ["a.js", "worker/app.js", "wrangler.jsonc"]);
+test("git helpers: the entry document in the address's folder, else the root; the documents it names; cited sources", () => {
+  const E = ".zazzcat-com/zspace.json";
+  const paths = ["README.md", E, "worker/" + E, "worker/app.js", ".zazzcat-com/parts/a.json", ".zazzcat-com/parts/deep/b.json", ".zazzcat-com/parts/notes.md", ".zazzcat-com/x.json"];
+  assert.equal(entryPath(paths), E);
+  assert.equal(entryPath(paths, "worker"), "worker/" + E);
+  assert.equal(entryPath(paths, "other"), E, "a folder with none of its own falls back to the root's");
+  assert.equal(entryPath(["README.md"]), null);
+  assert.deepEqual(documentPaths(paths, E, { documents: { directory: "parts" } }), [".zazzcat-com/parts/a.json", ".zazzcat-com/parts/deep/b.json"]);
+  assert.deepEqual(documentPaths(paths, E, { documents: [{ file: "x.json" }, { file: "missing.json" }, { file: "../README.md" }, { file: "../../x.json" }] }), [".zazzcat-com/x.json"], "nothing outside the entry document's directory");
+  assert.deepEqual(documentPaths(paths, E, { documents: [] }), []);
+  assert.deepEqual(citedPaths({ sources: [{ path: "worker/app.js", symbol: "x" }], artifacts: [{ source: "wrangler.jsonc" }], entities: [{ sources: [{ path: "a.js" }, { path: "https://x.is/p" }, { path: "/" }] }] }).sort(), ["a.js", "worker/app.js", "wrangler.jsonc"]);
 });
 
 test("store: due addresses, one queued scan at a time, and staleness by the address's own limit or the default", async () => {
@@ -187,25 +197,28 @@ function githubRepo(state) {
   });
 }
 
-test("git scan: the first scan copies the views, an unchanged head costs one request, a new head refetches only what changed", async () => {
+test("git scan: the first scan copies the zspace, an unchanged head costs one request, a new head refetches only what changed", async () => {
   const e = env({ GITHUB_TOKEN: "ghs_test" });
   const id = await addressId("https://github.com/o/r");
   await store.addAddress(e.DB, { id, url: "https://github.com/o/r", kind: "git" });
+  const E = ".zazzcat-com/zspace.json", entry = { zspace: 1, draft: 6, name: "R", documents: { directory: "parts" } };
+  const comp = { kind: "component", area: ".", sources: [{ path: "app.js", symbol: "x" }] };
   const state = {
-    head: "c1", tree1: [".dev/component-diagram.json", "app.js"], tree2: [".dev/component-diagram.json", ".dev/backlog.json", "app.js"], changed: ["app.js", ".dev/backlog.json"],
+    head: "c1", tree1: [E, ".zazzcat-com/parts/component.json", "app.js"], tree2: [E, ".zazzcat-com/parts/component.json", ".zazzcat-com/parts/backlog.json", "app.js"], changed: ["app.js", ".zazzcat-com/parts/backlog.json"],
     files: {
-      "c1/.dev/component-diagram.json": { kind: "component", sources: [{ path: "app.js", symbol: "x" }] },
-      "c2/.dev/component-diagram.json": { kind: "component", sources: [{ path: "app.js", symbol: "x" }] },
-      "c2/.dev/backlog.json": { kind: "backlog", entities: [] },
+      [`c1/${E}`]: entry, [`c2/${E}`]: entry,
+      "c1/.zazzcat-com/parts/component.json": comp, "c2/.zazzcat-com/parts/component.json": comp,
+      "c2/.zazzcat-com/parts/backlog.json": { kind: "backlog", area: ".", entities: [] },
     },
   };
   const f = githubRepo(state);
   const r1 = await runScan(e, { id, reason: "admin" }, { fetchImpl: f });
   assert.equal(r1.source, "repository");
   const idx1 = JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`));
-  assert.deepEqual(idx1.paths, [".dev/component-diagram.json"]);
+  assert.deepEqual(idx1.paths, ["parts/component.json", "zspace.json"].sort());
   assert.equal(idx1.head, "c1");
-  assert.ok(e.SPACE.objects.has(`space/${id}/files/.dev/component-diagram.json`));
+  assert.ok(e.SPACE.objects.has(`space/${id}/files/zspace.json`), "the entry document is at the root of the space's files");
+  assert.ok(e.SPACE.objects.has(`space/${id}/files/parts/component.json`));
   assert.equal(f.calls[0].headers.authorization, "Bearer ghs_test");
 
   const before = f.calls.length;
@@ -217,16 +230,16 @@ test("git scan: the first scan copies the views, an unchanged head costs one req
   const mark = f.calls.length;
   await runScan(e, { id, reason: "schedule" }, { fetchImpl: f });
   const raw = f.calls.slice(mark).map((c) => c.url).filter((u) => u.includes("raw.githubusercontent"));
-  assert.deepEqual(raw, ["https://raw.githubusercontent.com/o/r/c2/.dev/backlog.json"], "the unchanged view is not read again");
+  assert.deepEqual(raw, ["https://raw.githubusercontent.com/o/r/c2/.zazzcat-com/parts/backlog.json"], "the unchanged documents are not read again");
   const idx2 = JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`));
-  assert.deepEqual(idx2.paths, [".dev/backlog.json", ".dev/component-diagram.json"]);
-  assert.deepEqual(idx2.stale, [".dev/component-diagram.json"], "its cited source app.js changed");
+  assert.deepEqual(idx2.paths, ["parts/backlog.json", "parts/component.json", "zspace.json"]);
+  assert.deepEqual(idx2.stale, ["parts/component.json"], "its cited source app.js changed");
   const row = await store.address(e.DB, id);
   assert.equal(row.head, "c2");
   assert.equal(row.status, "done");
 });
 
-test("git scan: a repository without views is summarised for the AI step", async () => {
+test("git scan: a repository without a zspace is summarised for the AI step", async () => {
   const e = env();
   const id = await addressId("https://github.com/o/r");
   await store.addAddress(e.DB, { id, url: "https://github.com/o/r", kind: "git" });
@@ -253,18 +266,21 @@ test("git scan: a missing repository fails the scan and schedules a retry", asyn
   assert.ok(row.next_due_at);
 });
 
-test("web scan: a cooperating site's tree is copied, its repository crawled, other related addresses wait for the admin", async () => {
+test("web scan: a cooperating site's entry document and files are copied, its source repository crawled, other related addresses wait for the admin", async () => {
   const e = env();
   const id = await addressId("https://festi.is");
   await store.addAddress(e.DB, { id, url: "https://festi.is", kind: "web" });
+  const entry = { zspace: 1, draft: 6, name: "Festi", documents: [{ file: "component.json" }], related: [{ location: "https://github.com/festi/site", relation: "source" }, { location: "https://n1.is", relation: "subsidiary" }] };
   const f = fakeFetch({
     "https://festi.is/robots.txt": { body: "User-agent: *\nAllow: /" },
-    "https://festi.is/.well-known/cyberspace.json": { body: { cyberspace: 1, name: "Festi", tree: { base: "/cs/", files: ["component-diagram.json"] }, repository: "https://github.com/festi/site", related: [{ url: "https://n1.is", relation: "subsidiary" }] } },
-    "https://festi.is/cs/component-diagram.json": { body: { kind: "component" } },
+    "https://festi.is/.well-known/zazzcat-com/zspace.json": { body: entry },
+    "https://festi.is/.well-known/zazzcat-com/component.json": { body: { kind: "component", area: "." } },
   });
   const r = await runScan(e, { id, reason: "admin" }, { fetchImpl: f });
   assert.equal(r.source, "well-known");
-  assert.ok(e.SPACE.objects.has(`space/${id}/files/component-diagram.json`));
+  assert.ok(e.SPACE.objects.has(`space/${id}/files/component.json`));
+  assert.deepEqual(JSON.parse(e.SPACE.objects.get(`space/${id}/files/zspace.json`)), entry);
+  assert.deepEqual(JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`)).paths, ["zspace.json", "component.json"]);
   const all = await store.addresses(e.DB);
   const repo = all.find((a) => a.url === "https://github.com/festi/site"), n1 = all.find((a) => a.url === "https://n1.is");
   assert.equal(repo.enabled, 1);

@@ -4,21 +4,21 @@
   "entities": [
     {
       "id": "well-known",
-      "title": "/.well-known/cyberspace.json",
-      "summary": "What a cooperating website may publish, and what the crawler does with it.",
+      "title": "/.well-known/zazzcat-com/zspace.json",
+      "summary": "The entry document a cooperating website may publish, and what the crawler does with it.",
       "contractType": "file-format",
       "consumers": [
         "websites (.#actor/website)"
       ],
       "guarantees": [
-        "cyberspace: 1 is required; a file without it is ignored and the site is read as if it had none.",
-        "A file with neither repository nor tree still counts: its related addresses and noAi sections apply while the crawler infers the site's views.",
-        "tree.files are paths ending in .json without .., at most 500; tree.base may be relative to the site.",
-        "repository must be on github.com or gitlab.com over https; it is added and crawled.",
-        "related addresses, at most 50, are added disabled until the admin allows them.",
+        "zspace: 1 and the draft the crawler reads (6) are required; a document that has neither is ignored, with the reason kept as declarationError, and the site is read as if it had none.",
+        "An entry document with no documents still counts: its related addresses and noAi sections apply while the crawler infers the site's views.",
+        "Documents are embedded or named by `file` (a path from the entry document, at most 500, never outside its directory); a website cannot be listed, so a `directory` is refused.",
+        "A related address with the relation `source` that is a repository on github.com or gitlab.com over https is added and crawled.",
+        "Other related addresses, at most 50, are added disabled until the admin allows them; a related zspace named by `#name` is not followed.",
         "noAi paths are never sent to a model."
       ],
-      "compatibility": "The version field lets a later version change the format; the crawler ignores fields it doesn't know.",
+      "compatibility": "A draft the crawler does not know is refused, not guessed at; the crawler ignores fields it does not know.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -26,8 +26,8 @@
           "symbol": "readDeclaration"
         },
         {
-          "path": "docs/cyberspace-protocol.md",
-          "symbol": "The file"
+          "path": "docs/standard/companion-reading.md",
+          "symbol": "Loading"
         }
       ]
     },
@@ -41,11 +41,11 @@
         "the AI step (backlog ai-step)"
       ],
       "guarantees": [
-        "kind, url, id, source (well-known, repository or inferred), label, paths (views under files/), changed, needsAi, scannedAt, reason and requests are always there.",
-        "git: ref, head, stale (views whose cited sources changed) and truncated.",
-        "web: continueFrom while a scan is unfinished; declarationError when a well-known file was rejected; repository, related and noAi for a cooperating site."
+        "kind, url, id, source (well-known, repository or inferred), label, paths (the entry document, zspace.json, and the documents it names, all under files/), changed, needsAi, scannedAt, reason and requests are always there.",
+        "git: ref, head, entryAt (where the entry document was), stale (documents whose cited sources changed) and truncated.",
+        "web: continueFrom while a scan is unfinished; declarationError when an entry document was rejected; repository, related and noAi for a cooperating site."
       ],
-      "compatibility": "Fields are only added. A view's path is its repository path (or tree path), so the explorer reads files/ as it reads a repository.",
+      "compatibility": "Fields are only added. Whatever the source, files/ holds a zspace: the entry document at its root and the documents at the paths it names, so the explorer reads it as it reads a repository.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

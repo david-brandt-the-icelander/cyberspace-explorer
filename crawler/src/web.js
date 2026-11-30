@@ -1,9 +1,10 @@
-// Websites: what a cooperating site declares at /.well-known/cyberspace.json, or else what can be read from its robots.txt,
+// Websites: what a cooperating site declares at /.well-known/zazzcat-com/zspace.json, or else what can be read from its robots.txt,
 // sitemaps, pages, DNS and registration, gathered for the AI step.
 
 import { WELL_KNOWN, readDeclaration, noAi, givesViews } from "./wellknown.js";
 import { readPage, readSitemap, sectionOf } from "./html.js";
 import { putJson, getJson } from "./store.js";
+import { ENTRY } from "./zspace.js";
 import { BudgetSpent } from "./fetcher.js";
 
 const MAX_SITEMAPS = 20, SAMPLES_PER_SECTION = 3, MAX_SECTIONS = 120;
@@ -137,34 +138,32 @@ export async function scanWeb({ fetcher, bucket, id, url: origin, prev, from = 0
   };
   await putJson(bucket, raw + "site.json", site);
   return {
-    kind: "web", url: origin, source: "inferred", paths: prev?.source === "inferred" ? prev.paths ?? [] : [],
+    kind: "web", url: origin, source: "inferred", paths: prev?.paths ?? [],
     label: partial?.name ?? frontPage?.title?.slice(0, 80) ?? host, changed: changedPages, needsAi: changedPages > 0 || (prev?.needsAi ?? 0) ? 1 : 0,
     continueFrom, declarationError, name: partial?.name ?? null, noAi: partial?.noAi ?? [], related: related.filter(Boolean),
   };
 }
 
-/** A cooperating site: its declared views are copied, its repository and related addresses are added for the crawler. */
+/** A cooperating site: its entry document and the files it names are kept, its source repository and related addresses are added for the crawler. */
 async function declared({ fetcher, bucket, id, origin, prev, decl, addRelated, changed }) {
   const prefix = `space/${id}/files/`;
-  let paths = [], files = 0;
-  if (decl.tree) {
-    for (const f of decl.tree.files) {
-      const r = await fetcher.get(decl.tree.base + f);
-      if (r.status !== 200) continue;
-      try { JSON.parse(r.text); } catch { continue; }
-      if (r.changed || !prev?.paths?.includes(f)) { await bucket.put(prefix + f, r.text, { httpMetadata: { contentType: "application/json" } }); files++; }
-      paths.push(f);
-    }
-    for (const p of prev?.paths ?? []) if (!paths.includes(p)) { await bucket.delete(prefix + p); files++; }
+  const entryUrl = origin + WELL_KNOWN;
+  const paths = [];
+  let files = 0;
+  for (const f of decl.documents.files) {
+    const r = await fetcher.get(new URL(f, entryUrl).href);
+    if (r.status !== 200) continue;
+    try { JSON.parse(r.text); } catch { continue; }
+    if (r.changed || !prev?.paths?.includes(f)) { await bucket.put(prefix + f, r.text, { httpMetadata: { contentType: "application/json" } }); files++; }
+    paths.push(f);
   }
-  const related = [];
-  if (addRelated) {
-    if (decl.repository) related.push(await addRelated(decl.repository, "repository", true));
-    for (const r of decl.related) related.push(await addRelated(r.url, r.relation, false));
-  }
+  await bucket.put(prefix + ENTRY, JSON.stringify(decl.entry), { httpMetadata: { contentType: "application/json" } });
+  for (const p of prev?.paths ?? []) if (p !== ENTRY && !paths.includes(p)) { await bucket.delete(prefix + p); files++; }
+  const related = [], repository = decl.related.find((r) => r.relation === "source" && /^https:\/\/(github|gitlab)\.com\/[^/]+\/[^/]+/.test(r.url))?.url ?? null;
+  if (addRelated) for (const r of decl.related) related.push(await addRelated(r.url, r.relation, r.url === repository));
   return {
-    kind: "web", url: origin, source: "well-known", label: decl.name, paths, changed: files + (changed ? 1 : 0), needsAi: 0,
-    repository: decl.repository, related: related.filter(Boolean), noAi: decl.noAi,
+    kind: "web", url: origin, source: "well-known", label: decl.name, paths: [ENTRY, ...paths], changed: files + (changed ? 1 : 0), needsAi: 0,
+    repository, related: related.filter(Boolean), noAi: decl.noAi,
   };
 }
 

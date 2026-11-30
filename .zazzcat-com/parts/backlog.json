@@ -443,46 +443,6 @@
           "relation": "documents"
         }
       ]
-    },
-    {
-      "id": "zspace-crawler-reads-zspace",
-      "title": "The crawler reads and writes a zspace",
-      "type": "feature",
-      "status": "proposed",
-      "priority": "high",
-      "summary": "The crawler finds a repository's or website's entry document at its default place, and its AI step writes documents of the standard.",
-      "details": "A reader needs a way to fetch a file by address, a JSON parser, a way to list a directory (the directory form only), the one draft it supports, and safe Markdown; it needs no schema and no file of the system ([what a reader needs](docs/standard/companion-reading.md#what-a-reader-needs)). For the crawler: `viewPaths` in `crawler/src/git.js` lists the entry document and the documents it names or holds; `readDeclaration` in `crawler/src/wellknown.js` reads `/.well-known/zazzcat-com/zspace.json` (`zspace`, `draft`, `name`, `related`, `noAi`, `documents`, with `related` entries by location or by `#name`); the AI step (`crawler/src/views.js`) writes documents with an `area` and an `id`, and the space it serves (`/api/space`) is a zspace. The page already reads a space's files as a zspace: for an address the crawler explores it looks for the entry document `zspace.json` at the root of the space's files, so until the crawler writes one, a website cannot be shown.",
-      "acceptanceCriteria": [
-        "A repository is read by its history, only the documents that changed",
-        "A website that publishes the entry document is shown as it describes itself",
-        "Everything the crawler writes passes `cyberspace-generator validate`"
-      ],
-      "origin": {
-        "kind": "conversation",
-        "by": "owner",
-        "date": "2026-11-30"
-      },
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "crawler/src/git.js",
-          "symbol": "viewPaths"
-        },
-        {
-          "path": "crawler/src/wellknown.js",
-          "symbol": "readDeclaration"
-        },
-        {
-          "path": "crawler/src/views.js",
-          "symbol": "siteViews"
-        }
-      ],
-      "relationships": [
-        {
-          "relation": "documents",
-          "path": "docs/standard/companion-reading.md"
-        }
-      ]
     }
   ]
 }

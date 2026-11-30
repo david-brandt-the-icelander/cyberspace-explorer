@@ -52,13 +52,13 @@
     {
       "id": "git",
       "name": "Git source",
-      "responsibility": "Reads a repository's head; when it moved, asks the compare API what changed and rereads only those views, marking views whose cited sources changed as stale. Summarises a repository without views for the AI step.",
+      "responsibility": "Reads a repository's head; when it moved, asks the compare API what changed and rereads only the entry document and the documents that changed, marking documents whose cited sources changed as stale. Summarises a repository without a zspace for the AI step.",
       "area": "crawler/src"
     },
     {
       "id": "web",
       "name": "Web source",
-      "responsibility": "Reads /.well-known/cyberspace.json first; otherwise robots.txt, sitemaps, the front page, a sample of each section, DNS and RDAP, kept for the AI step.",
+      "responsibility": "Reads /.well-known/zazzcat-com/zspace.json first; otherwise robots.txt, sitemaps, the front page, a sample of each section, DNS and RDAP, kept for the AI step.",
       "area": "crawler/src"
     },
     {
@@ -69,8 +69,8 @@
     },
     {
       "id": "views",
-      "name": "View writer",
-      "responsibility": "Writes the component and deployment diagrams and the folder records from the readings and the collected facts, so they always follow the skills.",
+      "name": "Document writer",
+      "responsibility": "Writes the component and deployment diagrams and the area records, with the entry document that names them, from the readings and the collected facts.",
       "area": "crawler/src"
     },
     {

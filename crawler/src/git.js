@@ -2,9 +2,8 @@
 
 import { gitParts } from "./address.js";
 import { putJson, getJson } from "./store.js";
+import { ENTRY, REPO_ENTRY, documentsOf } from "./zspace.js";
 
-const VIEW = /(^|\/)\.dev\/[^/]+\.json$/;
-const TREE = /^\.cyberspace-explorer\/.+\.json$/;
 const KEY_FILES = /^(readme(\.[a-z]+)?|package\.json|cargo\.toml|go\.mod|pyproject\.toml|setup\.py|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj|dockerfile|docker-compose\.ya?ml|wrangler\.(toml|jsonc?)|agents\.md|claude\.md|\.github\/workflows\/[^/]+\.ya?ml)$/i;
 const MAX_KEY_FILES = 25, MAX_KEY_BYTES = 60_000, MAX_COMPARE = 300;
 
@@ -51,27 +50,48 @@ function api(parts, token) {
   };
 }
 
-/** The repository paths that are views, inside the address's folder: the .cyberspace-explorer tree when there is one, otherwise every .dev file. */
-export function viewPaths(paths, folder = "") {
-  const inside = (p) => !folder || p === folder || p.startsWith(folder + "/");
-  const tree = paths.filter((p) => TREE.test(p));
-  return (tree.length ? tree : paths.filter((p) => VIEW.test(p) && inside(p))).sort();
+/** Joins a folder and a relative path, resolving "." and ".."; null when it leaves the repository. */
+function joined(base, rel) {
+  const out = base ? base.split("/") : [];
+  for (const seg of rel.split("/")) {
+    if (seg === "" || seg === ".") continue;
+    if (seg === "..") { if (!out.length) return null; out.pop(); } else out.push(seg);
+  }
+  return out.join("/");
 }
 
-/** The repository files a view cites as its sources. */
-export function citedPaths(view) {
+/** Where a repository's entry document is: in the address's folder when it has one there, otherwise at the root. Null when there is none. */
+export function entryPath(paths, folder = "") {
+  const have = new Set(paths);
+  for (const base of folder ? [folder, ""] : [""]) {
+    const p = base ? `${base}/${REPO_ENTRY}` : REPO_ENTRY;
+    if (have.has(p)) return p;
+  }
+  return null;
+}
+
+/** The repository paths of the documents an entry document names: its files, and every .json file below its directory. Sorted. */
+export function documentPaths(paths, entryAt, entry) {
+  const base = entryAt.slice(0, entryAt.length - ENTRY.length).replace(/\/$/, "");
+  const have = new Set(paths);
+  const { files, directory } = documentsOf(entry);
+  const out = new Set(files.map((f) => joined(base, f)).filter((p) => p && have.has(p) && p !== entryAt));
+  if (directory) {
+    const dir = joined(base, directory);
+    if (dir != null) for (const p of paths) if (p.startsWith(dir ? dir + "/" : "") && p.endsWith(".json") && p !== entryAt) out.add(p);
+  }
+  return [...out].sort();
+}
+
+/** The repository files a document cites as its sources. */
+export function citedPaths(doc) {
   const out = new Set();
-  const walk = (v) => {
-    if (Array.isArray(v)) v.forEach(walk);
-    else if (v && typeof v === "object") {
-      if (typeof v.path === "string") out.add(v.path);
-      if (typeof v.source === "string" && !/^https?:/.test(v.source)) out.add(v.source);
-      Object.values(v).forEach(walk);
-    }
+  const walk = (v, key) => {
+    if (Array.isArray(v)) v.forEach((e) => walk(e, key));
+    else if (v && typeof v === "object") for (const [k, e] of Object.entries(v)) walk(e, k);
+    else if (typeof v === "string" && (key === "path" || key === "source") && !/^[a-z][a-z0-9+.-]*:/i.test(v) && v !== "/") out.add(v.replace(/^\//, ""));
   };
-  walk(view.sources ?? []);
-  walk(view.artifacts ?? []);
-  walk(view.entities ?? []);
+  walk(doc);
   return [...out];
 }
 
@@ -90,8 +110,8 @@ export function layout(paths) {
 }
 
 /**
- * Scans a repository. `prev` is the last index written for it, or null. Writes changed view files under space/<id>/files/,
- * or, when the repository has no views, a summary under space/<id>/raw/repo.json for the AI step. Returns the new index.
+ * Scans a repository. `prev` is the last index written for it, or null. Writes the entry document (as zspace.json) and the documents it names, when changed, under space/<id>/files/,
+ * or, when the repository has no zspace, a summary under space/<id>/raw/repo.json for the AI step. Returns the new index.
  */
 export async function scanGit({ fetcher, bucket, id, url, prev, tokens = {} }) {
   const parts = gitParts(url);
@@ -113,27 +133,41 @@ export async function scanGit({ fetcher, bucket, id, url, prev, tokens = {} }) {
     if (cmp.status === 200) changedPaths = A.changed(cmp.data);
   }
   const changedSet = changedPaths ? new Set(changedPaths) : null;
-  const views = viewPaths(paths, parts.folder);
   const prefix = `space/${id}/files/`;
-  let changed = 0;
-  for (const p of views) {
-    if (changedSet && !changedSet.has(p) && prev?.paths?.includes(p)) continue;
-    const r = await fetchText(A.raw(head, p));
-    if (r.status === 200) { await bucket.put(prefix + p, r.text, { httpMetadata: { contentType: "application/json" } }); changed++; }
-  }
-  for (const p of prev?.paths ?? []) if (!views.includes(p)) { await bucket.delete(prefix + p); changed++; }
+  const put = (key, text) => bucket.put(prefix + key, text, { httpMetadata: { contentType: "application/json" } });
 
-  // Views whose cited sources changed since the last scan, for the explorer to mark and the AI step to look at.
-  const stale = [];
-  if (changedSet) {
-    for (const p of views) {
-      const view = await getJson(bucket, prefix + p).catch(() => null);
-      if (view && citedPaths(view).some((c) => changedSet.has(c))) stale.push(p);
-    }
+  // The entry document, and the documents it names: kept under their place from the entry document, the entry itself as zspace.json.
+  const entryAt = entryPath(paths, parts.folder);
+  const docs = new Map(); // key in the space's files -> the document, for those read now
+  let entry = null, keys = [], changed = 0;
+  if (entryAt) {
+    const base = entryAt.slice(0, entryAt.length - ENTRY.length);
+    const same = prev?.entryAt === entryAt;
+    const fresh = (p, key) => !(same && changedSet && !changedSet.has(p) && prev?.paths?.includes(key));
+    if (fresh(entryAt, ENTRY)) { const r = await fetchText(A.raw(head, entryAt)); if (r.status === 200) { try { entry = JSON.parse(r.text); await put(ENTRY, r.text); changed++; } catch { /* not JSON: treated as none */ } } }
+    else entry = await getJson(bucket, prefix + ENTRY);
+    if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+      docs.set(ENTRY, entry);
+      const named = documentPaths(paths, entryAt, entry);
+      keys = named.map((p) => p.slice(base.length));
+      for (const [i, p] of named.entries()) {
+        let text = null;
+        if (fresh(p, keys[i])) { const r = await fetchText(A.raw(head, p)); if (r.status === 200) { text = r.text; await put(keys[i], text); changed++; } }
+        else text = await bucket.get(prefix + keys[i]).then((o) => o?.text());
+        try { if (text != null) docs.set(keys[i], JSON.parse(text)); } catch { /* a document that is not JSON is the checker's to report */ }
+      }
+    } else entry = null;
   }
+  const kept = new Set(entry ? [ENTRY, ...keys] : []);
+  for (const p of prev?.paths ?? []) if (!kept.has(p)) { await bucket.delete(prefix + p); changed++; }
+  const views = entry ? [ENTRY, ...keys].sort() : [];
+
+  // Documents whose cited sources changed since the last scan, for the explorer to mark and the AI step to look at.
+  const stale = [];
+  if (changedSet) for (const [key, doc] of docs) if (citedPaths(doc).some((c) => changedSet.has(c))) stale.push(key);
 
   let needsAi = 0;
-  if (!views.length) {
+  if (!entry) {
     const before = (await getJson(bucket, `space/${id}/raw/repo.json`)) ?? { files: {} };
     const keys = paths.filter((p) => KEY_FILES.test(p) || (KEY_FILES.test(p.split("/").at(-1)) && p.split("/").length <= 2)).slice(0, MAX_KEY_FILES);
     const files = {};
@@ -150,5 +184,5 @@ export async function scanGit({ fetcher, bucket, id, url, prev, tokens = {} }) {
     changed = changedPaths ? changedPaths.length : paths.length;
   }
 
-  return { kind: "git", url, ref, head, source: views.length ? "repository" : "inferred", paths: views, stale, truncated, changed, needsAi, label: `${parts.owner}/${parts.repo}` };
+  return { kind: "git", url, ref, head, source: entry ? "repository" : "inferred", entryAt: entry ? entryAt : null, paths: views, stale, truncated, changed, needsAi, label: `${parts.owner}/${parts.repo}` };
 }

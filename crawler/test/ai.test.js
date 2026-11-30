@@ -54,29 +54,21 @@ async function seedSite(e, id, { noAi = [] } = {}) {
   await store.addAddress(e.DB, { id, url: "https://shop.is", kind: "web" });
 }
 
-/** A view the crawler writes, as a document of the zspace standard: its folder is its area, and a component's folder is its area. */
-function asDocument(doc) {
-  const { $schema, folder, ...rest } = doc;
-  const out = { ...rest, area: folder === "" || folder == null ? "." : folder };
-  if (out.components) out.components = out.components.map(({ folder: f, ...c }) => (f === undefined ? c : { ...c, area: f }));
-  return out;
-}
-
-/** Validates a view, as a document, against the standard's schema with Python's jsonschema, when it is installed. */
-function validates(doc) {
+/** Validates a document the crawler writes against the standard's schema with Python's jsonschema, when it is installed; the entry document against the entry schema. */
+function validates(doc, schema = "document.schema.json") {
   const dir = mkdtempSync(join(tmpdir(), "view-"));
-  writeFileSync(join(dir, "v.json"), JSON.stringify(asDocument(doc)));
+  writeFileSync(join(dir, "v.json"), JSON.stringify(doc));
   const standard = new URL("../../docs/standard/", import.meta.url).pathname;
   const check = [
     "import json,sys",
     "from jsonschema import Draft202012Validator",
     "from referencing import Registry, Resource",
-    "d=sys.argv[2]; e=json.load(open(d+'zspace.schema.json')); x=json.load(open(d+'document.schema.json'))",
+    "d=sys.argv[2]; e=json.load(open(d+'zspace.schema.json')); x=json.load(open(d+'document.schema.json')); t=json.load(open(d+sys.argv[3]))",
     "r=Registry().with_resources([(e['$id'],Resource.from_contents(e)),(x['$id'],Resource.from_contents(x))])",
-    "Draft202012Validator(x,registry=r).validate(json.load(open(sys.argv[1])))",
+    "Draft202012Validator(t,registry=r).validate(json.load(open(sys.argv[1])))",
   ].join("\n");
   try {
-    execFileSync("python3", ["-I", "-c", check, join(dir, "v.json"), standard], { stdio: "pipe" });
+    execFileSync("python3", ["-I", "-c", check, join(dir, "v.json"), standard, schema], { stdio: "pipe" });
     return true;
   } catch (e) {
     if (/No module named '(jsonschema|referencing)'/.test(String(e.stderr))) return "skipped";
@@ -113,15 +105,19 @@ test("AI step on a website: each section read once, noAi never sent, a refusal s
   assert.equal(asker.asked.find((a) => a.sectionPath === "/vorur").pages[0].text, "Góð vara", "menus are cut");
   assert.equal(r.declined, 1);
   const idx = JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`));
-  assert.deepEqual(idx.paths, ["component-diagram.json", "deployment-diagram.json", "folder.json", "vorur/folder.json"]);
+  assert.deepEqual(idx.paths, ["area.json", "component.json", "deployment.json", "vorur/area.json", "zspace.json"]);
+  const entry = JSON.parse(e.SPACE.objects.get(`space/${id}/files/zspace.json`));
+  assert.deepEqual(entry.documents.map((d) => d.file), ["area.json", "component.json", "deployment.json", "vorur/area.json"]);
+  assert.deepEqual([entry.zspace, entry.draft, entry.name, entry.noAi], [1, 6, "Shop", ["/minar-sidur"]]);
+  assert.notEqual(validates(entry, "zspace.schema.json"), false);
   assert.equal(idx.needsAi, 0);
   assert.equal((await store.address(e.DB, id)).needs_ai, 0);
-  const folder = JSON.parse(e.SPACE.objects.get(`space/${id}/files/vorur/folder.json`)).entities[0];
-  assert.equal(folder.function, "catalog");
-  assert.equal(folder.family, "commerce");
-  assert.deepEqual(folder.audience, ["consumers"], "values outside the scheme are dropped");
-  assert.deepEqual(folder.topics, ["gift-ideas", "a", "b", "c", "d"], "tags tidied, deduplicated, at most five");
-  const comp = JSON.parse(e.SPACE.objects.get(`space/${id}/files/component-diagram.json`));
+  const folder = JSON.parse(e.SPACE.objects.get(`space/${id}/files/vorur/area.json`)).entities[0];
+  assert.equal(folder["x-zazzcat.com-function"], "catalog");
+  assert.equal(folder["x-zazzcat.com-family"], "commerce");
+  assert.deepEqual(folder["x-zazzcat.com-audience"], ["consumers"], "values outside the scheme are dropped");
+  assert.deepEqual(folder["x-zazzcat.com-topics"], ["gift-ideas", "a", "b", "c", "d"], "tags tidied, deduplicated, at most five");
+  const comp = JSON.parse(e.SPACE.objects.get(`space/${id}/files/component.json`));
   assert.ok(comp.components.some((c) => c.id === "zone-commerce"));
   assert.ok(comp.components.some((c) => c.name === "DatoCMS" && c.external));
   assert.ok(comp.relationships.some((x) => x.from === "section-vorur" && x.to === "ext-datocms"));
@@ -130,17 +126,18 @@ test("AI step on a website: each section read once, noAi never sent, a refusal s
   const r2 = await runAi(e, id, { asker: again });
   assert.deepEqual(again.asked.map((a) => a.sectionPath), ["/frettir"], "only the section without a reading is asked again");
   assert.equal(r2.reused, 2);
-  assert.ok(JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`)).paths.includes("frettir/folder.json"));
+  assert.ok(JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`)).paths.includes("frettir/area.json"));
 });
 
 test("AI step: the views it writes are documents of the zspace standard", async () => {
   const site = { origin: "https://shop.is", observedAt: "2026-11-19", sitemap: { urls: 3 }, sections: { vorur: { urls: 3, samples: ["/vorur/a"], read: [] } }, dns: { NS: ["ns1.t.is"], MX: ["10 mx.example.com"] } };
   const files = siteViews({ site, classes: { vorur: { ...reading("catalog"), family: "commerce", evidence: "pages" } }, pages: [{ url: "https://shop.is/vorur/a", loads: { "d.cloudfront.net": ["image"] } }], label: "Shop", front: null });
-  assert.notEqual(validates(files["component-diagram.json"]), false);
-  assert.notEqual(validates(files["deployment-diagram.json"]), false);
+  assert.deepEqual(Object.keys(files).sort(), ["area.json", "component.json", "deployment.json", "vorur/area.json"]);
+  for (const doc of Object.values(files)) assert.notEqual(validates(doc), false);
   const repo = repoViews({ repo: { url: "https://github.com/o/r", head: "abc1234", layout: { src: {}, "src/api": {} } }, data: { summary: "A service.", components: [{ id: "api", name: "API", folder: "src/api", responsibility: "Serves." }, { id: "ghost", name: "Ghost", folder: "nowhere", responsibility: "Made up." }], externals: [{ id: "pg", name: "PostgreSQL", responsibility: "Stores." }], relationships: [{ from: "api", to: "pg", description: "Queries." }, { from: "ghost", to: "pg", description: "x" }] }, label: "o/r" });
-  const c = repo["component-diagram.json"];
+  const c = repo["component.json"];
   assert.deepEqual(c.components.map((x) => x.id), ["api", "ext-pg"], "a folder that doesn't exist is dropped");
+  assert.deepEqual(Object.keys(repo).sort(), ["area.json", "component.json"]);
   assert.deepEqual(c.relationships, [{ from: "api", to: "ext-pg", kind: "depends-on", description: "Queries." }]);
   assert.notEqual(validates(c), false);
   assert.equal(providerOf("dxyz.cloudfront.net"), "Amazon Web Services");
@@ -162,8 +159,8 @@ test("AI step on a repository without views, and a scan that queues it only when
   assert.deepEqual(e.SCANS.sent.at(-1).body, { id, reason: "ai" });
   const asker = fakeAsker({ repo: { summary: "R does things.", components: [{ id: "src", name: "Source", folder: "src", responsibility: "The code." }], externals: [], relationships: [] } });
   const r = await runScan(e, { id, reason: "ai" }, { asker });
-  assert.equal(r.files, 2);
-  assert.equal(JSON.parse(e.SPACE.objects.get(`space/${id}/files/folder.json`)).entities[0].summary, "R does things.");
+  assert.equal(r.files, 3);
+  assert.equal(JSON.parse(e.SPACE.objects.get(`space/${id}/files/area.json`)).entities[0].summary, "R does things.");
 
   const off = env({ ANTHROPIC_API_KEY: "sk-test" });
   await store.addAddress(off.DB, { id, url: "https://github.com/o/r", kind: "git" });
