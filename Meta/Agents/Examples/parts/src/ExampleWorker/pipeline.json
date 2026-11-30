@@ -6,13 +6,12 @@
     {
       "id": "pull-request",
       "title": "On a pull request",
-      "summary": "Build, test and validate the .dev files.",
+      "summary": "Build, test and check the zspace.",
       "trigger": "A pull request to main",
       "checks": [
         "Build",
         "Unit tests",
-        "validate_diagrams.py",
-        "validate_knowledge.py"
+        "check.py on the zspace"
       ],
       "blocks": "merge",
       "duration": "about four minutes"
