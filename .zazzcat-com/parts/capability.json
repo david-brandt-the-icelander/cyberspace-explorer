@@ -1,7 +1,7 @@
 {
   "kind": "capability",
-  "title": "What the browser can do",
-  "description": "The browser's capabilities, each with the entrypoints that reach it and who may use them.",
+  "title": "What the page can do",
+  "description": "The page's capabilities, each with the entrypoints that reach it and who may use them.",
   "sources": [
     {
       "path": "index.html",
@@ -19,8 +19,8 @@
   "entities": [
     {
       "id": "read-repository",
-      "name": "Read a repository's zspace from a browser",
-      "description": "Lists and reads a GitHub or GitLab repository's zspace from the reader's browser, straight from the host or, for a reader signed in with GitHub, through the Worker.",
+      "name": "Read a zspace",
+      "description": "Finds and reads the zspace at the place an address names: a GitHub or GitLab repository's, from the reader's browser (straight from the host or, for a reader signed in with GitHub, through the Worker); a website's the crawler has collected, through the Worker; or a host page's workspace.",
       "sources": [
         {
           "path": "index.html",
@@ -37,9 +37,17 @@
         {
           "path": "index.html",
           "symbol": "githubApi"
+        },
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "local"
         }
       ],
-      "responsibility": "Turns an address into the repository's views and knowledge files, by folder, with the reader's token where one is needed, and says what it could not read.",
+      "responsibility": "Turns an address into the zspace's documents, by area: finds the entry document, checks it is zspace 1, draft 6, reads the documents it holds in whichever form, with the reader's token where one is needed, and says what it could not read or skipped.",
       "operations": [
         {
           "path": "index.html",
@@ -52,17 +60,24 @@
         {
           "path": "index.html",
           "symbol": "showSignIn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workspace"
         }
       ],
       "access": [
         "Anyone who can open the page; the repository's host decides what they may read.",
-        "A signed-in reader reads GitHub with their own account, through the Worker; anyone else with their pasted token, or with none."
-      ]
+        "A signed-in reader reads GitHub with their own account, through the Worker; anyone else with their pasted token, or with none.",
+        "A website only on cyberspace-explorer.com, and only one the crawler explores.",
+        "A workspace: whoever runs the host page that hands it over, with no token."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "show-repository",
       "name": "Show views and knowledge",
-      "description": "Draws and writes out what the files say, and makes every place in it addressable.",
+      "description": "Draws and writes out what the documents say, and makes every place in them addressable.",
       "sources": [
         {
           "path": "index.html",
@@ -81,7 +96,7 @@
           "symbol": "recordCard"
         }
       ],
-      "responsibility": "Shows each folder's views and knowledge files, lets the reader move through them by the tree, the drawings and the links, and gives each folder, part, view and record its own address.",
+      "responsibility": "Shows each area's views and knowledge documents, lets the reader move through them by the tree, the drawings, the references and the links, and gives each area, part, view and record its own address.",
       "operations": [
         {
           "path": "index.html",
@@ -97,13 +112,14 @@
         }
       ],
       "access": [
-        "Anyone who has opened a repository in the page."
-      ]
+        "Anyone who has opened a zspace in the page."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "fly-through",
-      "name": "Fly through a repository in 3D",
-      "description": "Shows the views and knowledge files of a repository as a scene to fly through and walk in.",
+      "name": "Fly through a zspace in 3D",
+      "description": "Shows a zspace's views and knowledge documents as a scene to fly through and walk in.",
       "sources": [
         {
           "path": "index.html",
@@ -118,7 +134,7 @@
           "symbol": "spaceRig"
         }
       ],
-      "responsibility": "Stands each folder as a tower of its views, each drawn view as a city on its flat layout, a city's street to walk in, and the repository's folders as a skyline; selects a part as Flat does, into the same inspector; and keeps the mode, the scene and the part in the address, so that the switch, a link, Back and Forward land on the same place.",
+      "responsibility": "Stands each area as a tower of its documents, each drawn view as a city on its flat layout, a city's street to walk in, and the zspace's areas as a skyline; selects a part as Flat does, into the same inspector; and keeps the mode, the scene and the part in the address, so that the switch, a link, Back and Forward land on the same place.",
       "operations": [
         {
           "path": "index.html",
@@ -134,8 +150,9 @@
         }
       ],
       "access": [
-        "Anyone who has opened a repository in the page, in a browser with WebGL 2."
-      ]
+        "Anyone who has opened a zspace in the page, in a browser with WebGL 2."
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "keep-tokens",
@@ -164,7 +181,8 @@
       ],
       "access": [
         "The reader, in their own browser; the page has no accounts of its own."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
@@ -179,6 +197,10 @@
     {
       "ref": "worker#capability",
       "relationship": "The Worker's sign-in and door to GitHub, which a signed-in reader's reads go through."
+    },
+    {
+      "ref": "vscode#component",
+      "relationship": "The extension that hands the page a workspace to read."
     }
   ]
 }

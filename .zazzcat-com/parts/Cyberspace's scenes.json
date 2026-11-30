@@ -1,8 +1,8 @@
 {
   "kind": "state",
   "id": "Cyberspace's scenes",
-  "title": "Flat, the skyline, the folder tower, the city and the street",
-  "description": "Which of its ways in the page shows, and how the reader moves between them: Flat, Cyberspace's folder tower, its city and the city's street, and the flat view a ~space address gets where Cyberspace can't run. The address decides it: route() reads its last segment, and every move here either changes the address (a new history entry, so Back and Forward retrace it) or replaces the entry (a selection, a floor slid back, walking). A repository with several folders has a skyline above the folder towers. The views a city stands beside the one in the address (its layers) are not in the address: they last while the reader stays in that folder's city and its street. A dock at the left edge brings any drawn view of the folder over the scene, and its parts lead there through a warp.",
+  "title": "Flat, the skyline, the area tower, the city and the street",
+  "description": "Which of its ways in the page shows, and how the reader moves between them: Flat, Cyberspace's area tower, its city and the city's street, and the flat view a ~space address gets where Cyberspace can't run. The address decides it: route() reads its last segment, and every move here either changes the address (a new history entry, so Back and Forward retrace it) or replaces the entry (a selection, a floor slid back, walking). A zspace with several areas has a skyline above the area towers. The views a city stands beside the one in the address (its layers) are not in the address: they last while the reader stays in that area's city and its street. A dock at the left edge brings any drawn view of the area over the scene, and its parts lead there through a warp.",
   "sources": [
     {
       "path": "index.html",
@@ -178,23 +178,23 @@
   "states": [
     {
       "id": "flat",
-      "description": "The flat page: the folder column, and the folder's drawings, cards and tables. The address has no ~space segment."
+      "description": "The flat page: the area column, and the area's drawings, cards and tables. The address has no ~space segment."
     },
     {
       "id": "skyline",
-      "description": "Cyberspace's skyline (#<folder>|~space:skyline), above the folder towers of a repository with several folders: every folder a building on a radial tree round the root, a floor plate per view in its kind's colour, dashed lines to the folder it is in. The address folder's building is lit and ringed and the camera is aimed at it; the folder card on the right is its tower's, with what the repository holds and Enter <its title>. A building under the pointer, or focused with Tab, lights and shows the hover card. Walk is off, and Esc does nothing: the skyline is the top. The status line says how many folders have views; its hint, Drag to orbit · click a building to enter it."
+      "description": "Cyberspace's skyline (#<area>|~space:skyline), above the area towers of a zspace with several areas: every area a building on a radial tree round the root, a floor plate per view in its kind's colour, dashed lines to the folder it is in. The address folder's building is lit and ringed and the camera is aimed at it; the folder card on the right is its tower's, with what the repository holds and Enter <its title>. A building under the pointer, or focused with Tab, lights and shows the hover card. Walk is off, and Esc does nothing: the skyline is the top. The status line says how many folders have views; its hint, Drag to orbit · click a building to enter it."
     },
     {
       "id": "tower",
-      "description": "Cyberspace's folder tower: the address folder as a stack of glass floors, one per document, drawn at the bottom, then written, then knowledge, with labels and group brackets on the left, the folder's card and the pulled-out floor's card on the right. One drawn floor at a time is pulled out to the right with its city standing on it, small; the address names it (#<folder>|view:<file>|~space), or names none (#<folder>|~space, the first drawn view). A written or knowledge floor's inspector can be open in place of the cards. The status line says how many floors the tower has; its hint, Scroll to climb · click a floor to pull it out."
+      "description": "Cyberspace's area tower: the address area as a stack of glass floors, one per document, drawn at the bottom, then written, then knowledge, with labels and group brackets on the left, the folder's card and the pulled-out floor's card on the right. One drawn floor at a time is pulled out to the right with its city standing on it, small; the address names it (#<area>|view:<id>.json|~space), or names none (#<area>|~space, the first drawn view). A written or knowledge floor's inspector can be open in place of the cards. The status line says how many floors the tower has; its hint, Scroll to climb · click a floor to pull it out."
     },
     {
       "id": "city",
-      "description": "Cyberspace's city: one drawn view (#<folder>|view:<file>|~space:city, or a part's focus with it selected) standing full size on the ground, with its labels, legend and camera controls; a selected part lights its traces on the floor, raises them as arcs and opens the inspector. The status line's hint is Esc goes up a level. The Layers panel on the left lists the folder's views: ticking a drawn view stands its city 12 units right of the last, unticking fades it out, and a file's use cases or journeys are radio buttons that change the address; written and knowledge views are listed, disabled."
+      "description": "Cyberspace's city: one drawn view (#<area>|view:<id>.json|~space:city, or a part's focus with it selected) standing full size on the ground, with its labels, legend and camera controls; a selected part lights its traces on the floor, raises them as arcs and opens the inspector. The status line's hint is Esc goes up a level. The Layers panel on the left lists the folder's views: ticking a drawn view stands its city 12 units right of the last, unticking fades it out, and a file's use cases or journeys are radio buttons that change the address; written and knowledge views are listed, disabled."
     },
     {
       "id": "street",
-      "description": "Cyberspace's street: the city's own meshes seen from eye height (#<folder>|<kind>:<part>|~space:street, walked to that part, or #<folder>|view:<file>|~space:street, to the middle of the city), 61.2° of view with its centre low, a vignette and a crosshair. The reader walks with W A S D or the arrows, looks by dragging, rises and sinks with Space and Z; towers are solid and plates are steps. The breadcrumb, the key hints, the map and, over a part under the pointer, the hover card take the place of the city's legend and camera controls. The status line says where the eye walks; its hint, Esc rises back to orbit."
+      "description": "Cyberspace's street: the city's own meshes seen from eye height (#<area>|<kind>:<part>|~space:street, walked to that part, or #<area>|view:<id>.json|~space:street, to the middle of the city), 61.2° of view with its centre low, a vignette and a crosshair. The reader walks with W A S D or the arrows, looks by dragging, rises and sinks with Space and Z; towers are solid and plates are steps. The breadcrumb, the key hints, the map and, over a part under the pointer, the hover card take the place of the city's legend and camera controls. The status line says where the eye walks; its hint, Esc rises back to orbit."
     },
     {
       "id": "webgl-missing",
@@ -202,7 +202,7 @@
     },
     {
       "id": "diagram",
-      "description": "A drawn view of the folder over the scene, in neon, opened from the dock's button for its kind: the scene behind blurs and dims, every panel but the dock is hidden where it stands (so the camera keeps its room), and a use case or journey over a city lights the parts its steps seem to touch (affectedBy). One view of the kind is shown, with a list to choose another; its parts are the ways to go."
+      "description": "A drawn view of the area over the scene, in neon, opened from the dock's button for its kind: the scene behind blurs and dims, every panel but the dock is hidden where it stands (so the camera keeps its room), and a use case or journey over a city lights the parts its steps seem to touch (affectedBy). One view of the kind is shown, with a list to choose another; its parts are the ways to go."
     },
     {
       "id": "warp",
@@ -215,14 +215,14 @@
       "to": "tower",
       "trigger": "Cyberspace in the bar's switch with no part selected in Flat, or an address gaining ~space or ~space:tower (a link)",
       "guard": "the browser has WebGL 2 and three.js loads",
-      "action": "three.js is imported on the first entry; the tower stands at once, the view the address names (or the folder's first drawn view) pulled out, the camera in its opening pose; from the switch, the address is #<folder>|view:<first file of the open tab>|~space when the tab is drawn, #<folder>|~space otherwise, and #|~space from Waiting; the switch's Cyberspace is pressed"
+      "action": "three.js is imported on the first entry; the tower stands at once, the view the address names (or the area's first drawn view) pulled out, the camera in its opening pose; from the switch, the address is #<area>|view:<first file of the open tab>|~space when the tab is drawn, #<area>|~space otherwise, and #|~space from Waiting; the switch's Cyberspace is pressed"
     },
     {
       "from": "flat",
       "to": "city",
       "trigger": "Cyberspace in the bar's switch with a part selected in Flat, or an address gaining ~space:city",
       "guard": "the browser has WebGL 2 and three.js loads",
-      "action": "the city of the view or part it names stands, fitted to the room the panels leave; from the switch, the address is #<folder>|<kind>:<part>|~space:city, the part selected"
+      "action": "the city of the view or part it names stands, fitted to the room the panels leave; from the switch, the address is #<area>|<kind>:<part>|~space:city, the part selected"
     },
     {
       "from": "flat",
@@ -241,33 +241,33 @@
       "from": "flat",
       "to": "skyline",
       "trigger": "the address gains ~space:skyline",
-      "guard": "the repository has several folders, the browser has WebGL 2 and three.js loads",
-      "action": "the skyline stands at once, the camera on the address folder's building"
+      "guard": "the zspace has several areas, the browser has WebGL 2 and three.js loads",
+      "action": "the skyline stands at once, the camera on the address area's building"
     },
     {
       "from": "flat",
       "to": "tower",
       "trigger": "the address gains ~space:skyline",
-      "guard": "the repository has one folder",
-      "action": "that folder's tower stands, as for ~space: a repository with one folder has no skyline, and the folder card has no See the skyline"
+      "guard": "the zspace has one area",
+      "action": "that area's tower stands, as for ~space: a zspace with one area has no skyline, and the folder card has no See the skyline"
     },
     {
       "from": "tower",
       "to": "tower",
       "trigger": "a click on a drawn floor that is not out",
-      "action": "a new history entry #<folder>|view:<file>|~space; the floor out slides back as this one slides out with its city, 450 ms eased out, at once with reduced motion; where it stands outside the room, the camera climbs to it"
+      "action": "a new history entry #<area>|view:<id>.json|~space; the floor out slides back as this one slides out with its city, 450 ms eased out, at once with reduced motion; where it stands outside the room, the camera climbs to it"
     },
     {
       "from": "tower",
       "to": "tower",
       "trigger": "Slide back, or Esc with no inspector open",
       "guard": "a floor is out",
-      "action": "the floor slides back and the entry is replaced with #<folder>|~space; until the reader goes elsewhere every floor stays in. With none out Esc rises to the skyline"
+      "action": "the floor slides back and the entry is replaced with #<area>|~space; until the reader goes elsewhere every floor stays in. With none out Esc rises to the skyline"
     },
     {
       "from": "tower",
       "to": "tower",
-      "trigger": "a click on a written or knowledge floor, or an address naming one (view:<file>, entity:<file>[#<record id>])",
+      "trigger": "a click on a written or knowledge floor, or an address naming one (view:<id>.json, entity:<id>.json[#<record id>])",
       "action": "the inspector opens on that floor (title, kind, description, the record named, Read it in Flat) in place of the cards, its edges in --hot, the camera climbing to it where it stands outside the room, and the entry is replaced with its address; Esc or a click on empty ground closes it and the entry is the tower's again"
     },
     {
@@ -280,21 +280,21 @@
     {
       "from": "tower",
       "to": "tower",
-      "trigger": "a folder's chip under Inside on the folder card",
-      "action": "a new history entry #<folder>|~space; that folder's tower stands at once"
+      "trigger": "an area's chip under Inside on the folder card",
+      "action": "a new history entry #<area>|~space; that area's tower stands at once"
     },
     {
       "from": "tower",
       "to": "city",
       "trigger": "Enter the city, a double-click on the pulled-out floor, or Enter",
       "guard": "the view on it was built",
-      "action": "a new history entry #<folder>|view:<file>|~space:city; the camera flies to the floor until its city fills the room the city's panels leave (600 ms), then in one frame the full-size city takes the small one's place, seen as it was, and the tower fades out behind it (200 ms). At once with reduced motion; input on the way lands it where the eye is"
+      "action": "a new history entry #<area>|view:<id>.json|~space:city; the camera flies to the floor until its city fills the room the city's panels leave (600 ms), then in one frame the full-size city takes the small one's place, seen as it was, and the tower fades out behind it (200 ms). At once with reduced motion; input on the way lands it where the eye is"
     },
     {
       "from": "city",
       "to": "tower",
       "trigger": "Esc with nothing selected",
-      "action": "a new history entry #<folder>|view:<file>|~space; in one frame the tower stands with this city pulled out on its floor, seen as the city was, fading in over 200 ms, and the camera flies to the tower's opening pose (600 ms). At once with reduced motion"
+      "action": "a new history entry #<area>|view:<id>.json|~space; in one frame the tower stands with this city pulled out on its floor, seen as the city was, fading in over 200 ms, and the camera flies to the tower's opening pose (600 ms). At once with reduced motion"
     },
     {
       "from": "city",
@@ -305,14 +305,14 @@
     {
       "from": "tower",
       "to": "city",
-      "trigger": "Back or Forward to a city address of the tower's folder",
+      "trigger": "Back or Forward to a city address of the tower's area",
       "action": "as Enter the city does, the view it names pulled out first if it isn't"
     },
     {
       "from": "city",
       "to": "tower",
       "trigger": "Enter its folder on a selected part that has views of its own, or a link in the inspector to a view or record",
-      "action": "a new history entry; that folder's tower stands at once, with the view pulled out or the floor's inspector open"
+      "action": "a new history entry; that area's tower stands at once, with the view pulled out or the floor's inspector open"
     },
     {
       "from": "city",
@@ -324,7 +324,7 @@
       "from": "city",
       "to": "street",
       "trigger": "Walk to <name> in the inspector, or Walk in the camera controls",
-      "action": "a new history entry #<folder>|<kind>:<part>|~space:street (#<folder>|view:<file>|~space:street with nothing selected); the camera flies from the orbit pose to the street's, 12 units from the part across the layout's flow, eased on an arc for 400 ms and 12 more a unit travelled (500 to 1200), and the HUD changes when it lands. At once with reduced motion; input on the way lands it where the eye is"
+      "action": "a new history entry #<area>|<kind>:<part>|~space:street (#<area>|view:<id>.json|~space:street with nothing selected); the camera flies from the orbit pose to the street's, 12 units from the part across the layout's flow, eased on an arc for 400 ms and 12 more a unit travelled (500 to 1200), and the HUD changes when it lands. At once with reduced motion; input on the way lands it where the eye is"
     },
     {
       "from": "flat",
@@ -361,7 +361,7 @@
       "from": "street",
       "to": "city",
       "trigger": "Esc with nothing selected, or the breadcrumb's view",
-      "action": "a new history entry #<folder>|view:<file>|~space:city; the camera flies back to the orbit pose the reader left, or to the fit where they hadn't moved it or came in by the street, and the city's HUD returns at once. At once with reduced motion"
+      "action": "a new history entry #<area>|view:<id>.json|~space:city; the camera flies back to the orbit pose the reader left, or to the fit where they hadn't moved it or came in by the street, and the city's HUD returns at once. At once with reduced motion"
     },
     {
       "from": "street",
@@ -378,26 +378,26 @@
     {
       "from": "street",
       "to": "tower",
-      "trigger": "the breadcrumb's folder, or Back or Forward to a tower address of its folder",
-      "action": "a new history entry #<folder>|~space for the breadcrumb; the tower stands with this city pulled out, as it does from the city"
+      "trigger": "the breadcrumb's folder, or Back or Forward to a tower address of its area",
+      "action": "a new history entry #<area>|~space for the breadcrumb; the tower stands with this city pulled out, as it does from the city"
     },
     {
       "from": "street",
       "to": "flat",
       "trigger": "an address without ~space: Open flat, Flat in the bar's switch, Back",
-      "action": "from the switch, the address is #<folder>|<kind>:<part> with a part selected, #<folder>|view:<file> with none, and Flat shows that tab with the part selected; the switch's Flat is pressed"
+      "action": "from the switch, the address is #<area>|<kind>:<part> with a part selected, #<area>|view:<id>.json with none, and Flat shows that tab with the part selected; the switch's Flat is pressed"
     },
     {
       "from": "tower",
       "to": "flat",
       "trigger": "an address without ~space: Read it in Flat, Flat in the bar's switch, Back",
-      "action": "from the switch, the address is #<folder>|<kind>:<part> with a part selected, #<folder>|view:<file> with none, and Flat shows that tab with the part selected; the switch's Flat is pressed"
+      "action": "from the switch, the address is #<area>|<kind>:<part> with a part selected, #<area>|view:<id>.json with none, and Flat shows that tab with the part selected; the switch's Flat is pressed"
     },
     {
       "from": "city",
       "to": "flat",
       "trigger": "an address without ~space: Open flat, Flat in the bar's switch, Back",
-      "action": "from the switch, the address is #<folder>|<kind>:<part> with a part selected, #<folder>|view:<file> with none, and Flat shows that tab with the part selected; the switch's Flat is pressed"
+      "action": "from the switch, the address is #<area>|<kind>:<part> with a part selected, #<area>|view:<id>.json with none, and Flat shows that tab with the part selected; the switch's Flat is pressed"
     },
     {
       "from": "webgl-missing",
@@ -409,20 +409,20 @@
       "from": "tower",
       "to": "skyline",
       "trigger": "See the skyline on the folder card, its `and N more` chip, or Esc with no floor out and no inspector open",
-      "guard": "the repository has several folders",
-      "action": "a new history entry #<folder>|~space:skyline; in one frame the tower stands in its building, as wide as it, seen as it was, and the camera flies up and back to the skyline's pose (600 ms) as the tower fades out and the skyline in. At once with reduced motion"
+      "guard": "the zspace has several areas",
+      "action": "a new history entry #<area>|~space:skyline; in one frame the tower stands in its building, as wide as it, seen as it was, and the camera flies up and back to the skyline's pose (600 ms) as the tower fades out and the skyline in. At once with reduced motion"
     },
     {
       "from": "tower",
       "to": "skyline",
       "trigger": "Back or Forward to a skyline address",
-      "action": "as See the skyline does, landing on the building of the folder that address names"
+      "action": "as See the skyline does, landing on the building of the area that address names"
     },
     {
       "from": "skyline",
       "to": "tower",
-      "trigger": "a click on a building, Enter on its button in the list Tab walks, Enter on the canvas (the building under the pointer or focused, else the address folder's), Enter <title> on the folder card, or a folder's chip",
-      "action": "a new history entry #<folder>|~space; the camera flies down to the tower standing small in its building (600 ms) as the skyline fades out and the tower in, then in one frame the tower takes its own size, seen as its opening pose sees it. At once with reduced motion; input on the way lands it where the eye is"
+      "trigger": "a click on a building, Enter on its button in the list Tab walks, Enter on the canvas (the building under the pointer or focused, else the address area's), Enter <title> on the folder card, or an area's chip",
+      "action": "a new history entry #<area>|~space; the camera flies down to the tower standing small in its building (600 ms) as the skyline fades out and the tower in, then in one frame the tower takes its own size, seen as its opening pose sees it. At once with reduced motion; input on the way lands it where the eye is"
     },
     {
       "from": "skyline",
@@ -434,7 +434,7 @@
       "from": "skyline",
       "to": "skyline",
       "trigger": "a building under the pointer, Tab or Shift+Tab to its button in the list after the canvas, Esc, or another skyline address",
-      "action": "the building lights and the hover card opens by it (Tab goes from building to building in folder order through the list, then on to the panels; a building focused out of view or under the folder card is brought just inside the room, and the pointer never moves the camera); Esc does nothing; another folder's skyline address flies the camera to its building"
+      "action": "the building lights and the hover card opens by it (Tab goes from building to building in area order through the list, then on to the panels; a building focused out of view or under the folder card is brought just inside the room, and the pointer never moves the camera); Esc does nothing; another folder's skyline address flies the camera to its building"
     },
     {
       "from": "city",
@@ -445,7 +445,7 @@
     {
       "from": "skyline",
       "to": "flat",
-      "trigger": "an address without ~space: Flat in the bar's switch (#<folder>), Back",
+      "trigger": "an address without ~space: Flat in the bar's switch (#<area>), Back",
       "action": "the switch's Flat is pressed"
     },
     {
@@ -457,20 +457,20 @@
     {
       "from": "city",
       "to": "city",
-      "trigger": "a radio button in the Layers panel (one of a file's use cases or journeys), or Back or Forward to another view's city of the folder",
+      "trigger": "a radio button in the Layers panel (one of a file's use cases or journeys), or Back or Forward to another view's city of the area",
       "action": "a new history entry for that view; its city takes the place of the one in the address, and the layers stay standing beside it; one already standing as a layer becomes the address's where it stands"
     },
     {
       "from": "city",
       "to": "city",
       "trigger": "a click on a part of a city standing as a layer",
-      "action": "that layer's view becomes the address's where it stands (the entry is replaced with #<folder>|<kind>:<part>|~space:city), the view that was there stays standing as a layer, and the part is selected in its own city; the camera turns toward it, as for any selection"
+      "action": "that layer's view becomes the address's where it stands (the entry is replaced with #<area>|<kind>:<part>|~space:city), the view that was there stays standing as a layer, and the part is selected in its own city; the camera turns toward it, as for any selection"
     },
     {
       "from": "tower",
       "to": "diagram",
       "trigger": "a kind's button in the dock",
-      "action": "the scene blurs and the folder's view of that kind is drawn over it; the address does not change"
+      "action": "the scene blurs and the area's view of that kind is drawn over it; the address does not change"
     },
     {
       "from": "diagram",
@@ -483,7 +483,7 @@
       "from": "city",
       "to": "diagram",
       "trigger": "a kind's button in the dock",
-      "action": "the scene blurs and the folder's view of that kind is drawn over it; the address does not change"
+      "action": "the scene blurs and the area's view of that kind is drawn over it; the address does not change"
     },
     {
       "from": "diagram",
@@ -496,7 +496,7 @@
       "from": "street",
       "to": "diagram",
       "trigger": "a kind's button in the dock",
-      "action": "the scene blurs and the folder's view of that kind is drawn over it; the address does not change"
+      "action": "the scene blurs and the area's view of that kind is drawn over it; the address does not change"
     },
     {
       "from": "diagram",
@@ -509,7 +509,7 @@
       "from": "skyline",
       "to": "diagram",
       "trigger": "a kind's button in the dock",
-      "action": "the scene blurs and the folder's view of that kind is drawn over it; the address does not change"
+      "action": "the scene blurs and the area's view of that kind is drawn over it; the address does not change"
     },
     {
       "from": "diagram",
@@ -523,7 +523,7 @@
       "to": "warp",
       "trigger": "a click, Enter or Space on a part of the diagram",
       "guard": "prefers-reduced-motion is not reduce",
-      "action": "turn (700 ms), afterglow and warp (650 ms), darkness (180 ms); then the address becomes the part's: #<folder>|~space for a part that opens a folder, else #<folder>|<kind>:<part>|~space:city (the street when the part is in the street's own city), a new history entry"
+      "action": "turn (700 ms), afterglow and warp (650 ms), darkness (180 ms); then the address becomes the part's: #<area>|~space for a part that opens an area, else #<area>|<kind>:<part>|~space:city (the street when the part is in the street's own city), a new history entry"
     },
     {
       "from": "warp",
@@ -536,8 +536,8 @@
       "from": "warp",
       "to": "tower",
       "trigger": "the darkness, once the address is set",
-      "guard": "the part opens a folder",
-      "action": "that folder's tower stands and the darkness clears onto it"
+      "guard": "the part opens an area",
+      "action": "that area's tower stands and the darkness clears onto it"
     },
     {
       "from": "warp",

@@ -1,6 +1,6 @@
 {
   "kind": "use-case",
-  "title": "What a reader does with the browser",
+  "title": "What a reader does with the page",
   "description": "Each thing a reader sets out to do, step by step, with what happens when it goes another way.",
   "sources": [
     {
@@ -35,8 +35,8 @@
   "entities": [
     {
       "id": "browse-repository",
-      "name": "Open a repository and find a folder",
-      "description": "A reader gives an address and reaches the folder they want to read.",
+      "name": "Open a repository and find an area",
+      "description": "A reader gives an address and reaches the area of its zspace they want to read.",
       "sources": [
         {
           "path": "index.html",
@@ -57,18 +57,18 @@
       ],
       "actor": "Reader",
       "actorRef": ".#actor/reader",
-      "goal": "See a repository's views and knowledge, folder by folder.",
+      "goal": "See a repository's views and knowledge, area by area.",
       "preconditions": [
         "The page is open in a browser that can reach the repository's host."
       ],
       "postconditions": [
-        "A folder is shown, and the address names it, so it can be shared or bookmarked."
+        "An area is shown, and the address names it, so it can be shared or bookmarked."
       ],
       "flow": [
         {
           "id": "give-address",
           "actor": "Reader",
-          "action": "Gives the address of a GitHub or GitLab repository, a branch, tag or commit, or a folder, on the landing page; or opens a link that carries one.",
+          "action": "Gives the address of a GitHub or GitLab repository, a branch, tag or commit, a folder in one, or an entry document itself, on the landing page; or opens a link that carries one.",
           "sources": [
             {
               "path": "index.html",
@@ -80,8 +80,8 @@
         },
         {
           "id": "split",
-          "actor": "Browser",
-          "action": "Splits the address into the host, the repository, the ref and the folder.",
+          "actor": "zspace-explorer",
+          "action": "Splits the address into the host, the repository, the ref and the place: a folder, or an entry document.",
           "sources": [
             {
               "path": "index.html",
@@ -96,8 +96,8 @@
         },
         {
           "id": "list",
-          "actor": "Browser",
-          "action": "Lists the repository's files at the ref, finds the entry document at the place the address names, reads it and, in the form it holds them, the documents: each embedded document, each file it names, or every .json file below its directory.",
+          "actor": "zspace-explorer",
+          "action": "Lists the repository's files at the ref and finds the entry document at the place the address names: .zazzcat-com/zspace.json there, or the document the address names.",
           "sources": [
             {
               "path": "index.html",
@@ -110,14 +110,18 @@
             {
               "path": "index.html",
               "symbol": "load"
+            },
+            {
+              "path": "index.html",
+              "symbol": "DEFAULT_ENTRY"
             }
           ],
           "participantKind": "system"
         },
         {
           "id": "read",
-          "actor": "Browser",
-          "action": "Reads every file, twelve at a time, keeps the ones whose kind it knows and sorts each folder's files by kind.",
+          "actor": "zspace-explorer",
+          "action": "Reads the entry document and checks it is zspace 1, draft 6; then reads the documents it holds, twelve at a time, in the form it holds them (each embedded document, each file it names, or every .json file below its directory, whose path gives its area and id), and groups them by area, sorted by kind.",
           "sources": [
             {
               "path": "index.html",
@@ -126,14 +130,18 @@
             {
               "path": "index.html",
               "symbol": "pool"
+            },
+            {
+              "path": "index.html",
+              "symbol": "docKey"
             }
           ],
           "participantKind": "system"
         },
         {
           "id": "show",
-          "actor": "Browser",
-          "action": "Shows the folder tree and the folder the address names, or the shallowest folder, with its first kind of view open.",
+          "actor": "zspace-explorer",
+          "action": "Shows the tree of areas and the area the address names, or the shallowest one, with its first kind of view open.",
           "sources": [
             {
               "path": "index.html",
@@ -153,7 +161,7 @@
         {
           "id": "filter",
           "actor": "Reader",
-          "action": "Narrows the tree by typing part of a folder's name, a view's title, or the name or ID of something in it.",
+          "action": "Narrows the tree by typing part of an area's name, a document's title, or the name or ID of something in it.",
           "sources": [
             {
               "path": "index.html",
@@ -166,7 +174,7 @@
         {
           "id": "pick-folder",
           "actor": "Reader",
-          "action": "Opens a folder from the tree, from the chips under Inside, or from the crumbs above its name.",
+          "action": "Opens an area from the tree, from the chips under Inside, or from the crumbs above its name.",
           "sources": [
             {
               "path": "index.html",
@@ -179,7 +187,7 @@
         {
           "id": "pick-kind",
           "actor": "Reader",
-          "action": "Opens the tab for the kind of view they want; the same kind stays open as they move between folders that have it.",
+          "action": "Opens the tab for the kind of view they want; the same kind stays open as they move between areas that have it.",
           "sources": [
             {
               "path": "index.html",
@@ -219,8 +227,8 @@
         },
         {
           "atStep": "list",
-          "condition": "The place has no entry document, or its version or draft is not the one the page reads.",
-          "outcome": "The status line says so, and that the standard says how to write one.",
+          "condition": "The place has no entry document.",
+          "outcome": "The status line says the repository has no zspace there, at that ref, and that the standard says how to write one.",
           "sources": [
             {
               "path": "index.html",
@@ -231,7 +239,7 @@
         {
           "atStep": "list",
           "condition": "GitHub cuts the tree short because the repository is too large.",
-          "outcome": "The folders found are shown, and the status line warns that some may be missing.",
+          "outcome": "The areas found are shown, and the status line warns that some may be missing.",
           "sources": [
             {
               "path": "index.html",
@@ -241,8 +249,38 @@
         },
         {
           "atStep": "read",
-          "condition": "A file can't be read, or is of a kind the page doesn't know.",
-          "outcome": "It is left out, and the status line names it and why.",
+          "condition": "The entry document can't be read.",
+          "outcome": "The status line says so, with the host's answer, and offers what could help, as when listing is refused.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "load"
+            },
+            {
+              "path": "index.html",
+              "symbol": "tokenOffer"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "The entry document is of another version or draft.",
+          "outcome": "The status line names its version and draft and the ones the page reads, and nothing is shown.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "load"
+            },
+            {
+              "path": "index.html",
+              "symbol": "ZSPACE_DRAFT"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "A document can't be read, names a file outside the zspace, has no area, repeats an area and id already read, or is of a kind the page doesn't know.",
+          "outcome": "It is skipped, and the status line names it and why.",
           "sources": [
             {
               "path": "index.html",
@@ -261,12 +299,157 @@
             }
           ]
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "explore-website",
+      "name": "Explore a website the crawler reads",
+      "description": "A reader opens a website on cyberspace-explorer.com and sees the views the crawler made of it.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "crawled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "approach"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "space"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "See how a website is put together, in the same views as a repository.",
+      "preconditions": [
+        "The page is served by its Worker, at cyberspace-explorer.com.",
+        "The crawler explores the address."
+      ],
+      "postconditions": [
+        "The website's zspace is shown; if what the crawler had was older than allowed, a rescan is queued."
+      ],
+      "flow": [
+        {
+          "id": "give-address",
+          "actor": "Reader",
+          "action": "Gives a website's address, such as festi.is, on the landing page, or opens a link that carries it as ?url=.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "parseAddress"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "split",
+          "actor": "zspace-explorer",
+          "action": "Takes an address with no repository path, not on github.com or gitlab.com, for a website the crawler reads.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "parseAddress"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "ask",
+          "actor": "zspace-explorer",
+          "action": "Asks the Worker's /api/space what the crawler has for it, and shows its label in the bar and the date of its last scan where a ref would be.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "crawled"
+            },
+            {
+              "path": "worker/space.js",
+              "symbol": "spaceRoutes"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "approach",
+          "actor": "zspace-explorer",
+          "action": "Tells the Worker a reader approached the address; the Worker queues a rescan when what it has is older than allowed.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "approach"
+            },
+            {
+              "path": "worker/space.js",
+              "symbol": "space"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "read",
+          "actor": "zspace-explorer",
+          "action": "Reads the zspace.json the crawler wrote and its documents through /api/space/<id>/files, and shows them as any zspace.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "crawled"
+            },
+            {
+              "path": "index.html",
+              "symbol": "load"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "split",
+          "condition": "The page is not served by the Worker.",
+          "outcome": "The landing page stays, and the status line says a website can only be explored on cyberspace-explorer.com.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "parseAddress"
+            }
+          ]
+        },
+        {
+          "atStep": "ask",
+          "condition": "The crawler does not explore the address.",
+          "outcome": "The status line says it is not one of the addresses this server explores.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "crawled"
+            }
+          ]
+        },
+        {
+          "atStep": "approach",
+          "condition": "What the crawler has is older than allowed.",
+          "outcome": "The views of the earlier scan are shown, and the status line says the crawler is reading the address again.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "approach"
+            },
+            {
+              "path": "index.html",
+              "symbol": "load"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "add-token",
       "name": "Add a token for a private repository",
-      "description": "A reader gives the browser their own access token so it can read a repository the host does not show to everyone.",
+      "description": "A reader gives the page their own access token so it can read a repository the host does not show to everyone.",
       "sources": [
         {
           "path": "index.html",
@@ -295,7 +478,7 @@
       "flow": [
         {
           "id": "refuse",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Says why the host refused, and puts Add a token after the message.",
           "sources": [
             {
@@ -337,7 +520,7 @@
         },
         {
           "id": "save",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Keeps the token under that scope, replacing any other for it, and reloads.",
           "sources": [
             {
@@ -349,7 +532,7 @@
         },
         {
           "id": "use",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Sends the token with every request to the repository's host, choosing the narrowest scope that covers the repository.",
           "sources": [
             {
@@ -409,7 +592,8 @@
             }
           ]
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "sign-in-with-github",
@@ -448,7 +632,7 @@
         {
           "id": "offer",
           "participantKind": "system",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Asks the Worker who is signed in, and shows Sign in with GitHub (optional) with a box to include private repositories.",
           "sources": [
             {
@@ -490,7 +674,7 @@
         {
           "id": "back",
           "participantKind": "system",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Comes back to the landing page signed in: it says who they are and fills the address box's drop-down with their repositories.",
           "sources": [
             {
@@ -527,7 +711,7 @@
         {
           "id": "read",
           "participantKind": "system",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Opens it, listing and reading GitHub through the Worker.",
           "sources": [
             {
@@ -545,7 +729,7 @@
         {
           "atStep": "authorize",
           "condition": "The reader cancels at GitHub.",
-          "outcome": "The landing page says GitHub sign-in was cancelled.",
+          "outcome": "The reader comes back to the page they left; from the landing page, it says GitHub sign-in was cancelled.",
           "sources": [
             {
               "path": "worker/app.js",
@@ -605,7 +789,7 @@
         {
           "atStep": "offer",
           "condition": "The page is not served by the Worker, or its sign-in is not set up.",
-          "outcome": "Sign in with GitHub opens a field for a personal access token instead, kept in this browser for github.com.",
+          "outcome": "Sign in with GitHub opens a field for a personal access token instead; it is checked against GitHub and kept for github.com in this tab, or this browser with remember.",
           "sources": [
             {
               "path": "index.html",
@@ -617,7 +801,8 @@
             }
           ]
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "inspect-part",
@@ -641,10 +826,10 @@
       "actorRef": ".#actor/reader",
       "goal": "Understand a part and move to what is around or inside it.",
       "preconditions": [
-        "A folder with a drawn view is open on that view's tab."
+        "An area with a drawn view is open on that view's tab."
       ],
       "postconditions": [
-        "The part's inspector is open, or the folder it stands for is."
+        "The part's inspector is open, or the area it stands for is."
       ],
       "flow": [
         {
@@ -662,7 +847,7 @@
         },
         {
           "id": "light",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Lights the part and its neighbours, fades the rest, and shows a tooltip saying what it is and what a click will do.",
           "sources": [
             {
@@ -691,7 +876,7 @@
         },
         {
           "id": "inspect",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Pins the part and opens the inspector with everything the view says about it, its neighbours as links.",
           "sources": [
             {
@@ -716,7 +901,7 @@
         },
         {
           "id": "move",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Brings that part into view, pins it and pulses it.",
           "sources": [
             {
@@ -730,8 +915,8 @@
       "alternatives": [
         {
           "atStep": "click",
-          "condition": "The part has a round badge: it stands for a folder with views of its own.",
-          "outcome": "The part grows into the page and that folder opens.",
+          "condition": "The part has a round badge: it stands for another area with documents of its own.",
+          "outcome": "The part grows into the page and that area opens.",
           "sources": [
             {
               "path": "index.html",
@@ -769,8 +954,8 @@
     },
     {
       "id": "follow-knowledge",
-      "name": "Read a folder's knowledge and follow a link",
-      "description": "A reader reads the knowledge files of a folder and follows a record's link to another.",
+      "name": "Read an area's knowledge and follow a reference",
+      "description": "A reader reads the knowledge documents of an area and follows a record's reference to another document or record.",
       "sources": [
         {
           "path": "index.html",
@@ -791,12 +976,12 @@
       ],
       "actor": "Reader",
       "actorRef": ".#actor/reader",
-      "goal": "Read what a folder knows about itself, and what it points to.",
+      "goal": "Read what an area knows about itself, and what it points to.",
       "preconditions": [
-        "The folder has at least one knowledge file."
+        "The area has at least one knowledge document."
       ],
       "postconditions": [
-        "The record linked to is in view."
+        "The document or record referred to is in view."
       ],
       "flow": [
         {
@@ -814,7 +999,7 @@
         },
         {
           "id": "group",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Shows the files grouped as the catalogue groups them, and each record as a card: title, status and evidence badges, ID, summary, details, its own fields, origin, relationships, sources and links.",
           "sources": [
             {
@@ -831,11 +1016,19 @@
         {
           "id": "link",
           "actor": "Reader",
-          "action": "Follows a relationship or a link in the details to another knowledge file.",
+          "action": "Follows a reference: a relationship, a field that refers to a document or record, or a link in the details that names one.",
           "sources": [
             {
               "path": "index.html",
+              "symbol": "refLink"
+            },
+            {
+              "path": "index.html",
               "symbol": "pathLink"
+            },
+            {
+              "path": "index.html",
+              "symbol": "md"
             }
           ],
           "participantKind": "actor",
@@ -843,9 +1036,13 @@
         },
         {
           "id": "land",
-          "actor": "Browser",
-          "action": "Opens that folder on its Knowledge tab, scrolls to the record and flashes it.",
+          "actor": "zspace-explorer",
+          "action": "Opens that document's area on its Knowledge tab, scrolls to the record and flashes it; without a record, to the document.",
           "sources": [
+            {
+              "path": "index.html",
+              "symbol": "recordHash"
+            },
             {
               "path": "index.html",
               "symbol": "focusPart"
@@ -857,8 +1054,8 @@
       "alternatives": [
         {
           "atStep": "link",
-          "condition": "The path is not a .dev file the page read, nor a folder it shows.",
-          "outcome": "It opens on the repository's host in a new tab.",
+          "condition": "A Markdown link or a path names nothing in the zspace: it is a locator.",
+          "outcome": "It opens on the repository's host in a new tab; a path that is an area the page shows opens that area.",
           "sources": [
             {
               "path": "index.html",
@@ -868,8 +1065,19 @@
         },
         {
           "atStep": "link",
-          "condition": "The record the link names isn't in the file.",
-          "outcome": "The link goes to the file, and the missing ID is shown after it.",
+          "condition": "A reference field names nothing in the zspace.",
+          "outcome": "It is shown as written, not linked.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "refLink"
+            }
+          ]
+        },
+        {
+          "atStep": "link",
+          "condition": "The record the reference names isn't in the document.",
+          "outcome": "The link goes to the document, and the missing ID is shown after it.",
           "sources": [
             {
               "path": "index.html",
@@ -879,8 +1087,8 @@
         },
         {
           "atStep": "link",
-          "condition": "The path is a view, not a knowledge file.",
-          "outcome": "That view's tab opens, scrolled to it.",
+          "condition": "The reference names a view, or a record of one.",
+          "outcome": "That view's tab opens, scrolled to the view.",
           "sources": [
             {
               "path": "index.html",
@@ -892,12 +1100,13 @@
             }
           ]
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "see-waiting",
       "name": "See what is waiting",
-      "description": "A reader looks at every open decision and blocker in the repository at once.",
+      "description": "A reader looks at every open decision and blocker in the zspace at once.",
       "sources": [
         {
           "path": "index.html",
@@ -912,15 +1121,15 @@
       "actorRef": ".#actor/reader",
       "goal": "Know what waits on whom, and what it holds up.",
       "preconditions": [
-        "The repository has a decision with status open, or a blocker that is not resolved, done, closed, removed, unblocked or cancelled."
+        "The zspace has a decision with status open, or a blocker that is not resolved, done, closed, removed, unblocked or cancelled."
       ],
       "postconditions": [
-        "The record the reader chose is shown in its folder."
+        "The record the reader chose is shown in its area."
       ],
       "flow": [
         {
           "id": "count",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Shows Waiting above the tree, with how many records wait.",
           "sources": [
             {
@@ -945,8 +1154,8 @@
         },
         {
           "id": "tables",
-          "actor": "Browser",
-          "action": "Shows two tables: open decisions (folder, who it waits on, what it blocks, context) and blockers (folder, who can unblock it, what it blocks, when it is unblocked).",
+          "actor": "zspace-explorer",
+          "action": "Shows two tables: open decisions (their area, who it waits on, what it blocks, context) and blockers (their area, who can unblock it, what it blocks, when it is unblocked).",
           "sources": [
             {
               "path": "index.html",
@@ -981,7 +1190,8 @@
             }
           ]
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "walk-to-part",
@@ -1009,7 +1219,7 @@
       "actorRef": ".#actor/reader",
       "goal": "See a part from where it stands, with what it depends on in front of them, and read it and its neighbours.",
       "preconditions": [
-        "A city of a drawn view stands in Cyberspace (#<folder>|view:<file>|~space:city, or a part's focus with it)."
+        "A city of a drawn view stands in Cyberspace (#<area>|view:<id>.json|~space:city, or a part's focus with it)."
       ],
       "postconditions": [
         "The part the reader chose is selected and its inspector open; the address names it in the street, and Esc takes them back up to the city."
@@ -1030,7 +1240,7 @@
         },
         {
           "id": "offer",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Lights its traces and raises them as arcs, opens the inspector with Walk to <name> at its foot, and turns the view toward the part, which comes to the centre of the room beside the inspector.",
           "sources": [
             {
@@ -1059,7 +1269,7 @@
         },
         {
           "id": "arrive",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Flies the eye down to 1.7 units above the ground, 12 units from the part across the layout's flow, looking up at it, and puts the breadcrumb, the key hints, the map and a crosshair where the legend and camera controls were.",
           "sources": [
             {
@@ -1100,7 +1310,7 @@
         },
         {
           "id": "keep",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Moves the eye at the same pace whatever the frame rate, sliding along towers and stepping onto plates, and keeps the map, the breadcrumb and the status line saying where it is.",
           "sources": [
             {
@@ -1137,7 +1347,7 @@
         },
         {
           "id": "card",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Shows the hover card beside its top: its name, what it does and how many traces it has.",
           "sources": [
             {
@@ -1166,7 +1376,7 @@
         },
         {
           "id": "inspect",
-          "actor": "Browser",
+          "actor": "zspace-explorer",
           "action": "Selects it and opens the inspector with what Flat says about it.",
           "sources": [
             {
@@ -1237,7 +1447,7 @@
         {
           "atStep": "move",
           "condition": "The reader presses Esc.",
-          "outcome": "The selection clears; pressed again, the eye rises back to the city's orbit, and once more to the folder's tower.",
+          "outcome": "The selection clears; pressed again, the eye rises back to the city's orbit, and once more to the area's tower.",
           "sources": [
             {
               "path": "index.html",
@@ -1264,6 +1474,10 @@
     {
       "ref": "worker#operation",
       "relationship": "The Worker's routes the sign-in steps go through."
+    },
+    {
+      "ref": "crawler#component",
+      "relationship": "The crawler whose views of a website explore-website shows."
     }
   ]
 }

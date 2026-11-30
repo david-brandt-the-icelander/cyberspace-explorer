@@ -1,7 +1,7 @@
 {
   "kind": "user-journey",
   "title": "A reader's journeys",
-  "description": "How a reader's time with the browser goes, from the link they are given to the thing they came for.",
+  "description": "How a reader's time with the page goes, from the link they are given to the thing they came for.",
   "sources": [
     {
       "path": "index.html",
@@ -20,7 +20,7 @@
     {
       "id": "first-look",
       "name": "First look at a repository",
-      "description": "Someone has been sent a link to a repository in the browser and wants to understand it.",
+      "description": "Someone has been sent a link to a repository in the page and wants to understand it.",
       "sources": [
         {
           "path": "index.html",
@@ -41,7 +41,7 @@
       "stages": [
         {
           "id": "link",
-          "context": "A message or a document links to the browser with ?url= and maybe a folder after #.",
+          "context": "A message or a document links to the page with ?url= and maybe an area after #.",
           "touchpoint": "Shared link",
           "action": "Opens the link.",
           "outcome": "The page names the repository in the bar and says it is listing it.",
@@ -54,10 +54,10 @@
         },
         {
           "id": "wait",
-          "context": "Two requests to list the repository, one for the entry document, then one per document it holds.",
+          "context": "One or two requests to list the repository, one for the entry document, then one per document it holds.",
           "touchpoint": "Status line",
           "action": "Waits.",
-          "outcome": "The tree and the linked folder appear, or the shallowest folder if none was named.",
+          "outcome": "The tree and the linked area appear, or the shallowest area if none was named.",
           "sources": [
             {
               "path": "index.html",
@@ -71,9 +71,9 @@
         },
         {
           "id": "orient",
-          "context": "The folder's name, its purpose, the folders inside it and a tab per kind of view.",
-          "touchpoint": "Folder view",
-          "action": "Reads the head of the folder and picks a tab.",
+          "context": "The area's name, its purpose, the areas inside it and a tab per kind of view.",
+          "touchpoint": "Area view",
+          "action": "Reads the head of the area and picks a tab.",
           "outcome": "One kind of view is open; its drawing is laid out.",
           "sources": [
             {
@@ -105,10 +105,10 @@
         },
         {
           "id": "descend",
-          "context": "A part with a round badge stands for a folder with views of its own.",
+          "context": "A part with a round badge stands for another area with documents of its own.",
           "touchpoint": "Drawing",
           "action": "Clicks it.",
-          "outcome": "The part grows into the page and the folder opens on the same kind of view, if it has one.",
+          "outcome": "The part grows into the page and the area opens on the same kind of view, if it has one.",
           "sources": [
             {
               "path": "index.html",
@@ -122,7 +122,7 @@
         },
         {
           "id": "share",
-          "context": "The address now names the folder, and a part, view or record when one was opened from a link.",
+          "context": "The address now names the area, and a part, view or record when one was opened from a link.",
           "touchpoint": "Address bar",
           "action": "Copies the address and sends it on.",
           "outcome": "Whoever opens it lands where they were.",
@@ -302,8 +302,8 @@
         },
         {
           "id": "authorize",
-          "context": "GitHub asks them to authorize Cyberspace explorer.",
-          "touchpoint": "GitHub's authorize page, outside the browser's page",
+          "context": "GitHub asks them to authorize the explorer's OAuth app.",
+          "touchpoint": "GitHub's authorize page, outside the page",
           "action": "Authorizes it.",
           "outcome": "They are back where they started, signed in.",
           "sources": [
@@ -520,7 +520,7 @@
         },
         {
           "id": "where",
-          "context": "The breadcrumb names the folder, the view, the plate and the part ahead; the map shows the eye and the way it faces.",
+          "context": "The breadcrumb names the area, the view, the plate and the part ahead; the map shows the eye and the way it faces.",
           "touchpoint": "Map and breadcrumb",
           "action": "Reads where they are, or clicks the map to go elsewhere.",
           "outcome": "They don't get lost.",

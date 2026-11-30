@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "zspace-explorer",
-  "description": "The parts of the page, which is one HTML file: what the reader sees, how a repository is read, how views are drawn and written, and the services it reaches from the reader's browser; and the Worker in worker/ that serves it and signs readers in with GitHub; and the crawler in crawler/, a second Worker that collects what the explorer shows of websites and of repositories without views.",
+  "description": "The parts of the page, which is one HTML file: what the reader sees, how a zspace is read, how views are drawn and written, and the services it reaches from the reader's browser; the Worker in worker/ that serves it and signs readers in with GitHub; the crawler in crawler/, a second Worker that collects what the explorer shows of websites; the VS Code extension in vscode/ that hosts the page; and cyberspace-generator in crates/, which checks a zspace.",
   "sources": [
     {
       "path": "index.html",
@@ -352,10 +352,6 @@
       "symbol": "activate"
     },
     {
-      "path": "crawler/src/index.js",
-      "symbol": "default"
-    },
-    {
       "path": "index.html",
       "symbol": "crawled"
     },
@@ -398,13 +394,21 @@
     {
       "path": "index.html",
       "symbol": "faceCodes"
+    },
+    {
+      "path": "worker/vendor/icelander-auth/index.js",
+      "symbol": "ISSUER"
+    },
+    {
+      "path": "crates/cyberspace-generator/src/main.rs",
+      "symbol": "Cmd"
     }
   ],
   "components": [
     {
       "id": "screen",
       "name": "Screen",
-      "responsibility": "Everything the reader sees: a bar across the top, a status line, a column of folders and the folder being read, with panels that open over it.",
+      "responsibility": "Everything the reader sees: a bar across the top, a status line, a column of areas and the area being read, with panels that open over it.",
       "area": "."
     },
     {
@@ -416,7 +420,7 @@
     {
       "id": "landing",
       "name": "Landing page",
-      "responsibility": "Shown when no repository is given: a headline, what the browser does, the address field, an example repository and a tile for each kind of view.",
+      "responsibility": "Shown when no address is given: a headline, what the page does, the address field, an example repository and a tile for each kind of view.",
       "area": "."
     },
     {
@@ -427,14 +431,14 @@
     },
     {
       "id": "side",
-      "name": "Folder column",
+      "name": "Area column",
       "responsibility": "The filter, the Waiting link and the tree of the areas that have documents, each with small icons for the kinds of document it holds.",
       "area": "."
     },
     {
       "id": "folder-view",
-      "name": "Folder view",
-      "responsibility": "One folder: its crumbs, name and purpose, the folders inside it as chips, a tab per kind of view and the open tab's content.",
+      "name": "Area view",
+      "responsibility": "One area: its crumbs, name and purpose, the areas inside it as chips, a tab per kind of view and the open tab's content.",
       "area": "."
     },
     {
@@ -452,19 +456,19 @@
     {
       "id": "waiting-view",
       "name": "Waiting view",
-      "responsibility": "Every open decision and blocker in the repository, as two tables linked to the records.",
+      "responsibility": "Every open decision and blocker in the zspace, as two tables linked to the records.",
       "area": "."
     },
     {
       "id": "reading",
-      "name": "Repository reading",
-      "responsibility": "Turns an address into the repository's zspace, from the reader's browser.",
+      "name": "zspace reading",
+      "responsibility": "Turns an address into its zspace: a repository's from the reader's browser, a website's through the Worker, a workspace's from the host page.",
       "area": "."
     },
     {
       "id": "address",
       "name": "Address parser",
-      "responsibility": "Splits an address into a host, a repository, a ref and a folder; anything not on github.com is tried as GitLab.",
+      "responsibility": "Splits an address into a host, a repository, a ref and a place (a folder, or an entry document); a bare website goes to the crawler, and anything else not on github.com is tried as GitLab.",
       "area": "."
     },
     {
@@ -482,13 +486,13 @@
     {
       "id": "workspace-adapter",
       "name": "Workspace adapter",
-      "responsibility": "Lists and reads the views a host page hands over in window.cyberspaceWorkspace (the VS Code extension's workspace folder), with no token and no ?url=.",
+      "responsibility": "Lists and reads the files a host page hands over in window.cyberspaceWorkspace (the VS Code extension's workspace folder), with no token and no ?url=.",
       "area": "."
     },
     {
       "id": "crawled-adapter",
       "name": "Crawler adapter",
-      "responsibility": "Lists and reads the views the crawler made of a website, through the Worker's /api/space, and tells the Worker a player approached the address so stale data is rescanned.",
+      "responsibility": "Lists and reads the zspace the crawler made of a website, through the Worker's /api/space, and tells the Worker a reader approached the address so stale data is rescanned.",
       "area": "."
     },
     {
@@ -506,7 +510,7 @@
     {
       "id": "router",
       "name": "Router",
-      "responsibility": "Reads the part of the address after # and shows that folder, part, view, record or the Waiting view; with ~space as its last segment, Cyberspace.",
+      "responsibility": "Reads the part of the address after # and shows that area, part, view, record or the Waiting view; with ~space as its last segment, Cyberspace.",
       "area": "."
     },
     {
@@ -536,7 +540,7 @@
     {
       "id": "interaction",
       "name": "Part interaction",
-      "responsibility": "Lights a part's neighbours on hover, shows tooltips, selects a part into the inspector and grows a part into the page when it opens another folder.",
+      "responsibility": "Lights a part's neighbours on hover, shows tooltips, selects a part into the inspector and grows a part into the page when it opens another area.",
       "area": "."
     },
     {
@@ -548,19 +552,19 @@
     {
       "id": "written",
       "name": "Written views",
-      "responsibility": "Cards for capabilities, features, use cases and journeys, the table of operations, and each view's full tables, related views and sources.",
+      "responsibility": "Cards for capabilities, features, actors, use cases and journeys, the table of operations, and each view's full tables, related views and sources, with the doc comment above a cited C#, F#, Visual Basic or C++ symbol.",
       "area": "."
     },
     {
       "id": "knowledge",
       "name": "Knowledge renderer",
-      "responsibility": "Groups a folder's knowledge files as the catalogue does and shows each record as a card: badges, summary, safe Markdown, every field, origin, relationships, sources and links.",
+      "responsibility": "Groups an area's knowledge documents as the catalogue does and shows each record as a card: badges, summary, safe Markdown, every field, origin, relationships, sources and links, with references opening the document or record they name.",
       "area": "."
     },
     {
       "id": "cyberspace",
       "name": "Cyberspace",
-      "responsibility": "The second way in: the repository in 3D, under a black-to-indigo sky on a glossy black floor, in place of the folder column and view; always dark, whatever the theme switch, the system or a host says, with the whole window in the page's dark colours while it shows, and the theme switch disabled. A folder opens as a tower of glass floors, one per document, with a drawn view pulled out and its city small on it; entering that floor flies down into the city, and Esc flies back up. A drawn view stands as a city of cyan glass towers with glowing edges in its kind's colour and magenta beacons on the flat layout's ground plan, each tower's faces carrying its own record from the inspector in glowing monospace that thins to a haze with distance, and everything mirrored faintly in the floor; every relationship a glowing circuit trace on the floor between pads at the parts' bases; clicking a tower, plate or beacon selects it, lights its traces in place and raises them as arcs of light, brightens its neighbours' pads, opens the inspector on it and puts it in the address. Above the towers, a repository with several folders is a skyline of buildings, one per folder, that the reader rises to and flies into. A city can stand other drawn views of its folder beside it. Opened by an address whose last segment is ~space; without WebGL 2 or three.js it says why and Flat shows instead.",
+      "responsibility": "The second way in: the zspace in 3D, under a black-to-indigo sky on a glossy black floor, in place of the area column and view; always dark, whatever the theme switch, the system or a host says, with the whole window in the page's dark colours while it shows, and the theme switch disabled. An area opens as a tower of glass floors, one per document, with a drawn view pulled out and its city small on it; entering that floor flies down into the city, and Esc flies back up. A drawn view stands as a city of cyan glass towers with glowing edges in its kind's colour and magenta beacons on the flat layout's ground plan, each tower's faces carrying its own record from the inspector in glowing monospace that thins to a haze with distance, and everything mirrored faintly in the floor; every relationship a glowing circuit trace on the floor between pads at the parts' bases; clicking a tower, plate or beacon selects it, lights its traces in place and raises them as arcs of light, brightens its neighbours' pads, opens the inspector on it and puts it in the address. Above the towers, a zspace with several areas is a skyline of buildings, one per area, that the reader rises to and flies into. A city can stand other drawn views of its area beside it. Opened by an address whose last segment is ~space; without WebGL 2 or three.js it says why and Flat shows instead.",
       "area": "."
     },
     {
@@ -620,23 +624,29 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Serves the page at cyberspace-explorer.com, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page.",
+      "responsibility": "Serves the page at cyberspace-explorer.com, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page; serves what the crawler collected at /api/space, and the crawler's admin page at /admin.",
       "area": "worker",
       "diagram": "worker#component"
     },
     {
       "id": "vscode",
       "name": "VS Code extension",
-      "responsibility": "Shows this page in a VS Code webview for a workspace folder, hands it the folder's views and the editor's theme, and opens the files it links to.",
+      "responsibility": "Shows this page in a VS Code webview for a workspace folder, hands it the folder's files and the editor's theme, and opens the files it links to.",
       "area": "vscode",
       "diagram": "vscode#component"
     },
     {
       "id": "crawler",
       "name": "Crawler",
-      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what the explorer needs to draw them.",
+      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what the explorer needs to show them.",
       "area": "crawler",
       "diagram": "crawler#component"
+    },
+    {
+      "id": "crates",
+      "name": "cyberspace-generator",
+      "area": "crates",
+      "responsibility": "The Rust workspace: the zspace crate, which reads a zspace in its three forms and checks it against the standard, and cyberspace-generator, the command-line tool built on it (validate, scan, stale). It stands apart from the page."
     },
     {
       "id": "dagre",
@@ -671,8 +681,14 @@
     {
       "id": "storage",
       "name": "Browser storage",
-      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens are kept.",
+      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, and Cyberspace's history and bookmarks are kept.",
       "external": true
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net's login service",
+      "external": true,
+      "responsibility": "Says who a reader is (app explorer), through the service binding ACCOUNTS, when the Worker requires a sign-in, and who holds the admin role for /admin."
     }
   ],
   "relationships": [
@@ -890,7 +906,7 @@
       "from": "router",
       "to": "folder-view",
       "kind": "depends-on",
-      "description": "Shows the folder the address names, and the part, view or record after |."
+      "description": "Shows the area the address names, and the part, view or record after |."
     },
     {
       "from": "router",
@@ -1010,13 +1026,13 @@
       "from": "interaction",
       "to": "router",
       "kind": "depends-on",
-      "description": "Opens another folder by changing the address."
+      "description": "Opens another area by changing the address."
     },
     {
       "from": "knowledge",
       "to": "router",
       "kind": "depends-on",
-      "description": "Links records as #folder|entity:file#id."
+      "description": "Links records as #<area>|entity:<id>.json#<record id>."
     },
     {
       "from": "landing",
@@ -1125,6 +1141,36 @@
       "to": "camera-rig",
       "kind": "depends-on",
       "description": "Turns and plunges the camera for the warp."
+    },
+    {
+      "from": "reading",
+      "to": "crawled-adapter",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "cyberspace",
+      "to": "dock",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "dock",
+      "to": "storage",
+      "kind": "depends-on",
+      "description": "Keeps History and the bookmarks in this browser."
+    },
+    {
+      "from": "worker",
+      "to": "crawler",
+      "kind": "depends-on",
+      "description": "Shares its database, bucket and queue: serves what it collected at /api/space, and queues a rescan when a reader approaches a stale address."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Asks who the reader is when REQUIRE_SIGN_IN is on, and who may use /admin."
     }
   ]
 }
