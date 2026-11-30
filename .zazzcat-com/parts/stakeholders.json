@@ -42,7 +42,7 @@
     },
     {
       "id": "agents",
-      "title": "Agents that write .dev files",
+      "title": "Agents that write the zspace",
       "summary": "Keep the files the browser reads, in the repositories it shows.",
       "role": "Agent",
       "interest": "What they record, including fields no schema names, is seen by the people they work for.",
@@ -67,7 +67,7 @@
       "role": "Designer",
       "interest": "Everything the browser does, for whom, and what must not change, in one place.",
       "influence": "Proposes the design; the owner decides.",
-      "reach": "This folder's .dev files, read in the browser itself.",
+      "reach": "This repository's zspace, read in the browser itself.",
       "origin": {
         "kind": "request",
         "by": "owner",

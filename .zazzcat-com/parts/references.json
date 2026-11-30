@@ -49,7 +49,7 @@
       "title": "GitLab API: repository files",
       "summary": "How a GitLab file is read.",
       "url": "https://docs.gitlab.com/ee/api/repository_files.html",
-      "relevance": "Each .dev file is read raw, with the token as PRIVATE-TOKEN."
+      "relevance": "Each document file is read raw, with the token as PRIVATE-TOKEN."
     },
     {
       "id": "aria-tabs",

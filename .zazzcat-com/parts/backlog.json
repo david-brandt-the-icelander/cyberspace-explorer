@@ -445,54 +445,13 @@
       ]
     },
     {
-      "id": "zspace-page-reads-zspace",
-      "title": "The zspace-explorer page reads a zspace",
-      "type": "feature",
-      "status": "proposed",
-      "priority": "high",
-      "summary": "Replace the page's reading of `.dev` and `.cyberspace-explorer` files with the entry document, in both forms.",
-      "details": "A reader needs a way to fetch a file by address, a JSON parser, a way to list a directory (the directory form only), the one draft it supports, and safe Markdown; it needs no schema and no file of the system ([what a reader needs](docs/standard/companion-reading.md#what-a-reader-needs)). For the page: (1) the host adapters (`github`, `gitlab`, `crawled`, `local`) give `list`, `read` and `blob` already; `load` fetches `.zazzcat-com/zspace.json` (or the entry document an address names), checks `zspace` and `draft`, then reads the embedded documents, the `file` entries, or, for a directory, every `.json` file of the host's listing below it, taking area and id from the path; (2) `placeOf`, `devPath`, `byPath` and `normFolder` become area-and-id keys, and `pathLink` and `md` resolve a reference (`area#document/record`, §5.4); (3) the kind tables (`KIND_ORDER`, `KIND_NAME`, `KNOWLEDGE_GROUPS`) gain `actor` and `area` and lose `folder`; (4) Waiting uses `open` decisions and blockers that are not `resolved`; (5) the doc comment, token and sign-in code is unchanged.",
-      "acceptanceCriteria": [
-        "An address with no path opens the default zspace of the repository or website",
-        "A zspace in the single form, with `file` entries and in the directory form shows the same",
-        "A draft or version the page does not support is named, not drawn",
-        "No code reads `.dev` or `.cyberspace-explorer` any more, and the page's tests are those of the new reading"
-      ],
-      "origin": {
-        "kind": "conversation",
-        "by": "owner",
-        "date": "2026-11-30"
-      },
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "index.html",
-          "symbol": "load"
-        },
-        {
-          "path": "index.html",
-          "symbol": "placeOf"
-        },
-        {
-          "path": "index.html",
-          "symbol": "pathLink"
-        }
-      ],
-      "relationships": [
-        {
-          "relation": "documents",
-          "path": "docs/standard/companion-reading.md"
-        }
-      ]
-    },
-    {
       "id": "zspace-crawler-reads-zspace",
       "title": "The crawler reads and writes a zspace",
       "type": "feature",
       "status": "proposed",
       "priority": "high",
       "summary": "The crawler finds a repository's or website's entry document at its default place, and its AI step writes documents of the standard.",
-      "details": "A reader needs a way to fetch a file by address, a JSON parser, a way to list a directory (the directory form only), the one draft it supports, and safe Markdown; it needs no schema and no file of the system ([what a reader needs](docs/standard/companion-reading.md#what-a-reader-needs)). For the crawler: `viewPaths` in `crawler/src/git.js` lists the entry document and the documents it names or holds; `readDeclaration` in `crawler/src/wellknown.js` reads `/.well-known/zazzcat-com/zspace.json` (`zspace`, `draft`, `name`, `related`, `noAi`, `documents`, with `related` entries by location or by `#name`); the AI step (`crawler/src/views.js`) writes documents with an `area` and an `id`, and the space it serves (`/api/space`) is a zspace.",
+      "details": "A reader needs a way to fetch a file by address, a JSON parser, a way to list a directory (the directory form only), the one draft it supports, and safe Markdown; it needs no schema and no file of the system ([what a reader needs](docs/standard/companion-reading.md#what-a-reader-needs)). For the crawler: `viewPaths` in `crawler/src/git.js` lists the entry document and the documents it names or holds; `readDeclaration` in `crawler/src/wellknown.js` reads `/.well-known/zazzcat-com/zspace.json` (`zspace`, `draft`, `name`, `related`, `noAi`, `documents`, with `related` entries by location or by `#name`); the AI step (`crawler/src/views.js`) writes documents with an `area` and an `id`, and the space it serves (`/api/space`) is a zspace. The page already reads a space's files as a zspace: for an address the crawler explores it looks for the entry document `zspace.json` at the root of the space's files, so until the crawler writes one, a website cannot be shown.",
       "acceptanceCriteria": [
         "A repository is read by its history, only the documents that changed",
         "A website that publishes the entry document is shown as it describes itself",
@@ -516,67 +475,6 @@
         {
           "path": "crawler/src/views.js",
           "symbol": "siteViews"
-        }
-      ],
-      "relationships": [
-        {
-          "relation": "documents",
-          "path": "docs/standard/companion-reading.md"
-        }
-      ]
-    },
-    {
-      "id": "zspace-vscode-reads-zspace",
-      "title": "The VS Code extension reads a zspace",
-      "type": "feature",
-      "status": "proposed",
-      "priority": "medium",
-      "summary": "The workspace host lists and watches `.zazzcat-com/` and gives the page the files of the zspace.",
-      "details": "A reader needs a way to fetch a file by address, a JSON parser, a way to list a directory (the directory form only), the one draft it supports, and safe Markdown; it needs no schema and no file of the system ([what a reader needs](docs/standard/companion-reading.md#what-a-reader-needs)). For the extension: `paths` and `base` of `window.cyberspaceWorkspace` list the files of the workspace folder, and the extension's watcher reloads the panel when a file under `.zazzcat-com/` changes.",
-      "acceptanceCriteria": [
-        "The panel shows the workspace folder's zspace, committed or not",
-        "Editing a document reloads the panel and keeps its place"
-      ],
-      "origin": {
-        "kind": "conversation",
-        "by": "owner",
-        "date": "2026-11-30"
-      },
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "vscode/src/extension.js",
-          "symbol": "activate"
-        }
-      ],
-      "relationships": [
-        {
-          "relation": "documents",
-          "path": "docs/standard/companion-reading.md"
-        }
-      ]
-    },
-    {
-      "id": "zspace-views-follow-code",
-      "title": "The views of how the pages read follow the new reading",
-      "type": "feature",
-      "status": "proposed",
-      "priority": "medium",
-      "summary": "The use cases, features, states and contracts that describe how the pages find and read files change with the code that does it.",
-      "details": "Until the pages read a zspace those views describe the code as it is, and stay true to it. Each is changed in the commit that changes its code, under the three items above.",
-      "acceptanceCriteria": [
-        "No document of this zspace describes reading anything but a zspace"
-      ],
-      "origin": {
-        "kind": "conversation",
-        "by": "owner",
-        "date": "2026-11-30"
-      },
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "index.html",
-          "symbol": "load"
         }
       ],
       "relationships": [

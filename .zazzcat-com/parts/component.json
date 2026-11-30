@@ -428,7 +428,7 @@
     {
       "id": "side",
       "name": "Folder column",
-      "responsibility": "The filter, the Waiting link and the tree of folders that have .dev files, each with small icons for the kinds of view it holds.",
+      "responsibility": "The filter, the Waiting link and the tree of the areas that have documents, each with small icons for the kinds of document it holds.",
       "area": "."
     },
     {
@@ -458,7 +458,7 @@
     {
       "id": "reading",
       "name": "Repository reading",
-      "responsibility": "Turns an address into the repository's .dev files, from the reader's browser.",
+      "responsibility": "Turns an address into the repository's zspace, from the reader's browser.",
       "area": "."
     },
     {
@@ -494,7 +494,7 @@
     {
       "id": "loader",
       "name": "Loader",
-      "responsibility": "Finds the .dev/*.json files under the folder asked for (or, where the root has a .cyberspace-explorer folder, the files in it, and nothing else), reads twelve at a time, keeps the views and knowledge files it knows and sorts each folder's files by kind.",
+      "responsibility": "Finds the zspace's entry document at the place the address names (.zazzcat-com/zspace.json at the root or in the folder, or the entry document the address itself names), checks its version and draft, reads the documents it holds (embedded, in files, or the files below its directory), twelve at a time, keeps each under its area and id, and skips and names what it cannot read or does not know.",
       "area": "."
     },
     {
@@ -560,7 +560,7 @@
     {
       "id": "cyberspace",
       "name": "Cyberspace",
-      "responsibility": "The second way in: the repository in 3D, under a black-to-indigo sky on a glossy black floor, in place of the folder column and view; always dark, whatever the theme switch, the system or a host says, with the whole window in the page's dark colours while it shows, and the theme switch disabled. A folder opens as a tower of glass floors, one per .dev file, with a drawn view pulled out and its city small on it; entering that floor flies down into the city, and Esc flies back up. A drawn view stands as a city of cyan glass towers with glowing edges in its kind's colour and magenta beacons on the flat layout's ground plan, each tower's faces carrying its own record from the inspector in glowing monospace that thins to a haze with distance, and everything mirrored faintly in the floor; every relationship a glowing circuit trace on the floor between pads at the parts' bases; clicking a tower, plate or beacon selects it, lights its traces in place and raises them as arcs of light, brightens its neighbours' pads, opens the inspector on it and puts it in the address. Above the towers, a repository with several folders is a skyline of buildings, one per folder, that the reader rises to and flies into. A city can stand other drawn views of its folder beside it. Opened by an address whose last segment is ~space; without WebGL 2 or three.js it says why and Flat shows instead.",
+      "responsibility": "The second way in: the repository in 3D, under a black-to-indigo sky on a glossy black floor, in place of the folder column and view; always dark, whatever the theme switch, the system or a host says, with the whole window in the page's dark colours while it shows, and the theme switch disabled. A folder opens as a tower of glass floors, one per document, with a drawn view pulled out and its city small on it; entering that floor flies down into the city, and Esc flies back up. A drawn view stands as a city of cyan glass towers with glowing edges in its kind's colour and magenta beacons on the flat layout's ground plan, each tower's faces carrying its own record from the inspector in glowing monospace that thins to a haze with distance, and everything mirrored faintly in the floor; every relationship a glowing circuit trace on the floor between pads at the parts' bases; clicking a tower, plate or beacon selects it, lights its traces in place and raises them as arcs of light, brightens its neighbours' pads, opens the inspector on it and puts it in the address. Above the towers, a repository with several folders is a skyline of buildings, one per folder, that the reader rises to and flies into. A city can stand other drawn views of its folder beside it. Opened by an address whose last segment is ~space; without WebGL 2 or three.js it says why and Flat shows instead.",
       "area": "."
     },
     {

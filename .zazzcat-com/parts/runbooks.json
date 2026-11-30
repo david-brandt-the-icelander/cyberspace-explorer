@@ -26,16 +26,15 @@
     {
       "id": "check-description",
       "title": "Check this description",
-      "summary": "Run both validators from the repository root after changing a .dev file or an actor.",
+      "summary": "Run the checker from the repository root after changing a document of the zspace.",
       "purpose": "check",
-      "when": "After changing any .dev folder, Actors/ or Meta/Agents.",
+      "when": "After changing any document under .zazzcat-com/, or the standard's schema.",
       "steps": [
-        "pip install jsonschema",
-        "python3 Meta/Agents/Skills/validate_diagrams.py",
-        "python3 Meta/Agents/Knowledge/validate_knowledge.py"
+        "cargo run -q --locked -p cyberspace-generator -- validate",
+        "or, with `pip install jsonschema`: python3 docs/standard/tools/check.py .zazzcat-com/zspace.json"
       ],
-      "verify": "The first prints what it validated with no error; the second ends with 0 problems.",
-      "details": "`Meta/Agents/` is a copy of `Agents/` from human-assisted-software-development; the validators find their schemas next to themselves and scan the whole repository. See AGENTS.md.",
+      "verify": "It ends with 0 problems.",
+      "details": "Both checkers read the standard's schema and check the integrity rules of its validation companion. See AGENTS.md.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

@@ -46,7 +46,7 @@
     },
     {
       "id": "empty",
-      "description": "The status line, in red: the repository (or folder) 'has no views or knowledge files in' .dev/*.json (or .cyberspace-explorer/ where the root has it) 'at' its ref, and that the skills describe how to add them.",
+      "description": "The status line, in red: the repository (or folder) 'has no zspace at' the entry document's path 'at' its ref, and that the standard says how to write one; or the entry document is of another version or draft, and the status line says which the page reads.",
       "terminal": true
     },
     {

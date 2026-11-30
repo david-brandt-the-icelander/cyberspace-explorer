@@ -282,7 +282,7 @@
     {
       "id": "no-edit",
       "title": "Read only",
-      "summary": "The browser can't change a .dev file.",
+      "summary": "The browser can't change a zspace.",
       "impact": "A reader who finds a mistake has to ask an agent, or edit the repository, elsewhere.",
       "evidenceStatus": "source-verified",
       "sources": [

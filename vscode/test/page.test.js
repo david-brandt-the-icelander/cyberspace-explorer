@@ -12,7 +12,7 @@ const options = {
   nonce: "abc123",
   theme: "dark",
   hash: "#worker|~space",
-  workspace: { root: "file:///w/repo", label: "repo</script>", ref: "working tree", paths: [".dev/folder.json", "worker/.dev/x.json"], base: "https://file+.vscode-resource.vscode-cdn.net/w/repo/" },
+  workspace: { root: "file:///w/repo", label: "repo</script>", ref: "working tree", paths: [".zazzcat-com/zspace.json", ".zazzcat-com/parts/worker/x.json"], base: "https://file+.vscode-resource.vscode-cdn.net/w/repo/" },
 };
 const html = webviewHtml(page, options);
 

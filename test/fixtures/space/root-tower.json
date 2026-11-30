@@ -220,8 +220,8 @@
    ]
   },
   {
-   "kind": "folder",
-   "path": ".dev/folder.json",
+   "kind": "area",
+   "path": ".dev/area.json",
    "title": "The zspace-explorer",
    "entities": [
     {

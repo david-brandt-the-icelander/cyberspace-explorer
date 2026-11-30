@@ -186,7 +186,7 @@
     },
     {
       "id": "tower",
-      "description": "Cyberspace's folder tower: the address folder as a stack of glass floors, one per .dev file, drawn at the bottom, then written, then knowledge, with labels and group brackets on the left, the folder's card and the pulled-out floor's card on the right. One drawn floor at a time is pulled out to the right with its city standing on it, small; the address names it (#<folder>|view:<file>|~space), or names none (#<folder>|~space, the first drawn view). A written or knowledge floor's inspector can be open in place of the cards. The status line says how many floors the tower has; its hint, Scroll to climb · click a floor to pull it out."
+      "description": "Cyberspace's folder tower: the address folder as a stack of glass floors, one per document, drawn at the bottom, then written, then knowledge, with labels and group brackets on the left, the folder's card and the pulled-out floor's card on the right. One drawn floor at a time is pulled out to the right with its city standing on it, small; the address names it (#<folder>|view:<file>|~space), or names none (#<folder>|~space, the first drawn view). A written or knowledge floor's inspector can be open in place of the cards. The status line says how many floors the tower has; its hint, Scroll to climb · click a floor to pull it out."
     },
     {
       "id": "city",

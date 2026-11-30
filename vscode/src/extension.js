@@ -1,12 +1,12 @@
-// The zspace-explorer extension: the explorer's page in a webview panel, reading a workspace folder's .dev files.
+// The zspace-explorer extension: the explorer's page in a webview panel, reading a workspace folder's zspace.
 const vscode = require("vscode");
 const { randomBytes } = require("node:crypto");
 const { readFile } = require("node:fs/promises");
 const { join } = require("node:path");
 const { webviewHtml, themeFor, folderHash } = require("./page");
 
-/** The .dev files the page reads, and the root tree that can stand in for them. */
-const VIEWS = "{**/.dev/*.json,.cyberspace-explorer/**/*.json}";
+/** The files of a zspace, which the page reads: the entry document and the documents it holds. */
+const VIEWS = ".zazzcat-com/**/*.json";
 const SKIP = "**/{node_modules,target,.git}/**";
 
 /** One open panel per workspace folder, by its URI. */
@@ -80,7 +80,7 @@ function adopt(context, panel, folder, hash) {
 
 // Opens or reveals the panel for a folder; `hash`, when given, is where it goes.
 async function open(context, folder, hash) {
-  if (!folder) { vscode.window.showInformationMessage("Open a folder to explore its .dev views."); return; }
+  if (!folder) { vscode.window.showInformationMessage("Open a folder to explore its zspace."); return; }
   const had = panels.get(folder.uri.toString());
   if (had) {
     had.panel.reveal();

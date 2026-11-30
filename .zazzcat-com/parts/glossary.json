@@ -3,11 +3,11 @@
   "title": "Words the browser uses",
   "entities": [
     {
-      "id": "dev-folder",
-      "title": ".dev folder",
-      "summary": "The folder beside a folder's code that holds its views and knowledge files, one JSON file per kind.",
+      "id": "zspace",
+      "title": "zspace",
+      "summary": "A description of a system, as the zspace metadata standard defines it: one entry document, `zspace.json`, and the documents it holds, each about an area, found at .zazzcat-com/ in a repository.",
       "aliases": [
-        ".dev/"
+        ".zazzcat-com/"
       ]
     },
     {
@@ -109,7 +109,7 @@
     {
       "id": "cyberspace",
       "title": "Cyberspace",
-      "summary": "The second way to read a repository: its .dev views drawn in 3D, opened by an address whose last segment is ~space. The other way, the drawings, cards and tables, is Flat.",
+      "summary": "The second way to read a repository: its zspace drawn in 3D, opened by an address whose last segment is ~space. The other way, the drawings, cards and tables, is Flat.",
       "aliases": [
         "Cyberspace mode",
         "~space"
@@ -197,7 +197,7 @@
     {
       "id": "folder-tower",
       "title": "Folder tower",
-      "summary": "One folder in Cyberspace, where it opens: a stack of glass floors, one per .dev file, drawn views at the bottom, then written views, then knowledge, with one drawn floor pulled out and its city standing on it.",
+      "summary": "One folder in Cyberspace, where it opens: a stack of glass floors, one per document, drawn views at the bottom, then written views, then knowledge, with one drawn floor pulled out and its city standing on it.",
       "aliases": [
         "Tower, of a folder"
       ],
@@ -208,7 +208,7 @@
     {
       "id": "floor",
       "title": "Floor",
-      "summary": "One .dev file in a folder tower: a thin glass slab in its kind's colour, labelled with its kind and title, carrying on its top its kind and title, its file and what it holds, in glowing monospace: a drawn view's parts, a written view's cards or a knowledge file's records."
+      "summary": "One document in a folder tower: a thin glass slab in its kind's colour, labelled with its kind and title, carrying on its top its kind and title, its file and what it holds, in glowing monospace: a drawn view's parts, a written view's cards or a knowledge file's records."
     },
     {
       "id": "pulled-out-floor",

@@ -97,7 +97,7 @@
         {
           "id": "list",
           "actor": "Browser",
-          "action": "Lists the repository's files at the ref. If the root has a .cyberspace-explorer folder it keeps that folder's .json files under the folder; otherwise it keeps the .dev/*.json files under the folder.",
+          "action": "Lists the repository's files at the ref, finds the entry document at the place the address names, reads it and, in the form it holds them, the documents: each embedded document, each file it names, or every .json file below its directory.",
           "sources": [
             {
               "path": "index.html",
@@ -219,8 +219,8 @@
         },
         {
           "atStep": "list",
-          "condition": "No .dev/*.json file (or .cyberspace-explorer/*.json file, where the root has that folder) is under the folder.",
-          "outcome": "The status line says so, and that the skills describe how to add them.",
+          "condition": "The place has no entry document, or its version or draft is not the one the page reads.",
+          "outcome": "The status line says so, and that the standard says how to write one.",
           "sources": [
             {
               "path": "index.html",

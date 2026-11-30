@@ -182,7 +182,7 @@
     {
       "id": "folder-tree",
       "name": "A tree of the folders that have views",
-      "description": "The left column lists the folders with .dev files, nested under the nearest such folder above them.",
+      "description": "The left column lists the areas with documents, nested under the nearest such area above them.",
       "sources": [
         {
           "path": "index.html",
@@ -192,7 +192,7 @@
       "behavior": "Each folder shows its name relative to its parent in the tree, and a small icon in its kind's colour for each kind of view it holds, with a count when there is more than one; a file of several use cases, journeys, capabilities, features or operations counts each of them. The folder being read is marked and scrolled into sight. A filter narrows the tree to folders whose name, view titles, or part names and IDs match, keeping their parents.",
       "outcome": "A reader sees at a glance where in the repository there is something to read, and of what kind.",
       "constraints": [
-        "Folders without .dev files are not shown; a folder with views under a folder without them hangs from the nearest one above that has them.",
+        "Areas without documents are not shown; an area with documents under an area without them hangs from the nearest one above that has them.",
         "The filter matches names, titles and IDs, not summaries or details.",
         "Under 860 px wide the column moves above the content and takes at most a third of the screen."
       ],
@@ -221,10 +221,10 @@
           "symbol": "showFolder"
         }
       ],
-      "behavior": "Crumbs link the folders above that have views. The folder's name is set large, with its folder.json purpose under it. The folders inside it that have views are chips, each with its kind icons.",
+      "behavior": "Crumbs link the folders above that have views. The folder's name is set large, with its area record's purpose under it. The folders inside it that have views are chips, each with its kind icons.",
       "outcome": "A reader knows where they are and where they can go before reading any view.",
       "constraints": [
-        "The purpose comes from the first record of the folder's folder.json; without one there is none."
+        "The purpose comes from the first record of the folder's area document; without one there is none."
       ],
       "implementation": [
         {
@@ -624,7 +624,7 @@
           "symbol": "md"
         }
       ],
-      "behavior": "The groups are direction, requirements, work, structure, verification, delivery, operation and reference, each headed with its icon. Each file has a heading, and each record is a card: its title, a status badge in the kind's colour, an evidence badge (source-verified in green, documented plain, proposed dashed) and its ID; then its summary, its details as Markdown, every other field it carries with its name as the label, and where it came from, its relationships, its sources and its links. A path to another .dev file opens that file here, at the record it names; any other path opens on the host.",
+      "behavior": "The groups are direction, requirements, work, structure, verification, delivery, operation and reference, each headed with its icon. Each file has a heading, and each record is a card: its title, a status badge in the kind's colour, an evidence badge (source-verified in green, documented plain, proposed dashed) and its ID; then its summary, its details as Markdown, every other field it carries with its name as the label, and where it came from, its relationships, its sources and its links. A link or relationship to another document or record of the zspace opens it here, at the record it names; a locator opens on the host.",
       "outcome": "Everything an agent recorded is visible, including fields no schema names.",
       "constraints": [
         "Only the safe part of Markdown is rendered: paragraphs, lists, headings as bold lines, bold, inline code and links. HTML stays text.",

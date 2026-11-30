@@ -54,7 +54,7 @@
         },
         {
           "id": "wait",
-          "context": "Two requests to list the repository, then one per .dev file.",
+          "context": "Two requests to list the repository, one for the entry document, then one per document it holds.",
           "touchpoint": "Status line",
           "action": "Waits.",
           "outcome": "The tree and the linked folder appear, or the shallowest folder if none was named.",
@@ -369,7 +369,7 @@
     {
       "id": "review-agent-work",
       "name": "Reviewing what agents have written",
-      "description": "The owner of a repository whose .dev files agents keep checks what waits on them and how far to trust what is written.",
+      "description": "The owner of a repository whose zspace agents keep checks what waits on them and how far to trust what is written.",
       "sources": [
         {
           "path": "index.html",

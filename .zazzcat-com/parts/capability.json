@@ -19,8 +19,8 @@
   "entities": [
     {
       "id": "read-repository",
-      "name": "Read a repository's .dev files from a browser",
-      "description": "Lists and reads a GitHub or GitLab repository's .dev files from the reader's browser, straight from the host or, for a reader signed in with GitHub, through the Worker.",
+      "name": "Read a repository's zspace from a browser",
+      "description": "Lists and reads a GitHub or GitLab repository's zspace from the reader's browser, straight from the host or, for a reader signed in with GitHub, through the Worker.",
       "sources": [
         {
           "path": "index.html",

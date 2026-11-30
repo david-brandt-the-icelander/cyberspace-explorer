@@ -39,7 +39,7 @@
       "id": "files",
       "name": "Workspace files",
       "kind": "database",
-      "description": "The folder's .dev/*.json files, or those under .cyberspace-explorer/, on disk or in a remote workspace."
+      "description": "The folder's .zazzcat-com/ files, on disk or in a remote workspace."
     },
     {
       "id": "jsdelivr",
