@@ -1,7 +1,7 @@
 {
   "$schema": "../Meta/Agents/Skills/describe-component-diagram/schema.json",
   "kind": "component",
-  "title": "Cyberspace explorer",
+  "title": "zspace-explorer",
   "description": "The parts of the page, which is one HTML file: what the reader sees, how a repository is read, how views are drawn and written, and the services it reaches from the reader's browser; and the Worker in worker/ that serves it and signs readers in with GitHub; and the crawler in crawler/, a second Worker that collects what the explorer shows of websites and of repositories without views.",
   "sources": [
     {

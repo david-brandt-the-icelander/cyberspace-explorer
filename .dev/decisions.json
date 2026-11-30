@@ -1083,6 +1083,646 @@
           "entityId": "set-up-ci"
         }
       ]
+    },
+    {
+      "id": "standard-name",
+      "title": "The format is zspace",
+      "summary": "The format and its tools are called zspace; the viewer is the zspace-explorer; Cyberspace is one rendering of it.",
+      "status": "accepted",
+      "context": "The format needed a name that is not also the name of a way of drawing it.",
+      "options": [
+        {
+          "title": "zspace",
+          "consequences": "The format has one name; Cyberspace stays the name of the 3D rendering."
+        },
+        {
+          "title": "The name of one rendering",
+          "consequences": "The same word would name the format and one way of drawing it."
+        }
+      ],
+      "decision": "The standard is the zspace metadata standard. A description of a system is a zspace, its entry document is `zspace.json`, its viewer is the zspace-explorer, and Cyberspace is a specific 3D rendering the zspace-explorer can do.",
+      "rationale": "Cyberspace is a way of drawing a system, not the thing drawn.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-layering",
+      "title": "One standard, with companion standards",
+      "summary": "The format, with its schema, is one standard; validation, reading and writing are companions.",
+      "status": "accepted",
+      "context": "The standard has to say what is correct. How programs check, read and write it is a different subject.",
+      "options": [
+        {
+          "title": "One standard with its schema, and companion standards for validation, reading and writing",
+          "consequences": "The standard stays short and exact; each companion can change on its own."
+        },
+        {
+          "title": "Everything in one document",
+          "consequences": "One place to read, but the standard is buried in the behaviour of programs."
+        },
+        {
+          "title": "Separate standards for finding, content and validation",
+          "consequences": "Each is precise, but a reader has to find and combine three."
+        }
+      ],
+      "decision": "One standard defines the format and carries its JSON Schema. Validating, reading and writing are companion standards. The entry document is also what a website publishes.",
+      "rationale": "The standard should define the correct form precisely; programs that check, read or write it are the subject of companions.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-layouts",
+      "title": "One way to find the files",
+      "summary": "One entry document at a default place, and a directory form for systems that change quickly.",
+      "status": "accepted",
+      "context": "A zspace may be generated from many sources, such as `.dev` files in other folders or attributes on C# classes, so the standard cannot depend on one source's layout.",
+      "options": [
+        {
+          "title": "One entry document at a default place, with a directory form",
+          "consequences": "One way to find a zspace everywhere; a quickly changing system rewrites one small file."
+        },
+        {
+          "title": "Several layouts, each recognised",
+          "consequences": "More ways to publish, and every reader has to know them all."
+        }
+      ],
+      "decision": "There is one way to find a zspace: the entry document `zspace.json`, at `.zazzcat-com/` in a git repository and `/.well-known/zazzcat-com/` on a website, or addressed directly when a source has several. A directory form (one file per document) exists for systems that change quickly.",
+      "rationale": "A single method of finding the files lets the content be made from anything.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2. Finding a zspace"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-root-marker",
+      "title": "The entry document is the root",
+      "summary": "No separate root marker: nothing is outside the entry document and the files below it.",
+      "status": "accepted",
+      "context": "Paths in a description need a root to be relative to.",
+      "options": [
+        {
+          "title": "Everything is internal to the entry document",
+          "consequences": "A subtree is an ordinary zspace; no root has to be found."
+        },
+        {
+          "title": "A marker file at the root",
+          "consequences": "A second file to find and to keep in step."
+        }
+      ],
+      "decision": "The entry document is the root. Every reference in a zspace is internal to it.",
+      "rationale": "Nothing may live outside the zspace, which removes the question of where its root is.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2.4 Nothing outside"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-schema-reference",
+      "title": "The schema is part of the standard",
+      "summary": "`$schema` is the standard's URL.",
+      "status": "accepted",
+      "context": "A schema has to be named by something that does not depend on where a file is kept.",
+      "options": [
+        {
+          "title": "The schema belongs to the standard and is named by its URL",
+          "consequences": "Any zspace can be validated anywhere."
+        },
+        {
+          "title": "A relative path to a copy of the schema",
+          "consequences": "A zspace validates only beside its copy."
+        }
+      ],
+      "decision": "The JSON Schema is part of the standard, published at a versioned URL, and `$schema` is that URL.",
+      "rationale": "The schema belongs to the standard, not to the place it is used.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "3. The entry document"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-actors-location",
+      "title": "Actors are an ordinary view",
+      "summary": "The `actor` view; no special document and no folder of actor files.",
+      "status": "accepted",
+      "context": "Actors appear in many areas, and a separate place for them would be content outside the zspace.",
+      "options": [
+        {
+          "title": "A view like any other, referred to by reference",
+          "consequences": "Actors are treated like use cases and journeys."
+        },
+        {
+          "title": "A special document at the root",
+          "consequences": "Actors are a different kind of thing from every other record."
+        }
+      ],
+      "decision": "Actors are an ordinary view, `actor`, a document of an area like a use case or a user journey, and other documents refer to them by reference (`.#actor/customer`).",
+      "rationale": "There should be no content outside the zspace, and the distinction between actors and other things in the metadata is not intended.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "7.10 Actor"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-conformance",
+      "title": "Validation is a companion standard",
+      "summary": "Conformance cases and the reference validator live in the validation companion.",
+      "status": "accepted",
+      "context": "The standard says what is correct; how to find out is a separate subject.",
+      "options": [
+        {
+          "title": "A companion standard for validation, with a small reference validator",
+          "consequences": "The standard stays about the format."
+        },
+        {
+          "title": "Validators described in the standard",
+          "consequences": "The standard changes whenever a validator does."
+        }
+      ],
+      "decision": "The standard is about the correct format. How a validator reports and the conformance cases belong to the validation companion, which ships a small reference validator.",
+      "rationale": "The standard itself should say little about validators and readers.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-extensions",
+      "title": "Extensions are x-<id>-<name>",
+      "summary": "A producer's own fields and kinds are named `x-`, an id that is the producer's alone, and a name.",
+      "status": "accepted",
+      "context": "Producers need to add their own data without colliding with each other or with later standard fields.",
+      "options": [
+        {
+          "title": "Closed everywhere, with `x-<id>-<name>`",
+          "consequences": "No collisions, and a misspelt field is an error."
+        },
+        {
+          "title": "Records open, everything else closed",
+          "consequences": "Fields can collide and a misspelt field is not an error."
+        },
+        {
+          "title": "Open everywhere",
+          "consequences": "Simplest, but nothing can ever be added to the standard safely."
+        }
+      ],
+      "decision": "Every object is closed. A producer adds fields, and kinds, named `x-<id>-<name>`, where `<id>` is yours and yours alone (`x-34141341-foobar`); `_` and `$` are reserved for programs and the standard.",
+      "rationale": "An id of the producer's own in the name keeps two producers' fields apart.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "9. Extensions"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-versioning",
+      "title": "A draft mechanism while version 1 is under development",
+      "summary": "`draft` in the entry document and a schema per draft; frozen only once released.",
+      "status": "accepted",
+      "context": "The format is still being worked out, so it has to be able to change without breaking the promise a released version makes.",
+      "options": [
+        {
+          "title": "A `draft` number and a schema per draft until release",
+          "consequences": "A document says exactly which draft it follows."
+        },
+        {
+          "title": "Minor versions",
+          "consequences": "Faster growth, but a closed schema cannot ignore what it does not know."
+        }
+      ],
+      "decision": "Version 1 is under development and not frozen. While it is, the entry document says which draft it follows (`draft`), each draft has its own schema URL, and a document is valid for its own draft only. When version 1 is released the field goes. After release a change is a new version.",
+      "rationale": "The format needs a way to change while it is being worked out.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "11. Versions and drafts"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-evidence",
+      "title": "Views carry `evidenceStatus`",
+      "summary": "An optional `evidenceStatus` on views and their records.",
+      "status": "accepted",
+      "context": "A diagram of what is intended cannot say so, and looks like one of what is built.",
+      "options": [
+        {
+          "title": "An optional `evidenceStatus` on views, with the values records use",
+          "consequences": "One vocabulary for everything; nothing changes for views that leave it out."
+        },
+        {
+          "title": "Sources only",
+          "consequences": "No new field, but intent and fact cannot be told apart."
+        }
+      ],
+      "decision": "Views take an optional `evidenceStatus`, on the document and on the records of the behaviour views, with the same values as knowledge records.",
+      "rationale": "One vocabulary for how sure a document is.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "10. Sources, evidence and provenance"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-unknown-kinds",
+      "title": "Skip and report an unknown kind",
+      "summary": "Skipped and reported; a viewer may show it generically.",
+      "status": "accepted",
+      "context": "The list of kinds is closed, and producers can add `x-` kinds, so a reader will meet kinds it does not know.",
+      "options": [
+        {
+          "title": "Skip and report; a viewer may show it generically",
+          "consequences": "An old reader never breaks on a new kind."
+        },
+        {
+          "title": "Reject the document",
+          "consequences": "A reader shows nothing of a newer zspace."
+        }
+      ],
+      "decision": "The list of kinds is closed, and `x-` kinds are allowed. A reader skips and reports a kind it does not know, and may instead show it generically.",
+      "rationale": "A reader should never fail because of one document.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "9. Extensions"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-home",
+      "title": "The standard's home",
+      "summary": "Published at zazzcat.com/pearls.",
+      "status": "accepted",
+      "context": "The standard has to be published at an address that does not change.",
+      "options": [
+        {
+          "title": "zazzcat.com/pearls",
+          "consequences": "Beside the other published standards."
+        }
+      ],
+      "decision": "The standard is published at https://zazzcat.com/pearls/zspace-metadata-standard.md.",
+      "rationale": "Where the standard lives.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "Header"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-schema-url",
+      "title": "The root of the schema URLs",
+      "summary": "https://zazzcat.com/pearls/zspace/ is the root.",
+      "status": "accepted",
+      "context": "A schema needs an address that does not depend on where a zspace is kept.",
+      "options": [
+        {
+          "title": "Under the standard's own place, zazzcat.com/pearls/zspace/",
+          "consequences": "One place for everything about the standard."
+        }
+      ],
+      "decision": "Every URL about the standard is under https://zazzcat.com/pearls/zspace/: the schemas at https://zazzcat.com/pearls/zspace/1/draft/<n>/ while version 1 is under development, and at https://zazzcat.com/pearls/zspace/1/ once released.",
+      "rationale": "One root for everything about the standard.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "11. Versions and drafts"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-directory-entry",
+      "title": "The entry document is always kept",
+      "summary": "Even in the directory form.",
+      "status": "accepted",
+      "context": "In the directory form the entry document holds only the name and the directory.",
+      "options": [
+        {
+          "title": "Always keep the entry document",
+          "consequences": "One way to find a zspace, at the same default places everywhere."
+        },
+        {
+          "title": "Allow a bare directory",
+          "consequences": "Nothing to write for a system that is only files, but no name or version for it."
+        }
+      ],
+      "decision": "The entry document always exists, in the directory form too.",
+      "rationale": "One way to find a zspace.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "4.3 The directory form"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-area-term",
+      "title": "Area is the word",
+      "summary": "A document is about an area.",
+      "status": "accepted",
+      "context": "A part of a system may be a folder, a namespace, a project or a section of a site.",
+      "options": [
+        {
+          "title": "Area",
+          "consequences": "Neutral across repositories, code and sites."
+        },
+        {
+          "title": "Folder",
+          "consequences": "Misleading for namespaces and sites."
+        }
+      ],
+      "decision": "A part of the system is an area.",
+      "rationale": "Neutral across repositories, code and sites.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "5.1 Areas"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
+    },
+    {
+      "id": "standard-migration",
+      "title": "`.dev` files are rebuilt, not migrated",
+      "summary": "The reference generator rebuilds `.dev` files as a zspace at once.",
+      "status": "accepted",
+      "context": "Repositories that keep `.dev` folders need their descriptions in the standard.",
+      "options": [
+        {
+          "title": "Rebuild at once with the reference generator",
+          "consequences": "One format, and no second loader to carry."
+        },
+        {
+          "title": "A period in which both are read",
+          "consequences": "Nothing breaks at once, but two formats are carried for a while."
+        }
+      ],
+      "decision": "There is no migration period. `.dev` files are rebuilt in the standard at once, by the reference generator, and the zspace-explorer then reads the new format.",
+      "rationale": "One format sooner, and no second loader to carry.",
+      "decidedBy": "owner",
+      "decidedOn": "2026-11-30",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-11-30",
+        "description": "Decided while writing the zspace metadata standard (docs/standard)."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2.3 Making it by machine"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        }
+      ]
     }
   ]
 }

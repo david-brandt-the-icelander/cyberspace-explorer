@@ -1172,9 +1172,9 @@ test("a face draws a glyph it lacks as its letter without accents, else as a dot
 });
 
 test("a floor carries its kind and title framed, its file and count, then the names it holds, wrapped and cut to the floor", () => {
-  const floor = { word: "component", title: "Cyberspace explorer", file: "component-diagram.json", names: Array.from({ length: 60 }, (_, i) => "Part " + i), noun: "part" };
+  const floor = { word: "component", title: "zspace-explorer", file: "component-diagram.json", names: Array.from({ length: 60 }, (_, i) => "Part " + i), noun: "part" };
   const lines = floorText(floor, 50);
-  assert.equal(lines[1].t, "│ " + "COMPONENT · CYBERSPACE EXPLORER".padEnd(46) + " │");
+  assert.equal(lines[1].t, "│ " + "COMPONENT · ZSPACE-EXPLORER".padEnd(46) + " │");
   assert.equal(lines[3].t, "component-diagram.json · 60 parts");
   assert.ok(lines.slice(4).every((l) => l.t.length <= 50 && l.t.startsWith("› ")));
   assert.deepEqual(lines.slice(4).flatMap((l) => l.t.split("   ").map((n) => n.slice(2))), floor.names);

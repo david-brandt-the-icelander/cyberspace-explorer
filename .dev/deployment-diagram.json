@@ -47,7 +47,7 @@
     },
     {
       "id": "page",
-      "name": "Cyberspace explorer",
+      "name": "zspace-explorer",
       "kind": "process",
       "description": "The page and its script, running in the browser tab."
     },

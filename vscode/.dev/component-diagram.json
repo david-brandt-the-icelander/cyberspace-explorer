@@ -1,7 +1,7 @@
 {
   "$schema": "../../Meta/Agents/Skills/describe-component-diagram/schema.json",
   "kind": "component",
-  "title": "Cyberspace Explorer for VS Code",
+  "title": "zspace-explorer for VS Code",
   "folder": "vscode",
   "description": "The extension's parts: its commands, the panel per workspace folder, the page builder that turns index.html into a webview page, and what they use in VS Code and on disk.",
   "sources": [
@@ -42,7 +42,7 @@
     {
       "id": "commands",
       "name": "Commands",
-      "responsibility": "Open, Open in Cyberspace (3D), Open in Cyberspace Explorer on a folder, Reload, and the openFile command the page's links run.",
+      "responsibility": "Open, Open in Cyberspace (3D), Open in zspace-explorer on a folder, Reload, and the openFile command the page's links run.",
       "folder": "vscode"
     },
     {
@@ -59,7 +59,7 @@
     },
     {
       "id": "page",
-      "name": "Cyberspace explorer page",
+      "name": "zspace-explorer page",
       "responsibility": "The explorer itself, reading the workspace through its workspace adapter.",
       "folder": ".",
       "diagram": ".dev/component-diagram.json"

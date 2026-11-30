@@ -136,6 +136,52 @@
           "symbol": "saveToken"
         }
       ]
+    },
+    {
+      "id": "view-file-format",
+      "title": "The zspace format",
+      "summary": "The JSON a zspace is written in: one entry document, `zspace.json`, as a draft standard a third party can implement.",
+      "contractType": "file format",
+      "status": "draft",
+      "consumers": [
+        "The page, the VS Code extension, the crawler, the generator and the Python validators",
+        "Agents and tools that write the files"
+      ],
+      "guarantees": [
+        "The entry document is found at `.zazzcat-com/zspace.json` in a repository and `/.well-known/zazzcat-com/zspace.json` on a website; others at `.zazzcat-com/zspaces/<name>/zspace.json`.",
+        "Its JSON Schema is part of the standard (`docs/standard/zspace.schema.json`), and the standard includes reference generators."
+      ],
+      "compatibility": "Version 1 is under development: a document names its `draft`, and a draft may change without notice. Nothing is promised until version 1 is released.",
+      "definition": "docs/standard/zspace-metadata-standard.md",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "docs/standard/zspace.schema.json",
+          "symbol": "zspace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "load"
+        }
+      ],
+      "links": [
+        {
+          "label": "The standard",
+          "path": "docs/standard/zspace-metadata-standard.md"
+        },
+        {
+          "label": "The schema",
+          "path": "docs/standard/zspace.schema.json"
+        },
+        {
+          "label": "Validation, reading and writing",
+          "path": "docs/standard/companion-validation.md"
+        },
+        {
+          "label": "Reference generators",
+          "path": "docs/standard/generators/README.md"
+        }
+      ]
     }
   ]
 }

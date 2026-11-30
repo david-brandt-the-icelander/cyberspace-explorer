@@ -1,4 +1,4 @@
-// cyberspace-generator: checks and maintains a repository's .dev files, the views and knowledge the cyberspace explorer shows.
+// cyberspace-generator: checks and maintains a repository's .dev files, the views and knowledge the zspace-explorer shows.
 use clap::{Parser, Subcommand};
 use cyberspace_common::{dev_files, read_json, relative};
 use serde_json::{json, Value};

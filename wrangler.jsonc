@@ -1,4 +1,4 @@
-// The cyberspace explorer, a Worker on a domain of its own, cyberspace-explorer.com (README.md, "Deploying").
+// The zspace-explorer, a Worker on a domain of its own, cyberspace-explorer.com (README.md, "Deploying").
 // A custom domain: Cloudflare creates the DNS record and the certificate on deploy.
 // The CI/CD container deploys it when main is green (README.md, "Deploying"; .dev/pipeline.json).
 // No secrets belong in this file.

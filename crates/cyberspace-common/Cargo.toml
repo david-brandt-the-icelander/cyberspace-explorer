@@ -1,6 +1,6 @@
 [package]
 name = "cyberspace-common"
-description = "Reading and finding the .dev files the cyberspace explorer shows."
+description = "Reading and finding the .dev files the zspace-explorer shows."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

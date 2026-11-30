@@ -21,7 +21,7 @@
         {
           "relation": "part-of",
           "path": ".dev/folder.json",
-          "description": "The second Worker of the cyberspace explorer."
+          "description": "The second Worker of the zspace-explorer."
         },
         {
           "relation": "depends-on",

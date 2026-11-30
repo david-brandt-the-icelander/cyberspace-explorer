@@ -29,7 +29,7 @@
       "sources": [
         {
           "path": "README.md",
-          "symbol": "Cyberspace explorer"
+          "symbol": "zspace-explorer"
         },
         {
           "path": "Meta/Agents/Knowledge/README.md",

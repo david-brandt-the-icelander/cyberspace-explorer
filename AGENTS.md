@@ -1,6 +1,6 @@
 # Agents
 
-The cyberspace explorer: a page (`index.html`) that shows a repository's `.dev` folders, and the Cloudflare Worker (`worker/`) that serves it at cyberspace-explorer.com and signs readers in with GitHub. [README.md](README.md) says how it is used and how it works.
+The zspace-explorer: a page (`index.html`) that shows a repository's `.dev` folders, and the Cloudflare Worker (`worker/`) that serves it at cyberspace-explorer.com and signs readers in with GitHub. [README.md](README.md) says how it is used and how it works.
 
 - `index.html` is the whole page, with no build step. Keep it working when opened as a plain file, without the Worker.
 - `npm test` runs the Worker's tests (`test/app.test.js`), those of Cyberspace's pure functions in `index.html` (`test/space.test.js`) and the VS Code extension's (`vscode/test/`); the CI/CD container runs them, with the Rust checks, on every branch tip and before every deploy. There is no GitHub Actions: CI, deploys and releases run in a container defined in [`cyberspace-explorer/` of continuous_integration_and_delivery](https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer), a private repository ([`.dev/pipeline.json`](.dev/pipeline.json), README.md "Deploying"). Don't add a workflow under `.github/`.

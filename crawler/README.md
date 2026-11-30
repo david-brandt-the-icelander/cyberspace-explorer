@@ -1,6 +1,6 @@
 # cyberspace-crawler
 
-The part of the cyberspace explorer that goes out and reads. It keeps a list of addresses, which are git repositories and websites. It visits each one on a schedule, or sooner when a player approaches it in Cyberspace and its data is too old. It collects what the explorer needs to draw it. The explorer's Worker (`../worker`) serves what it collected, and runs `/admin`, where the list and the schedule are edited.
+The part of the zspace-explorer that goes out and reads. It keeps a list of addresses, which are git repositories and websites. It visits each one on a schedule, or sooner when a player approaches it in Cyberspace and its data is too old. It collects what the explorer needs to draw it. The explorer's Worker (`../worker`) serves what it collected, and runs `/admin`, where the list and the schedule are edited.
 
 It is a Cloudflare Worker of its own, with no public routes:
 

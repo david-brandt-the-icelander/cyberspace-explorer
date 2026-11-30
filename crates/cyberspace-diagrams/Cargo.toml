@@ -1,6 +1,6 @@
 [package]
 name = "cyberspace-diagrams"
-description = "Validates the diagrams .dev files the cyberspace explorer shows."
+description = "Validates the diagrams .dev files the zspace-explorer shows."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

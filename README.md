@@ -1,4 +1,4 @@
-# Cyberspace explorer
+# zspace-explorer
 
 A web page, served by a small Cloudflare Worker at cyberspace-explorer.com, that shows a repository's architecture, behavior and knowledge from the JSON files in its `.dev/` folders. Four are diagrams, described by the skills in [Meta/Agents/Skills](Meta/Agents/Skills/README.md): component, class, state and deployment. Five describe behavior, with skills of their own: use-case, user-journey, capability, feature and operation. The rest are the knowledge files of the [knowledge catalogue](Meta/Agents/Knowledge/README.md): vision, backlog, decisions, requirements, delivery, operation and the other kinds. A folder can have any mix of them. The files sit in a `.dev/` folder in each folder they describe, or all together in a `.cyberspace-explorer/` folder at the root of the repository. A public repository needs nothing; a private one needs the reader to sign in with GitHub (OAuth, on cyberspace-explorer.com) or to give an access token, which stays in their browser.
 
@@ -7,6 +7,8 @@ Live at <https://cyberspace-explorer.com>. For example, [retro-games](https://cy
 ## Using it
 
 - **Where the views live.** A view of `foo` is `foo/.dev/x.json`, or `.cyberspace-explorer/foo/x.json`; the root folder's is `.dev/x.json`, or `.cyberspace-explorer/x.json`. If the repository has a `.cyberspace-explorer` folder at its root the page reads only that and does not look for `.dev` folders; otherwise it reads every `.dev` folder. A path in a view (a component's `diagram`, a related view) may be written either way and finds the same view. When you open a folder of the repository, the page reads the part of `.cyberspace-explorer` that belongs to it.
+
+- **The format.** What the zspace-explorer is to read is the [zspace metadata standard](docs/standard/zspace-metadata-standard.md), with its JSON Schema, companion standards and reference generators.
 
 - Open the page and give the address of a repository, or of a folder in one. After that the address field is gone: the page shows that repository until the address changes.
 - Signing in with GitHub is optional. On cyberspace-explorer.com, "Sign in with GitHub" runs GitHub's OAuth flow (code flow with PKCE); tick "include my private repositories" first to ask for the `repo` scope, GitHub's only way to read private repositories. The access token never reaches the page: it is sealed in an HttpOnly cookie, and the page reads GitHub through the Worker, which adds the token and allows only the reads it needs. Signed in, your repositories fill a drop-down on the address box, listed by last update, oldest first (`OLDEST_FIRST` in the page flips it). The box doubles as the filter: type part of a name, or paste a GitHub address and the list narrows to that owner/repository. Pick one, or paste any address and press Browse. Opened as a plain file, or anywhere without the Worker, there is no OAuth and the sign-in is a pasted personal access token, kept like the other tokens below.
@@ -76,7 +78,7 @@ The session is `explorer_session`, `Path=/; HttpOnly; Secure; SameSite=Lax`, 7 d
 
 0. **Deploy icelander.net's `accounts` Worker first**, with the app `explorer` registered (callback `https://cyberspace-explorer.com/identity/auth/callback`, providers GitHub and Google; icelander.net PR #162). Then set `REQUIRE_SIGN_IN` to `"true"` in `wrangler.jsonc` and deploy. To go back, set it to `"false"` and redeploy.
 
-1. On GitHub, **Settings → Developer settings → OAuth Apps → New OAuth App**: name "Cyberspace explorer", homepage `https://cyberspace-explorer.com`, authorization callback URL `https://cyberspace-explorer.com/auth/github/callback`. Generate a client secret.
+1. On GitHub, **Settings → Developer settings → OAuth Apps → New OAuth App**: name "zspace-explorer", homepage `https://cyberspace-explorer.com`, authorization callback URL `https://cyberspace-explorer.com/auth/github/callback`. Generate a client secret.
 2. Put the three secrets on the Worker (the first deploy creates it; run these after it, or deploy once by hand):
 
    ```bash
