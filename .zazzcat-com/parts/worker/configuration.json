@@ -79,14 +79,14 @@
     {
       "id": "public-origin",
       "title": "Public origin",
-      "summary": "The app's address: the start of the OAuth callback address, and the Origin sign-out must come from.",
+      "summary": "The app's address: the start of the GitHub OAuth callback address, and the Origin that sign-out, the admin API's changes and approaches must come from.",
       "key": "PUBLIC_ORIGIN",
       "type": "URL origin",
       "default": "the origin of the request",
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "Set in wrangler.jsonc under vars. The OAuth App's registered callback must be this origin followed by /auth/github/callback.",
+      "details": "Set in wrangler.jsonc under vars. The OAuth App's registered callback must be this origin followed by /auth/github/callback. The icelander.net sign-in doesn't read it: its callback is the request's own origin followed by /identity/auth/callback.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -100,6 +100,10 @@
         {
           "path": "wrangler.jsonc",
           "symbol": "vars"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "spaceRoutes"
         }
       ]
     },
@@ -112,8 +116,8 @@
       "sensitive": false,
       "scope": "icelander.net's login service (accounts), app explorer",
       "takesEffect": "at once: the Worker asks the login service on every request",
-      "details": "The owners (OWNER_EMAILS on the accounts Worker) hold every role there is; anyone else is granted it on the login service's admin page. The role has to be added to the login service's ROLES (accounts/src/config.js in icelander.net) before anyone holds it; until then, and without ACCOUNTS and ACCOUNTS_JWKS, nobody gets into /admin. It does not depend on REQUIRE_SIGN_IN. This Worker has no setting for it, and the admin page can't change it.",
-      "evidenceStatus": "source-verified",
+      "details": "The owners (OWNER_EMAILS on the accounts Worker) hold every role there is; anyone else is granted it on the login service's admin page. The role has to be added to the login service's ROLES (accounts/src/config.js in icelander.net) before anyone holds it ([blocker](worker#blockers/explorer-admin-role)); until then, and without ACCOUNTS and ACCOUNTS_JWKS, nobody gets into /admin. It does not depend on REQUIRE_SIGN_IN. This Worker has no setting for it (ADMIN_ROLE in space.js is a constant), and the admin page can't change it. What the login service does is as crawler/README.md describes it, not checked here.",
+      "evidenceStatus": "documented",
       "sources": [
         {
           "path": "worker/space.js",
@@ -122,13 +126,17 @@
         {
           "path": "worker/app.js",
           "symbol": "createHandler"
+        },
+        {
+          "path": "crawler/README.md",
+          "symbol": "Setting it up once (the owner)"
         }
       ]
     },
     {
       "id": "crawler-bindings",
       "title": "The crawler's database, bucket and queue",
-      "summary": "DB, SPACE and SCANS, the same D1 database, R2 bucket and queue the crawler uses.",
+      "summary": "DB, SPACE and SCANS: the same D1 database (cyberspace), R2 bucket (cyberspace) and queue (cyberspace-scans) the crawler uses.",
       "key": "DB, SPACE, SCANS",
       "type": "bindings",
       "sensitive": false,
@@ -144,17 +152,25 @@
         {
           "path": "worker/space.js",
           "symbol": "ready"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "r2_buckets"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "queues"
         }
       ]
     },
     {
       "id": "require-sign-in",
-      "title": "REQUIRE_SIGN_IN",
-      "summary": "\"true\" makes the page, /api/space*, /auth/github/start and /api/github/* need a sign-in to icelander.net; \"false\" or unset leaves them open.",
+      "title": "Whether the explorer needs an icelander.net sign-in",
+      "summary": "\"true\" makes the page, /api/space*, /auth/github/start, /auth/github/callback and /api/github/* need a sign-in to icelander.net; anything else, or unset, leaves them open. /admin needs it either way.",
       "key": "REQUIRE_SIGN_IN",
-      "type": "Worker var",
+      "type": "string, \"true\" or anything else",
       "sensitive": false,
-      "scope": "Worker",
+      "scope": "the Worker",
       "takesEffect": "at-deploy",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -165,17 +181,23 @@
         {
           "path": "worker/app.js",
           "symbol": "createHandler"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "signInRequired"
         }
-      ]
+      ],
+      "default": "off (unset); wrangler.jsonc sets \"false\"",
+      "details": "Deployed as \"false\" until icelander.net's accounts Worker is deployed with the app explorer ([blocker](worker#blockers/require-sign-in-off)); while it is on, the page is served with Cache-Control: private, no-store."
     },
     {
       "id": "accounts-binding",
       "title": "ACCOUNTS and ACCOUNTS_JWKS",
       "summary": "The service binding to icelander.net's login service (same Cloudflare account) and its public keys; without them nobody is signed in, and nobody gets into /admin.",
-      "key": "ACCOUNTS",
-      "type": "service binding",
+      "key": "ACCOUNTS, ACCOUNTS_JWKS",
+      "type": "service binding (to the accounts Worker, entrypoint Internal) and a JSON Web Key Set (Worker var)",
       "sensitive": false,
-      "scope": "Worker",
+      "scope": "the Worker",
       "takesEffect": "at-deploy",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -183,6 +205,34 @@
           "path": "wrangler.jsonc",
           "symbol": "services"
         },
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "vars"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identity"
+        }
+      ],
+      "details": "The library is configured as `createAuth({ app: \"explorer\", cookie: \"explorer_identity\", basePath: \"/identity/auth\" })`. ACCOUNTS_JWKS holds only public keys, which check the tokens the login service signs; no secret is needed for the sign-in. Without either, sign-in answers 503 and nobody is signed in."
+    },
+    {
+      "id": "dev-sign-in",
+      "title": "Stand-in sign-in for local development",
+      "summary": "\"true\" lets /identity/auth/dev sign anyone in with made-up roles, but only on a local host.",
+      "key": "DEV_SIGN_IN",
+      "type": "string, \"true\" or anything else",
+      "default": "off (unset; wrangler.jsonc doesn't set it)",
+      "sensitive": false,
+      "scope": "the Worker",
+      "takesEffect": "per-request",
+      "details": "Read by the vendored library: it is honoured only when the request's host is a local one, so it never signs anyone in at cyberspace-explorer.com.",
+      "evidenceStatus": "source-verified",
+      "sources": [
         {
           "path": "worker/vendor/icelander-auth/index.js",
           "symbol": "createAuth"

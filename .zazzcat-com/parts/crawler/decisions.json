@@ -384,6 +384,51 @@
           "symbol": "runAi"
         }
       ]
+    },
+    {
+      "id": "section-readings-use",
+      "title": "Should Cyberspace shape section buildings from the crawler's readings?",
+      "summary": "The crawler writes x-zazzcat.com-* readings on each section's area document, and crawler/README.md says the explorer shapes each section's building with them, but index.html reads none of them.",
+      "status": "open",
+      "context": "`crawler/src/views.js` writes the facets into `<slug>/area.json` for each website section the AI step reads ([contract](crawler#contracts/section-reading)). No code in `index.html` reads an `x-zazzcat.com-` field, so the facets are written and never shown, while crawler/README.md says the explorer uses them.",
+      "options": [
+        {
+          "title": "Use them",
+          "consequences": "A root backlog item for Cyberspace to read the facets and shape section buildings by them."
+        },
+        {
+          "title": "Stop writing them",
+          "consequences": "The AI step asks for less, the contract and crawler/README.md are trimmed."
+        },
+        {
+          "title": "Keep writing them for later",
+          "consequences": "crawler/README.md is corrected to say nothing reads them yet."
+        }
+      ],
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "ref": "crawler#contracts/section-reading",
+          "description": "Whether the contract, crawler/README.md and the AI step's output stay as they are."
+        }
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "agent",
+        "date": "2026-11-30",
+        "description": "Found in the review of the zspace against the code."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "crawler/src/views.js",
+          "symbol": "x"
+        },
+        {
+          "path": "crawler/README.md",
+          "symbol": "shape each section's building"
+        }
+      ]
     }
   ]
 }

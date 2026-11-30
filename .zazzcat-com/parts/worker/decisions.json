@@ -1,6 +1,6 @@
 {
   "kind": "decisions",
-  "title": "How the Worker signs readers in",
+  "title": "How the Worker signs readers in and serves the crawler",
   "entities": [
     {
       "id": "token-off-the-page",
@@ -98,10 +98,10 @@
     {
       "id": "no-dependencies",
       "title": "No dependencies",
-      "summary": "The Worker uses only the web platform, so it runs unchanged in Workers and in Node's test runner.",
+      "summary": "The Worker uses only the web platform and code in this repository, so it runs unchanged in Workers and in Node's test runner.",
       "status": "accepted",
       "context": "The repository has no build step.",
-      "decision": "app.js uses fetch, Web Crypto, Request, Response and Headers, and nothing from npm; package.json has no dependencies.",
+      "decision": "app.js, space.js and markdown.js use fetch, Web Crypto, Request, Response and Headers, and nothing from npm; package.json has no dependencies. Code from elsewhere is copied in: the icelander.net sign-in as worker/vendor/icelander-auth, which test/identity.test.js checks is unedited, and the crawler's data layer is imported from crawler/src.",
       "rationale": "Nothing to install or update, and the tests run the real handler.",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -111,6 +111,14 @@
         },
         {
           "path": "package.json"
+        },
+        {
+          "path": "worker/vendor/icelander-auth/index.js",
+          "symbol": "createAuth"
+        },
+        {
+          "path": "test/identity.test.js",
+          "symbol": "the vendored sign-in library is unedited"
         }
       ]
     },
@@ -119,7 +127,7 @@
       "title": "Should signing out revoke the token at GitHub?",
       "summary": "Sign-out forgets the session in this browser; the token GitHub issued stays valid.",
       "status": "open",
-      "waitingOn": "Owner",
+      "waitingOn": "The owner",
       "context": "signOut only clears explorer_session. The OAuth token the Worker received stays valid at GitHub until the reader revokes the app's access in their GitHub settings. With the repo scope it can write to every private repository the reader can reach, though this Worker only reads with it. README.md says sign-out \"forgets the session\" and says nothing about revoking.",
       "options": [
         {
@@ -147,6 +155,12 @@
         {
           "path": "worker/app.js",
           "symbol": "signOut"
+        }
+      ],
+      "blocks": [
+        {
+          "ref": "worker#limitations/sign-out-keeps-grant",
+          "description": "Whether this stays a limitation, or sign-out also ends the grant at GitHub."
         }
       ]
     },

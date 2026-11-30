@@ -98,8 +98,8 @@ The session is `explorer_session`, `Path=/; HttpOnly; Secure; SameSite=Lax`, 7 d
 ## The crawler
 
 [`crawler/`](crawler/README.md) is a second Worker, cyberspace-crawler. It keeps a list of addresses to explore, which are git repositories and websites, and scans each on a schedule. It stores what the explorer needs to show them:
-- **A repository** is reread by its git history: only the views that changed since the last commit it read.
-- **A website** is reread by its own caching headers. A site that publishes [`/.well-known/cyberspace.json`](docs/cyberspace-protocol.md) is shown as it describes itself. For any other site, the crawler collects what the site makes public (robots.txt, sitemaps, a sample of its pages, DNS and registration), for an AI step to turn into views.
+- **A repository** is reread by its git history: only the zspace documents that changed since the last commit it read.
+- **A website** is reread by its own caching headers. A site that publishes a zspace at [`/.well-known/zazzcat-com/zspace.json`](docs/cyberspace-protocol.md) is shown as it describes itself. For any other site, the crawler collects what the site makes public (robots.txt, sitemaps, a sample of its pages, DNS and registration), for an AI step to turn into zspace documents.
 
 It obeys robots.txt and keeps to a budget of requests per run. It needs a database, a bucket and queues that the owner creates once ([crawler/README.md](crawler/README.md), "Setting it up once").
 
