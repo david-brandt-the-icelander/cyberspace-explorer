@@ -1756,6 +1756,112 @@
           "symbol": "showWaiting"
         }
       ]
+    },
+    {
+      "id": "bundle-manifest",
+      "title": "A bundle is a bundle.json beside the zspaces it names",
+      "summary": "Zspaces served together are listed in a new manifest, not found through a zspace's related entries.",
+      "status": "accepted",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-12-01",
+      "context": "The owner wanted the explorer launched with a URL parameter that points at a collection of zspaces and opens the hub of it, with the others a menu away. The standard already lets zspaces point at each other with related, but that holds no default, no order and no list of files, which a static host cannot give.",
+      "decision": "A new file, bundle.json, with a version, a default zspace (the hub) and, for each zspace, an id, an entry document and the list of its files. It is specified in docs/standard/companion-bundle.md with a JSON Schema, checked by cyberspace-generator validate, and made by cyberspace-generator bundle.",
+      "rationale": "A manifest is the smallest thing that names a hub and lists what to fetch; it leaves the zspace standard as it is.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "docs/standard/companion-bundle.md"
+        },
+        {
+          "path": "docs/standard/bundle.schema.json"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseBundle"
+        }
+      ]
+    },
+    {
+      "id": "bundle-reads-no-sources",
+      "title": "A bundle carries the zspaces and their doc comments; reading it needs no sign-in",
+      "summary": "Everything is read from the bundle's own place; the repositories its zspaces describe are only where links go.",
+      "status": "accepted",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-12-01",
+      "context": "The bundle's host has no relation to the hosts of the systems it describes, and whoever has the bundle may navigate all of it. Who may see the source of a system or call anything on it is a separate matter.",
+      "decision": "The page reads a bundled zspace through a host adapter that fetches the bundle's files and sends no token. A link to a source file is made from the zspace's source and opens on that host. XML doc comments are extracted when the bundle is made, into a doc-comments file beside each zspace, and shown from there.",
+      "rationale": "A bundle can be shared as freely as the zspaces in it, and the page never asks a source host for anything on its behalf. Extracting the comments at build time is what lets doc comments work without source.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "bundled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundledDoc"
+        },
+        {
+          "path": "crates/zspace/src/bundle.rs",
+          "symbol": "doc_comment"
+        }
+      ]
+    },
+    {
+      "id": "bundle-hosting",
+      "title": "A bundle may be served from anywhere that allows the read, with no proxy",
+      "summary": "The page fetches the bundle itself, over https; its host must allow the page's origin.",
+      "status": "accepted",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-12-01",
+      "context": "A browser reports a blocked cross-origin read no more closely than a failed fetch, and the owner was not convinced a proxy is needed.",
+      "decision": "No Worker route reads bundles for the page. A bundle's address must be https, or http on the same machine; the page tells the reader when a read fails, naming the host's missing permission (CORS) as the likely cause.",
+      "rationale": "A proxy would be a second way to reach any address and would have to be defended; a static host or CDN allows the read by default.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "loadBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundleUrl"
+        }
+      ]
+    },
+    {
+      "id": "bundle-sign-in-gate",
+      "title": "Should a bundle link skip the icelander.net sign-in?",
+      "summary": "With REQUIRE_SIGN_IN on, the Worker asks for the sign-in before it serves the page, bundle link or not.",
+      "status": "open",
+      "context": "Reading a bundle needs no sign-in (bundle-reads-no-sources), but on cyberspace-explorer.com the page itself is gated by REQUIRE_SIGN_IN, which is off today. A reader following a bundle link would meet the sign-in first once it is on. The Worker keeps ?bundle= and ?space= through the sign-in (test/identity.test.js).",
+      "options": [
+        {
+          "title": "Keep the gate as it is",
+          "consequences": "One rule for the whole site; a bundle link needs the sign-in like any page."
+        },
+        {
+          "title": "Serve the page without the sign-in when the address has ?bundle=",
+          "consequences": "Bundles open for anyone, but the page, and so the explorer, is open for a link that carries any bundle, and the gate then differs by query."
+        }
+      ],
+      "waitingOn": "The owner",
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-01",
+        "description": "Raised while building ?bundle=."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "createHandler"
+        },
+        {
+          "path": "test/identity.test.js"
+        }
+      ]
     }
   ]
 }

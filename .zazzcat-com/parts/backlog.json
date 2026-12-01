@@ -39,36 +39,6 @@
       "evidenceStatus": "proposed"
     },
     {
-      "id": "landing-form-after-bad-address",
-      "title": "The landing page forgets a new address after a bad one",
-      "type": "defect",
-      "status": "open",
-      "summary": "After a ?url= the page can't parse, Browse reloads an empty landing page instead of opening the new address.",
-      "expected": "Typing a good address and pressing Browse opens it.",
-      "observed": "The landing page reloads with an empty field. The form's submit handler and the field's focus are set up only when the page opens without ?url=, so the form submits as a plain form with no named field.",
-      "reproduction": [
-        "Open the page with ?url=ftp://example (an address parseAddress refuses, so load shows the landing page)",
-        "Type a GitHub repository's address into the field",
-        "Press Browse"
-      ],
-      "origin": {
-        "kind": "code",
-        "reference": "index.html",
-        "description": "Found while describing the page's states."
-      },
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "index.html",
-          "symbol": "address"
-        },
-        {
-          "path": "index.html",
-          "symbol": "load"
-        }
-      ]
-    },
-    {
       "id": "sign-in-comment",
       "title": "The comment over the sign-in code describes only the pasted token",
       "type": "debt",
@@ -278,6 +248,63 @@
           "relation": "documents"
         }
       ]
+    },
+    {
+      "id": "bundle-links-between-zspaces",
+      "title": "Open a related zspace of the bundle from a link in a view",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "A reference or a related entry that names another zspace in the same bundle should open it in the explorer, not leave for its repository.",
+      "details": "The bundle menu is the way between zspaces now. With the whole collection at hand, a zspace's related entries ({ \"zspace\": \"#api\" }) and its references to another place could be matched to a bundle id and opened as ?bundle=…&space=…, the place after # included. The page does not show related entries at all yet.",
+      "acceptanceCriteria": [
+        "A related entry whose zspace is a bundle id appears in the view, and opens that zspace",
+        "A reference that names no zspace of the bundle behaves as it does now"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-01"
+      },
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "bundle-switch-in-place",
+      "title": "Switch zspaces without loading the page again",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "Choosing another zspace in the bundle menu loads the page again; the bundle's manifest is read again and nothing is kept.",
+      "details": "Clearing what load() fills (byFolder, byPath, the tree, the inspector and the Cyberspace stage) and loading the next zspace in place would make the switch instant and could keep each zspace's documents once read. Done only if the reload is felt to be slow.",
+      "acceptanceCriteria": [
+        "Switching zspaces keeps Back and Forward, History and the theme",
+        "No state of the previous zspace shows in the next"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-01"
+      },
+      "evidenceStatus": "proposed"
+    },
+    {
+      "id": "bundle-doc-comments-more-languages",
+      "title": "Doc comments of other languages in a bundle",
+      "type": "feature",
+      "status": "proposed",
+      "priority": "low",
+      "summary": "A bundle carries the XML doc comments of C-family, F# and Visual Basic sources; JSDoc, Rust and Python doc comments are not extracted.",
+      "details": "The page shows a doc comment only for the extensions DOC_FILE names, and the generator extracts only those. Another language needs both sides to learn it, and the format of the comment lines in doc-comments.json to say which language they are.",
+      "acceptanceCriteria": [
+        "The generator extracts the comments of the language",
+        "The page shows them the same way, in a bundle and from a repository"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-01"
+      },
+      "evidenceStatus": "proposed"
     }
   ]
 }

@@ -30,6 +30,10 @@
     {
       "path": "index.html",
       "symbol": "showSignIn"
+    },
+    {
+      "path": "index.html",
+      "symbol": "loadBundle"
     }
   ],
   "entities": [
@@ -1456,6 +1460,144 @@
           ]
         }
       ]
+    },
+    {
+      "id": "browse-bundle",
+      "name": "Open a bundle and move between its zspaces",
+      "description": "A reader follows one link and lands in the hub of a collection of systems, then goes to another.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "loadBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showBundleMenu"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "See how a set of related systems fit together, starting from their index.",
+      "preconditions": [
+        "The reader has the address of a bundle, or a link that carries it.",
+        "The bundle's host allows the page to read it."
+      ],
+      "postconditions": [
+        "A zspace of the bundle is shown, and the address names the bundle, the zspace and the place in it, so it can be shared or bookmarked."
+      ],
+      "flow": [
+        {
+          "id": "open-link",
+          "actor": "Reader",
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader",
+          "action": "Opens a link with ?bundle=, and ?space= to start at a zspace other than the hub.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "loadBundle"
+            }
+          ]
+        },
+        {
+          "id": "fetch-manifest",
+          "actor": "zspace-explorer",
+          "participantKind": "system",
+          "action": "Fetches the manifest from the bundle's host, checks it, and picks the zspace asked for or the hub.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "loadBundle"
+            },
+            {
+              "path": "index.html",
+              "symbol": "parseBundle"
+            },
+            {
+              "path": "index.html",
+              "symbol": "pickZspace"
+            }
+          ]
+        },
+        {
+          "id": "read-zspace",
+          "actor": "zspace-explorer",
+          "participantKind": "system",
+          "action": "Reads that zspace's entry document and documents from the bundle's own files, with no token and no sign-in, and shows it as it shows a repository's, with a menu of the bundle's zspaces in the bar.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "bundled"
+            },
+            {
+              "path": "index.html",
+              "symbol": "load"
+            },
+            {
+              "path": "index.html",
+              "symbol": "showBundleMenu"
+            }
+          ]
+        },
+        {
+          "id": "choose",
+          "actor": "Reader",
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader",
+          "action": "Opens the menu and chooses another zspace, or Open a repository…",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "showBundleMenu"
+            }
+          ]
+        },
+        {
+          "id": "arrive",
+          "actor": "zspace-explorer",
+          "participantKind": "system",
+          "action": "Loads the page at the chosen zspace's address; a link from a view to a source file opens it on the host the zspace comes from.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "loadBundle"
+            },
+            {
+              "path": "index.html",
+              "symbol": "sourceBlob"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "fetch-manifest",
+          "condition": "The bundle cannot be read: wrong address, not allowed by its host, not JSON, or not a bundle of version 1.",
+          "outcome": "The status line says which, and the landing page below it takes a repository address instead.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "loadBundle"
+            }
+          ]
+        },
+        {
+          "atStep": "fetch-manifest",
+          "condition": "?space= names a zspace the bundle does not have.",
+          "outcome": "The status line names the zspaces there are, with a button to the hub.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "pickZspace"
+            },
+            {
+              "path": "index.html",
+              "symbol": "loadBundle"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
@@ -1478,6 +1620,10 @@
     {
       "ref": "crawler#component",
       "relationship": "The crawler whose views of a website explore-website shows."
+    },
+    {
+      "ref": ".#feature",
+      "relationship": "The feature open-bundle, which browse-bundle uses."
     }
   ]
 }

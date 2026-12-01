@@ -87,3 +87,65 @@ fn scan_lists_areas_and_those_without_an_area_document() {
     let o = run(&["scan", &repo().display().to_string()]);
     assert!(o.status.success(), "{}", out(&o));
 }
+
+#[test]
+fn bundle_collects_zspaces_and_validate_checks_it() {
+    let src = repo().join("test/fixtures/bundle-src");
+    let dir = std::env::temp_dir().join(format!(
+        "cyberspace-generator-bundle-{}",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    let hub = format!("hub={}", src.join("hub").display());
+    let api = format!("api={}", src.join("api").display());
+    let outdir = dir.display().to_string();
+    let o = run(&[
+        "bundle",
+        &hub,
+        &api,
+        "--out",
+        &outdir,
+        "--name",
+        "T",
+        "--default",
+        "api",
+        "--source",
+        "hub=https://github.com/o/r",
+    ]);
+    assert!(o.status.success(), "{}", out(&o));
+    assert!(
+        out(&o).contains("2 zspaces") && out(&o).contains(" 0 problems"),
+        "{}",
+        out(&o)
+    );
+    let manifest = dir.join("bundle.json").display().to_string();
+    let m: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&manifest).unwrap()).unwrap();
+    assert_eq!(m["default"], "api");
+    assert_eq!(m["name"], "T");
+    assert_eq!(m["zspaces"][0]["source"], "https://github.com/o/r");
+    assert!(m["zspaces"][1].get("source").is_none());
+    let o = run(&["validate", &manifest]);
+    assert!(o.status.success(), "{}", out(&o));
+    // A bad id, a default that is not one of them and a source for a zspace not given are refused with nothing made.
+    for args in [
+        vec!["bundle", "-bad=x"],
+        vec!["bundle", "a b=x"],
+        vec!["bundle", &hub, "--default", "zzz"],
+        vec!["bundle", &hub, "--source", "zzz=http://x"],
+    ] {
+        let o = run(&[args.as_slice(), &["--out", &format!("{outdir}-no")]].concat());
+        assert_eq!(o.status.code(), Some(2), "{args:?}: {}", out(&o));
+    }
+    // A manifest that lies is not valid.
+    std::fs::write(
+        &manifest,
+        m.to_string()
+            .replace("\"default\":\"api\"", "\"default\":\"zzz\""),
+    )
+    .unwrap();
+    let o = run(&["validate", &manifest]);
+    assert_eq!(o.status.code(), Some(1), "{}", out(&o));
+    std::fs::remove_dir_all(&dir).unwrap();
+    let _ = std::fs::remove_dir_all(format!("{outdir}-no"));
+}

@@ -34,6 +34,10 @@
     {
       "path": "index.html",
       "symbol": "workspace"
+    },
+    {
+      "path": "index.html",
+      "symbol": "loadBundle"
     }
   ],
   "entities": [
@@ -453,6 +457,67 @@
       "result": "The workspace's zspace, read from the host and shown as any other; there is no Choose another repository and no Tokens button.",
       "failures": [
         "The workspace has no zspace at .zazzcat-com/zspace.json, or one of another version or draft."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "open-bundle",
+      "name": "Open a bundle",
+      "description": "Opens the hub of a bundle of zspaces, or the zspace the address names.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "loadBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pickZspace"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "loadBundle"
+      },
+      "action": "query",
+      "transport": "?bundle=<address of bundle.json>[&space=<id>] on the page's address, then #<folder>[|<focus>][|~space[:<scene>]] as for a repository",
+      "authorization": "None: whoever has the bundle's address and the host allows. The bundle's own host decides who may fetch it; nothing in it grants access to the sources it describes.",
+      "result": "The hub zspace, or the one named, read from the bundle's files and shown as any other, with the zspaces of the bundle in a menu in the bar.",
+      "failures": [
+        "?url= is given too: an error in the status line, and nothing opens.",
+        "The address is not https (or http on this machine): the status line says so.",
+        "The manifest cannot be fetched (the host refused, has none, or does not allow the page's origin), is not JSON, or is not a bundle this page reads: the status line says which, with the landing page below.",
+        "?space= names no zspace of it: the status line names those there are, with a button to the hub."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "pick-zspace",
+      "name": "Choose another zspace of the bundle",
+      "description": "Moves from one zspace of a bundle to another through the menu in the bar.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showBundleMenu"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundleQuery"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "showBundleMenu"
+      },
+      "action": "query",
+      "transport": "A link in the menu to ?bundle=<address>&space=<id>, so it is an address of its own: Back, a new tab and a shared link all work",
+      "authorization": "None.",
+      "result": "The page loads again at that zspace's hub place.",
+      "failures": [
+        "The bundle can no longer be read: the status line says why."
       ],
       "evidenceStatus": "source-verified"
     }

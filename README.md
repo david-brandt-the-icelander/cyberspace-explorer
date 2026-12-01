@@ -10,6 +10,11 @@ Live at <https://cyberspace-explorer.com>. For example, [retro-games](https://cy
 - **The format.** What the zspace-explorer is to read is the [zspace metadata standard](docs/standard/zspace-metadata-standard.md), with its JSON Schema, companion standards and reference generators.
 
 - Open the page and give the address of a repository, or of a folder in one. After that the address field is gone: the page shows that repository until the address changes.
+- **A bundle** is a collection of zspaces served from one place, with a manifest, `bundle.json` ([companion-bundle.md](docs/standard/companion-bundle.md)). `?bundle=https://example.com/crumb/bundle.json` opens its hub, the zspace the manifest names as its `default`, at once, with no landing page. `&space=<id>` starts at another zspace of it, and the part after `#` is the place inside it, as for a repository. The repository's name in the bar becomes a menu of the bundle's zspaces (the current one marked, the hub named), with **Open a repository…** for the picker below, which is still the landing page when no address is given. `?bundle=` and `?url=` together are an error.
+  - **Reading a bundle needs nothing but the bundle:** no sign-in, no token, and no request to the repositories its zspaces describe. They are only where links to source files go (a zspace's `source`); whether a reader may see those files is for their host to say.
+  - **Doc comments** work in a bundle too: the generator extracts the XML doc comments of the symbols the documents cite when it makes the bundle, and the page shows them from there.
+  - **Where it can be served:** anywhere, over `https` (or `http` on the same machine), if its host allows the page to read it (`Access-Control-Allow-Origin`). A browser doesn't say why a cross-origin read failed, so the page names that as the likely cause. There is no proxy.
+  - **Making one:** `cyberspace-generator bundle` (below). `test/fixtures/bundle` is a small one.
 - Signing in with GitHub is optional. On cyberspace-explorer.com, "Sign in with GitHub" runs GitHub's OAuth flow (code flow with PKCE); tick "include my private repositories" first to ask for the `repo` scope, GitHub's only way to read private repositories. The access token never reaches the page: it is sealed in an HttpOnly cookie, and the page reads GitHub through the Worker, which adds the token and allows only the reads it needs. Signed in, your repositories fill a drop-down on the address box, listed by last update, oldest first (`OLDEST_FIRST` in the page flips it). The box doubles as the filter: type part of a name, or paste a GitHub address and the list narrows to that owner/repository. Pick one, or paste any address and press Browse. Opened as a plain file, or anywhere without the Worker, there is no OAuth and the sign-in is a pasted personal access token, kept like the other tokens below.
 - Or pass the address in the query string: `?url=https://github.com/owner/repo`. It takes a repository, a branch or tag (`/tree/<ref>`, slashes in the name included) and a folder (`/tree/<ref>/<folder>`). On cyberspace-explorer.com it also takes a website, such as `?url=festi.is`, if the crawler explores it: the page shows the crawler's views of it and, when they are older than allowed, asks for a rescan.
 - A private repository, or one behind a rate limit, answers with an error and a button beside it: open the panel, paste an access token and the page reloads with it. GitHub wants a fine-grained token with Contents: read, GitLab one with the `read_api` scope. The token is kept for the tab, or on the browser if you ask, under the host it belongs to, and is only ever sent there, so a GitHub token can never reach a self-hosted GitLab.
@@ -120,9 +125,9 @@ The zspace-explorer is described in its own zspace, [`.zazzcat-com/`](.zazzcat-c
 
 ## cyberspace-generator
 
-`crates/` is a Cargo workspace holding `cyberspace-generator`, a command-line tool that checks and lists a repository's zspace, and the library it is built on:
+`crates/` is a Cargo workspace holding `cyberspace-generator`, a command-line tool that checks and lists a repository's zspace and collects zspaces into bundles, and the library it is built on:
 
-- `zspace` reads a zspace (the single form, the files and the directory form) and checks it: the shape of every document against the standard's JSON Schema, which it carries built in, and the integrity rules of the [validation companion](docs/standard/companion-validation.md). It is the Rust twin of the reference checker, [`docs/standard/tools/check.py`](docs/standard/tools/check.py).
+- `zspace` reads a zspace (the single form, the files and the directory form), reads and makes bundles of them ([`bundle.schema.json`](docs/standard/bundle.schema.json)), and checks it: the shape of every document against the standard's JSON Schema, which it carries built in, and the integrity rules of the [validation companion](docs/standard/companion-validation.md). It is the Rust twin of the reference checker, [`docs/standard/tools/check.py`](docs/standard/tools/check.py).
 
 Commands, from a repository's root (or given the entry document, `zspace.json`, itself):
 
@@ -130,7 +135,12 @@ Commands, from a repository's root (or given the entry document, `zspace.json`, 
 cyberspace-generator validate          # the shape and the integrity; exit 1 on any problem; --json for agents
 cyberspace-generator scan              # each area's documents by kind, and areas with no area document
 cyberspace-generator stale origin/main # documents citing files changed since that revision
+cyberspace-generator bundle hub=../crumb api=../crumb-api --name "Crumb systems" --default hub \
+  --source hub=https://github.com/o/crumb --out dist   # zspaces and their doc comments, with a bundle.json
+cyberspace-generator validate dist/bundle.json         # a bundle: the manifest, and every zspace in it
 ```
+
+`bundle` copies each zspace's documents under `dist/<id>/`, extracts the doc comments of the symbols they cite, writes `bundle.json` and checks it; serve `dist/` from anywhere that allows the read and open `?bundle=<its address>/bundle.json`.
 
 Develop with `cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace`. The conformance tests in `crates/zspace/tests/conformance.rs` are the cases of the validation companion: each is a small change to the standard's example zspace, with the verdict the standard gives, and, when `jsonschema` is installed, the reference checker must reach the same verdict. They also check this repository's own zspace.
 

@@ -25,6 +25,24 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// Make a bundle: zspaces collected into one folder with a manifest, bundle.json, to serve from anywhere; the zspace-explorer opens it with ?bundle=<its URL>.
+    Bundle {
+        /// The zspaces, each ID=TARGET: an id for the bundle's addresses, and a repository root or an entry document (zspace.json).
+        #[arg(required = true, value_name = "ID=TARGET")]
+        zspaces: Vec<String>,
+        /// The folder to make the bundle in.
+        #[arg(long, default_value = "bundle")]
+        out: PathBuf,
+        /// The bundle's name.
+        #[arg(long)]
+        name: Option<String>,
+        /// The id of the zspace opened first, the hub. The first one given by default.
+        #[arg(long)]
+        default: Option<String>,
+        /// Where a zspace comes from, ID=URL: a repository or site its source links point to. Repeat for each.
+        #[arg(long = "source", value_name = "ID=URL")]
+        sources: Vec<String>,
+    },
     /// List each area's documents by kind, and the areas that have no `area` document.
     Scan {
         /// A repository root, or the entry document (zspace.json) itself.
@@ -52,6 +70,19 @@ enum Cmd {
 fn main() -> ExitCode {
     let result = match Cli::parse().command {
         Cmd::Validate { target, json } => validate(&target, json),
+        Cmd::Bundle {
+            zspaces,
+            out,
+            name,
+            default,
+            sources,
+        } => bundle(
+            &zspaces,
+            &out,
+            name.as_deref(),
+            default.as_deref(),
+            &sources,
+        ),
         Cmd::Scan { target, json } => scan(&target, json),
         Cmd::Stale { base, root, json } => stale(&root, &base, json),
     };
@@ -67,7 +98,15 @@ fn main() -> ExitCode {
 
 // Checks the zspace; true when nothing is wrong.
 fn validate(target: &Path, as_json: bool) -> Result<bool, String> {
-    let report = zspace::validate(target)?;
+    // A bundle's manifest is checked as a bundle, with every zspace in it.
+    let report = if target
+        .file_name()
+        .is_some_and(|n| n == zspace::bundle::MANIFEST)
+    {
+        zspace::bundle::validate_bundle(target)?
+    } else {
+        zspace::validate(target)?
+    };
     let ok = report.problems.is_empty();
     if as_json {
         println!("{}", json!({ "ok": ok, "zspace": report }));
@@ -82,6 +121,75 @@ fn validate(target: &Path, as_json: bool) -> Result<bool, String> {
         );
     }
     Ok(ok)
+}
+
+// Makes a bundle, then checks it; true when it is valid.
+fn bundle(
+    zspaces: &[String],
+    out: &Path,
+    name: Option<&str>,
+    default: Option<&str>,
+    sources: &[String],
+) -> Result<bool, String> {
+    let pair = |text: &str, what: &str| {
+        text.split_once('=')
+            .filter(|(a, b)| !a.is_empty() && !b.is_empty())
+            .map(|(a, b)| (a.to_owned(), b.to_owned()))
+            .ok_or_else(|| format!("{text:?}: expected {what}"))
+    };
+    let mut specs = Vec::new();
+    for text in zspaces {
+        let (id, target) = pair(text, "ID=TARGET")?;
+        specs.push(zspace::bundle::Spec {
+            id,
+            target: PathBuf::from(target),
+            source: None,
+        });
+    }
+    for text in sources {
+        let (id, url) = pair(text, "ID=URL")?;
+        specs
+            .iter_mut()
+            .find(|s| s.id == id)
+            .ok_or_else(|| format!("--source {id}: no such zspace"))?
+            .source = Some(url);
+    }
+    let manifest = zspace::bundle::build(out, &specs, name, default, &today())?;
+    let report = zspace::bundle::validate_bundle(&out.join(zspace::bundle::MANIFEST))?;
+    for problem in &report.problems {
+        println!("{problem}");
+    }
+    println!(
+        "{}: {} zspaces, {} documents, {} problems",
+        out.join(zspace::bundle::MANIFEST).display(),
+        manifest["zspaces"].as_array().map_or(0, Vec::len),
+        report.documents,
+        report.problems.len()
+    );
+    Ok(report.problems.is_empty())
+}
+
+// Today's date in UTC as YYYY-MM-DD, or that of SOURCE_DATE_EPOCH for a build that can be repeated.
+fn today() -> String {
+    let secs = std::env::var("SOURCE_DATE_EPOCH")
+        .ok()
+        .and_then(|v| v.parse::<i64>().ok())
+        .unwrap_or_else(|| {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_secs() as i64)
+        });
+    // Days since 1970-01-01 to a civil date.
+    let z = secs.div_euclid(86_400) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
 }
 
 // Lists each area's documents by kind; false when an area has documents but no `area` document.

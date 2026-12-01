@@ -1,0 +1,47 @@
+{
+  "kind": "component",
+  "title": "Crumb: its parts",
+  "description": "A storefront in front of an orders API.",
+  "sources": [
+    {
+      "path": "README.md",
+      "symbol": "Architecture"
+    }
+  ],
+  "components": [
+    {
+      "id": "web",
+      "name": "Storefront",
+      "responsibility": "Shows the menu and takes the order.",
+      "area": "web"
+    },
+    {
+      "id": "api",
+      "name": "Orders API",
+      "responsibility": "Stores orders and tells the baker.",
+      "area": "api",
+      "diagram": "api#component"
+    },
+    {
+      "id": "card-processor",
+      "name": "Card processor",
+      "responsibility": "Takes payment.",
+      "external": true,
+      "actor": ".#actor/card-processor"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "web",
+      "to": "api",
+      "kind": "depends-on",
+      "description": "Sends orders."
+    },
+    {
+      "from": "api",
+      "to": "card-processor",
+      "kind": "depends-on",
+      "description": "Charges the card."
+    }
+  ]
+}

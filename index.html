@@ -100,6 +100,20 @@
   .repo::before { content: ""; width: 1px; height: 22px; background: var(--rule); margin-right: 6px; }
   .repo a { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .repo a:hover { text-decoration: underline; }
+  .zmenu { position: relative; display: flex; min-width: 0; }
+  .zmenu-btn { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: var(--ink); font: 500 15px/1 var(--semi); cursor: pointer; }
+  .zmenu-btn:hover, .zmenu-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .zm-b, .zm-z { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zm-b { color: var(--ink2); }
+  .zm-sl, .zm-car { color: var(--ink3); }
+  .zmenu-list { position: absolute; z-index: 40; left: 0; top: calc(100% + 8px); min-width: 280px; max-width: min(440px, 92vw); max-height: 70vh; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--plate); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 14px 40px -16px #0007; }
+  .zmenu-list a { display: block; padding: 8px 10px; border-radius: 7px; color: var(--ink); text-decoration: none; white-space: normal; font: 500 15px/1.3 var(--semi); }
+  .zmenu-list a:hover, .zmenu-list a:focus-visible { background: color-mix(in srgb, var(--k-component) 14%, transparent); text-decoration: none; outline: none; }
+  .zmenu-list a[aria-current="page"] { background: color-mix(in srgb, var(--k-component) 22%, transparent); }
+  .zm-d { display: block; margin-top: 2px; font: 400 13px/1.3 var(--sans); color: var(--ink3); }
+  .zm-hub { margin-left: 8px; padding: 2px 6px; border: 1px solid var(--rule); border-radius: 99px; font: 500 12px/1 var(--semi); color: var(--ink3); }
+  .zmenu-list .sep { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
+  .repo .src { font: 500 13px/1 var(--semi); color: var(--ink3); }
   .ref { font: 500 12px/1 var(--mono); padding: 4px 7px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink2); white-space: nowrap; }
   .bar .spacer { flex: 1; }
   .quiet { background: none; border: 1px solid var(--rule); border-radius: 7px; padding: 5px 10px; font: 500 14px/1.2 var(--semi); color: var(--ink2); cursor: pointer; text-decoration: none; white-space: nowrap; }
@@ -178,7 +192,7 @@
   @media (max-width: 860px) {
     #layout { grid-template-columns: 1fr; }
     #side { position: static; height: auto; max-height: 44vh; border-right: 0; border-bottom: 1px solid var(--rule); }
-    .repo .ref, .bar .quiet span { display: none; }
+    .repo .ref, .repo .src, .zm-b, .zm-sl, .bar .quiet span { display: none; }
     #side { max-height: 32vh; }
   }
   @media (max-width: 560px) {
@@ -702,6 +716,7 @@
   </form>
   <div id="signin"></div>
   <p class="example">Or open <a href="?url=https%3A%2F%2Fgithub.com%2Fdavid-brandt-the-icelander%2Fcyberspace-explorer">this page's own repository</a> as an example. A zspace follows <a href="https://zazzcat.com/pearls/zspace-metadata-standard.md">the zspace metadata standard</a>.</p>
+  <p class="example">A bundle of zspaces, served from one place, opens at its hub: <code>?bundle=<i>address of its bundle.json</i></code>, and <code>&amp;space=<i>id</i></code> starts at another zspace in it. A bundle needs no sign-in.</p>
   <p class="example">A private repository needs you to sign in with GitHub, or an access token. Give its address and the browser will ask; a token pasted here stays in this browser and goes to that host alone.</p>
   <div class="kinds">
     <div class="kind-component"><span class="tile"><svg class="ic"><use href="#i-kind-component"/></svg></span><h2>Component</h2><p>What a folder is made of, and what each part depends on.</p></div>
@@ -935,11 +950,101 @@ ${Object.entries(ICONS).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24"
 <marker id="m-tri-hot" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 13 7 1 12.5z" style="fill:var(--plate);stroke:var(--hot);stroke-width:1.6;stroke-linejoin:round"/></marker>
 </defs></svg>`);
 
+// ── A bundle: zspaces served from one place ───────────────────────────────
+// ?bundle=<URL of a bundle.json> opens the bundle's hub, or the zspace ?space=<id> names (docs/standard/companion-bundle.md).
+// Everything is read from the bundle's own place: the repositories its zspaces describe are only where their source links go.
+
+/* bundle-world:start */
+// Functions of their arguments only: test/bundle.test.js runs this block in Node.
+
+/** The address bundles are opened by in load(): the bundle held in `bundle`. */
+const BUNDLE_ADDRESS = "bundle:";
+const BUNDLE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+/** Whether a path of a manifest is relative and stays below the manifest (the rule the validator applies, too). */
+const bundlePathOk = (p) => typeof p === "string" && p.length > 0 && p.length <= 512 && !/^\/|\\|:/.test(p) && !p.split("/").some((x) => x === "" || x === "." || x === "..");
+/** The address of a bundle's manifest, absolute: https, or http on this machine; throws a sentence otherwise. */
+function bundleUrl(raw, base) {
+  let u;
+  try { u = new URL(String(raw ?? "").trim(), base); } catch { throw new Error("The bundle address isn't a URL."); }
+  if (!(u.protocol === "https:" || (u.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)))) throw new Error("A bundle is read over https (over http only from this machine).");
+  u.hash = "";
+  return u.href;
+}
+/** The manifest as the page uses it, checked, or a sentence about what is wrong. `url` is where it was read. */
+function parseBundle(data, url) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("The bundle isn't a JSON object.");
+  if (data.bundle !== 1) throw new Error(`The bundle is version ${data.bundle ?? "?"}; this page reads version 1.`);
+  if (!Array.isArray(data.zspaces) || !data.zspaces.length) throw new Error("The bundle holds no zspaces.");
+  const text = (v) => (typeof v === "string" && v ? v : null);
+  const ids = new Set(), zspaces = [];
+  for (const z of data.zspaces) {
+    if (!z || typeof z.id !== "string" || !BUNDLE_ID.test(z.id)) throw new Error("A zspace of the bundle has no valid id.");
+    if (ids.has(z.id)) throw new Error(`The id ${z.id} is used twice in the bundle.`);
+    ids.add(z.id);
+    const paths = Array.isArray(z.paths) ? z.paths : [];
+    for (const p of [z.entry, ...paths, ...(z.docComments === undefined ? [] : [z.docComments])]) if (!bundlePathOk(p)) throw new Error(`${z.id}: ${JSON.stringify(p)} isn't a path below the bundle.`);
+    if (!paths.includes(z.entry)) throw new Error(`${z.id}: the entry ${z.entry} isn't among its paths.`);
+    zspaces.push({ id: z.id, name: text(z.name) ?? z.id, description: text(z.description), source: text(z.source), entry: z.entry, paths, docComments: text(z.docComments) });
+  }
+  const hub = data.default ?? zspaces[0].id;
+  if (!ids.has(hub)) throw new Error(`The default zspace ${hub} isn't in the bundle.`);
+  return { url, name: text(data.name) ?? "Bundle", description: text(data.description), builtAt: text(data.builtAt), default: hub, zspaces };
+}
+/** The zspace asked for by id, or the hub; throws a sentence naming the ids there are. */
+function pickZspace(b, wanted) {
+  const id = wanted ? wanted : b.default, z = b.zspaces.find((x) => x.id === id);
+  if (!z) throw new Error(`The bundle has no zspace ${JSON.stringify(id)}. It has ${b.zspaces.map((x) => x.id).join(", ")}.`);
+  return z;
+}
+/** A query string that opens a bundle, at a zspace of it when one is named. */
+const bundleQuery = (url, id) => `?${new URLSearchParams({ bundle: url, ...(id ? { space: id } : {}) })}`;
+/** What names a place for History and Bookmarks: the bundle and zspace, in one string that a repository's address can't be. */
+const bundleIdentity = (url, id) => `${BUNDLE_ADDRESS}${url}#${id}`;
+/** The query string that opens the place History or a bookmark remembers: a bundle's identity, or a repository's address. */
+function addressQuery(identity) {
+  const s = String(identity);
+  if (!s.startsWith(BUNDLE_ADDRESS)) return `?${new URLSearchParams({ url: s })}`;
+  const rest = s.slice(BUNDLE_ADDRESS.length), at = rest.lastIndexOf("#");
+  return bundleQuery(at < 0 ? rest : rest.slice(0, at), at < 0 ? "" : rest.slice(at + 1));
+}
+/** An http(s) address as an absolute URL, or null: what a bundle says about itself becomes a link only through this. */
+function httpUrl(text) {
+  try { const u = new URL(text); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
+}
+/** A link to a file of the system a zspace of a bundle describes, built from its `source` as repository addresses are; null where
+ *  it names no repository or no file (a website, no source at all). A branch is the one the address names, else HEAD. */
+function sourceBlob(source, path) {
+  let u;
+  try { u = new URL(source); } catch { return null; }
+  if (!/^https?:$/.test(u.protocol)) return null;
+  const parts = u.pathname.replace(/\.git$/, "").split("/").filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+  const file = String(path ?? "").replace(/^\.\//, "").replace(/\/$/, ""), enc = (x) => x.split("/").map(encodeURIComponent).join("/");
+  const github = /^(www\.)?github\.com$/.test(u.hostname);
+  if (github ? parts.length < 2 : parts.length < 2 && !parts.includes("-")) return null;
+  if (github) {
+    const base = `https://github.com/${enc(parts[0])}/${enc(parts[1])}`;
+    return !file || file === "." ? base : `${base}/blob/${encodeURIComponent((parts[2] === "tree" || parts[2] === "blob") && parts[3] ? parts[3] : "HEAD")}/${enc(file)}`;
+  }
+  const dash = parts.indexOf("-"), project = (dash >= 0 ? parts.slice(0, dash) : parts).join("/");
+  if (!project.includes("/")) return null;
+  const base = `${u.origin}/${enc(project)}`.replace(/%2F/g, "/");
+  const ref = dash >= 0 && (parts[dash + 1] === "tree" || parts[dash + 1] === "blob") && parts[dash + 2] ? parts[dash + 2] : "HEAD";
+  return !file || file === "." ? base : `${base}/-/blob/${encodeURIComponent(ref)}/${enc(file)}`;
+}
+/** The doc comment lines a bundle holds for a symbol of a path, or null. */
+function bundledComment(data, path, symbol) {
+  const file = String(path ?? "").replace(/^\.\//, "");
+  if (!data || !Object.hasOwn(data, file) || !Object.hasOwn(data[file] ?? {}, symbol)) return null;
+  return typeof data[file][symbol] === "string" ? data[file][symbol] : null;
+}
+/* bundle-world:end */
+
 // ── The repository: GitHub or GitLab, from the address given ─────────────
 
 /** Splits an address into a host adapter, the repository and an optional ref and folder. */
 function parseAddress(raw) {
   if (raw === LOCAL_ADDRESS && workspace) return { host: local, rest: [] };
+  if (raw === BUNDLE_ADDRESS && bundle) return { host: bundled, rest: [], bundle, zspace: bundle.current };
   let s = raw.trim().replace(/^git@([^:]+):/, "https://$1/");
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = `https://${s}`;
   const url = new URL(s);
@@ -1009,7 +1114,7 @@ function saveToken(scope, value, keep) {
   try { s.setItem(TOKENS, JSON.stringify(all)); } catch { status("This browser wouldn't keep the token.", "error"); }
 }
 /** What authenticates a request to the repository's own host; nothing without a token. */
-const auth = (r) => { if (viaService(r)) return {}; const t = tokenFor(r); return t ? r.host.authHeader(t) : {}; };
+const auth = (r) => { if (viaService(r) || r.host === bundled) return {}; const t = tokenFor(r); return t ? r.host.authHeader(t) : {}; };
 
 // ── The server ───────────────────────────────────────────────────────────
 // On cyberspace-explorer.com a Worker serves this page and signs readers in with GitHub (OAuth). Their token stays
@@ -1036,7 +1141,7 @@ async function detectService() {
 
 function showTokenButton() {
   const b = $("token"), using = repo && tokenScope(repo), any = heldTokens().length;
-  b.hidden = !repo || !any || viaService(repo) || repo.host === local || repo.host === crawled;
+  b.hidden = !repo || !any || viaService(repo) || repo.host === local || repo.host === crawled || repo.host === bundled;
   if (b.hidden) return;
   b.innerHTML = `${ic("key")}${using ? "Token added" : "Tokens"}`;
   b.title = using ? `The token for ${using.scope} is in use. Open to add, replace or forget tokens.` : "No token covers this repository. Open to add one or forget others.";
@@ -1079,7 +1184,7 @@ $("token").addEventListener("click", () => ($("token-panel").hidden ? openTokenP
 document.addEventListener("click", (e) => { if (!$("token-panel").hidden && !e.composedPath().some((n) => n.id === "token-panel" || n.id === "token")) closeTokenPanel(); });
 
 /** The button to offer when a host refuses, or null when a token wouldn't help. */
-const tokenOffer = (st) => repo?.host === crawled ? null : service && repo?.host === github && [401, 403, 404].includes(st)
+const tokenOffer = (st) => repo?.host === crawled || repo?.host === bundled ? null : service && repo?.host === github && [401, 403, 404].includes(st)
   ? (service.user ? { label: "Include private repositories", run: () => { location.href = signInUrl(true); } } : { label: "Sign in with GitHub", run: () => { location.href = signInUrl(); } })
   : ([401, 403, 404].includes(st) ? { label: tokenFor(repo) ? "Replace or add a token" : "Add a token", run: openTokenPanel } : null);
 
@@ -1201,6 +1306,8 @@ async function approach(r) {
  *  under), blob(path) (a link that opens a file, or a folder for "."), home }. No token and no ?url= are needed. */
 const workspace = window.cyberspaceWorkspace ?? null;
 const LOCAL_ADDRESS = "workspace:";
+/** The bundle being shown (?bundle=): its manifest as parseBundle gives it, and `current`, the zspace of it that is open. */
+let bundle = null;
 const local = {
   name: "this workspace",
   tokenHost: () => "workspace",
@@ -1212,6 +1319,67 @@ const local = {
   home: () => workspace.home ?? "#",
   label: () => workspace.label ?? "Workspace",
 };
+
+/** A zspace of a bundle, read from the bundle's own place. Nothing is asked of the host the zspace describes: its `source` only
+ *  gives the links that open its files there. */
+const bundled = {
+  name: "the bundle",
+  tokenHost: () => "bundle",
+  authHeader: () => ({}),
+  tokenHelp: "",
+  async list(r) { r.ref = r.bundle.builtAt ? `built ${r.bundle.builtAt.slice(0, 10)}` : "bundle"; r.path = ""; return r.zspace.paths; },
+  entry: (r) => r.zspace.entry,
+  read: (r, path) => [new URL(path, r.bundle.url).href, {}],
+  blob: (r, path) => sourceBlob(r.zspace.source, path),
+  home: (r) => httpUrl(r.zspace.source ?? "") ?? "#",
+  label: (r) => r.zspace.name,
+};
+
+/** The bar's name for a bundled zspace is a menu of the zspaces in the bundle (each an address of its own, so a link, Back and a
+ *  new tab all work), the way to a repository of one's own, and a link to where the zspace comes from. */
+function showBundleMenu() {
+  const z = bundle.current, home = httpUrl(z.source ?? "");
+  const items = bundle.zspaces.map((x) => `<li role="none"><a role="menuitem" href="${esc(bundleQuery(bundle.url, x.id))}"${x === z ? ` aria-current="page"` : ""}>${esc(x.name)}${x.id === bundle.default ? `<span class="zm-hub">hub</span>` : ""}${x.description ? `<span class="zm-d">${esc(x.description)}</span>` : ""}</a></li>`).join("");
+  $("repo").innerHTML = `<div class="zmenu"><button type="button" class="zmenu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="zmenu-list" title="The zspaces in ${esc(bundle.name)}"><span class="zm-b">${esc(bundle.name)}</span><span class="zm-sl">/</span><span class="zm-z">${esc(z.name)}</span><span class="zm-car" aria-hidden="true">▾</span></button>`
+    + `<ul id="zmenu-list" class="zmenu-list" role="menu" aria-label="The zspaces in ${esc(bundle.name)}" hidden>${items}<li role="none" class="sep"><a role="menuitem" href="?">Open a repository…</a></li></ul></div>`
+    + (home ? `<a class="src" href="${esc(home)}" target="_blank" rel="noopener" title="Where ${esc(z.name)} comes from">source</a>` : "");
+  const btn = $("repo").querySelector(".zmenu-btn"), list = $("zmenu-list");
+  const links = () => [...list.querySelectorAll("a")];
+  const open = (on) => { list.hidden = !on; btn.setAttribute("aria-expanded", String(on)); if (on) (list.querySelector('[aria-current="page"]') ?? links()[0]).focus(); };
+  btn.addEventListener("click", (e) => { e.stopPropagation(); open(list.hidden); });
+  btn.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); open(true); } });
+  list.addEventListener("keydown", (e) => {
+    const all = links(), at = all.indexOf(document.activeElement);
+    if (e.key === "Escape") { open(false); btn.focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); all[(at + 1) % all.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); all[(at - 1 + all.length) % all.length].focus(); }
+    else if (e.key === "Tab") open(false);
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest?.(".zmenu")) open(false); });
+}
+
+/** Opens a bundle, at the zspace asked for or its hub. A bundle comes from anywhere that allows the read, and needs no sign-in:
+ *  who may see the systems it describes is for their own hosts to say. */
+async function loadBundle(raw, wanted) {
+  const fail = (text, offer = null) => { showLanding(); status(text, "error", offer); };
+  let url;
+  try { url = bundleUrl(raw, location.href); } catch (e) { return fail(e.message); }
+  status("Reading the bundle…", "loading");
+  let data;
+  try {
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!res.ok) return fail(`Couldn't read the bundle: ${res.status} ${res.statusText} from ${new URL(url).host}.`);
+    data = await res.json();
+  } catch (e) {
+    return fail(e instanceof SyntaxError ? "The bundle isn't JSON." : `Couldn't reach the bundle at ${new URL(url).host}. The address must be right, and its host must allow other sites to read it (Access-Control-Allow-Origin).`);
+  }
+  let found;
+  try { found = parseBundle(data, url); } catch (e) { return fail(e.message); }
+  try { found.current = pickZspace(found, wanted); } catch (e) { return fail(e.message, { label: "Open the hub", run: () => { location.href = bundleQuery(url); } }); }
+  bundle = found;
+  document.querySelector(".brand").href = bundleQuery(url);
+  void load(BUNDLE_ADDRESS);
+}
 
 // ── Loading ──────────────────────────────────────────────────────────────
 
@@ -1239,16 +1407,17 @@ async function pool(items, n, fn) {
 }
 
 async function load(address) {
-  try { repo = parseAddress(address); } catch (e) { status(e.message, "error"); $("landing").hidden = false; return; }
-  $("repo").hidden = false; $("change").hidden = repo.host === local;
+  try { repo = parseAddress(address); } catch (e) { showLanding(); status(e.message, "error"); return; }
+  $("repo").hidden = false; $("change").hidden = repo.host === local || repo.host === bundled;
   showTokenButton();
-  $("repo").innerHTML = `<a href="${esc(repo.host === local ? repo.host.home(repo) : address)}">${esc(repo.host.label(repo))}</a>`;
+  if (repo.host === bundled) showBundleMenu();
+  else $("repo").innerHTML = `<a href="${esc(repo.host === local ? repo.host.home(repo) : address)}">${esc(repo.host.label(repo))}</a>`;
   status(`Listing ${repo.host.label(repo)} on ${repo.host.name}…`, "loading");
   const drawing = import(DAGRE).then((m) => (dagre = m)).catch(() => null);
   let paths;
-  try { paths = await repo.host.list(repo); } catch (e) { status(`Couldn't list ${repo.host === crawled ? "the address" : "the repository"}. ${e.message}`, "error", tokenOffer(e.status)); return; }
+  try { paths = await repo.host.list(repo); } catch (e) { status(`Couldn't list ${repo.host === crawled ? "the address" : repo.host === bundled ? "the zspace" : "the repository"}. ${e.message}`, "error", tokenOffer(e.status)); return; }
   if (repo.host === crawled) $("repo").querySelector("a").textContent = repo.host.label(repo);
-  $("repo").insertAdjacentHTML("beforeend", `<span class="ref" title="${repo.host === crawled ? "When the crawler last read it" : "Branch, tag or commit"}">${esc(repo.ref)}</span>`);
+  $("repo").insertAdjacentHTML("beforeend", `<span class="ref" title="${repo.host === crawled ? "When the crawler last read it" : repo.host === bundled ? "When the bundle was made" : "Branch, tag or commit"}">${esc(repo.ref)}</span>`);
   // The zspace resides at a place: the folder the address names, or the root. Its entry document is found there, or is the address itself.
   const place = (repo.path ?? "").replace(/\/$/, "");
   const entry = repo.host.entry ? repo.host.entry(repo) : /(^|\/)zspace\.json$/.test(place) ? place : (place ? place + "/" : "") + DEFAULT_ENTRY;
@@ -1474,7 +1643,9 @@ function clusterNode({ key, glyph, name, sub, nav, ext, tip, info }) {
 
 const item = (kind, title, sub, body) => ({ kind, title, sub, body });
 const sel = (key, text) => `<button class="sel-link" data-sel="${esc(key)}">${esc(text)}</button>`;
-const fileLink = (path) => `<a href="${esc(repo.host.blob(repo, path))}" target="_blank" rel="noopener"><code>${esc(path)}</code></a>`;
+/** A link that opens a file on the host of the system; where the host has none to give (a bundled zspace with no source) the path, as it is. */
+const outLink = (path, inner) => { const href = repo.host.blob(repo, path); return href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : inner; };
+const fileLink = (path) => outLink(path, `<code>${esc(path)}</code>`);
 const folderLink = (f) => { const n = normFolder(f); return byFolder.has(n) ? `<a href="${esc(folderHash(n))}">${esc(n || "/")}</a>` : `<code>${esc(f)}</code>`; };
 const relList = (title, rows) => rows.length ? `<h4>${esc(title)}</h4><ul>${rows.map((r) => `<li>${r}</li>`).join("")}</ul>` : "";
 const navTip = (nav) => `<span class="hint">${nav ? "Click to open its diagrams" : "Click for details"}</span>`;
@@ -1701,6 +1872,15 @@ function docCommentOf(source, symbol) {
 }
 // </doc-comments>
 
+/** The doc comments a bundled zspace carries, read once (null when it has none or they can't be read): { path: { symbol: lines } }. */
+let bundledComments = null;
+const bundledDoc = async (path, symbol) => {
+  const file = repo.zspace.docComments;
+  if (!file) return null;
+  bundledComments ??= fetch(new URL(file, repo.bundle.url).href).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const text = bundledComment(await bundledComments, path, symbol);
+  return text ? parseDoc(text) : null;
+};
 const sourceText = new Map();
 /** A repository file's text, read once; null when it can't be read. */
 function readSource(path) {
@@ -1720,8 +1900,9 @@ function docHtml(d) {
 }
 async function fillDoc(el) {
   el.dataset.done = "1";
-  const text = await readSource(el.dataset.path);
-  const doc = text ? docCommentOf(text, el.dataset.symbol) : null;
+  let doc;
+  if (repo.host === bundled) doc = await bundledDoc(el.dataset.path, el.dataset.symbol);
+  else { const text = await readSource(el.dataset.path); doc = text ? docCommentOf(text, el.dataset.symbol) : null; }
   if (!doc) return;
   el.innerHTML = docHtml(doc);
   el.hidden = false;
@@ -2537,7 +2718,7 @@ function pathLink(path, entityId, text) {
   }
   const f = normFolder(p);
   if (byFolder.has(f)) return `<a href="${esc(folderHash(f))}">${esc(text ?? (f || "/"))}</a>`;
-  return `<a href="${esc(repo.host.blob(repo, p || "."))}" target="_blank" rel="noopener"><code>${esc(p || "/")}</code></a>${entityId ? ` <code>#${esc(entityId)}</code>` : ""}`;
+  return `${outLink(p || ".", `<code>${esc(p || "/")}</code>`)}${entityId ? ` <code>#${esc(entityId)}</code>` : ""}`;
 }
 
 /** Markdown, the safe part of it: paragraphs, lists, headings as bold lines, inline code, bold and links. HTML stays text. */
@@ -7736,7 +7917,7 @@ const HISTORY_KEY = "cyberspace-explorer.history", BOOKMARKS_KEY = "cyberspace-e
 const DOCK_KINDS = ["component", "deployment", "class", "state", "use-case", "user-journey"];
 const listOf = (k) => { try { const v = JSON.parse(localStorage.getItem(k) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 const keepList = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* not kept: the list lasts as long as the page */ } };
-const pageAddress = () => (workspace ? LOCAL_ADDRESS : new URLSearchParams(location.search).get("url") ?? "");
+const pageAddress = () => (workspace ? LOCAL_ADDRESS : bundle ? bundleIdentity(bundle.url, bundle.current.id) : new URLSearchParams(location.search).get("url") ?? "");
 const placeNow = () => ({ url: pageAddress(), hash: location.hash, title: placeTitle(location.hash, repo ? repo.host.label(repo) : ""), at: new Date().toISOString() });
 const shortWhen = (t) => { try { return new Date(t).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }); } catch { return ""; } };
 
@@ -7836,7 +8017,7 @@ function popClick(e) {
     showPop(null);
     if (!v) return;
     if (v.url === pageAddress()) { if (v.hash !== location.hash) location.hash = v.hash; }
-    else location.href = `${location.pathname}?url=${encodeURIComponent(v.url)}${v.hash}`;
+    else location.href = `${location.pathname}${addressQuery(v.url)}${v.hash}`;
   } else if (x) {
     list.splice(Number(x.dataset.x), 1);
     keepList(key, list);
@@ -8013,14 +8194,16 @@ function warpStreaks(ms) {
   requestAnimationFrame(step);
 }
 
-// ── Start: the address comes from ?url=; the form is only for choosing one ──
+// ── Start: the address comes from ?url= (a repository) or ?bundle= (zspaces served together); the form is only for choosing one ──
 
-const address = workspace ? LOCAL_ADDRESS : new URLSearchParams(location.search).get("url");
+const query = new URLSearchParams(location.search);
+const bundleParam = workspace ? null : query.get("bundle");
+const address = workspace ? LOCAL_ADDRESS : query.get("url");
 if (workspace) document.querySelector(".brand").href = "#";
-else await detectService();
-if (address) {
-  void load(address);
-} else {
+else if (!bundleParam) await detectService();
+
+/** The page with nothing open: the address form, with the reader's repositories when they have signed in. */
+function showLanding() {
   $("landing").hidden = false;
   $("pick").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -8030,10 +8213,21 @@ if (address) {
     location.search = q;
   });
   $("repo-url").focus();
-  const failed = new URLSearchParams(location.search).get("signin");
+  const failed = query.get("signin");
   showSignIn(failed ? (failed === "denied" ? "GitHub sign-in was cancelled." : "GitHub sign-in didn't work. Try again.") : "");
   const t = service?.user ? "service" : githubToken();
   if (t) loadMyRepos(t).then(() => { showSignIn(); setupCombo(); }).catch((e) => { me = null; showSignIn(e.message); });
+}
+
+if (bundleParam && address) {
+  showLanding();
+  status("Give either ?bundle= or ?url=, not both: a bundle is opened at its hub, a repository on its own.", "error");
+} else if (bundleParam) {
+  void loadBundle(bundleParam, query.get("space"));
+} else if (address) {
+  void load(address);
+} else {
+  showLanding();
 }
 </script>
 </body>

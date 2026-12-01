@@ -1,0 +1,30 @@
+{
+  "kind": "decisions",
+  "title": "Decisions about the API",
+  "entities": [
+    {
+      "id": "sms-or-email",
+      "title": "Tell the customer by SMS or by email?",
+      "summary": "The baker's tablet is certain; the customer's channel is not.",
+      "status": "open",
+      "waitingOn": "Owner",
+      "context": "Customers rarely read email before 7 in the morning, and SMS costs a little for every order.",
+      "options": [
+        {
+          "title": "SMS",
+          "consequences": "Read at once; costs per message."
+        },
+        {
+          "title": "Email",
+          "consequences": "Free; often read late."
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "relates-to",
+          "ref": ".#vision/pre-orders"
+        }
+      ]
+    }
+  ]
+}

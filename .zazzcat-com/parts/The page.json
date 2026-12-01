@@ -38,7 +38,7 @@
   "states": [
     {
       "id": "opened",
-      "description": "The page has loaded, asks /auth/me whether a Worker serves it and signs readers in, and looks for ?url= in its address, or for a workspace a host page handed over. Nothing is shown yet."
+      "description": "The page has loaded, asks /auth/me whether a Worker serves it and signs readers in, and looks for ?bundle= or ?url= in its address, or for a workspace a host page handed over. Nothing is shown yet."
     },
     {
       "id": "choosing",
@@ -72,6 +72,10 @@
     {
       "id": "cyberspace",
       "description": "Cyberspace in place of the area column and the view: a black-to-indigo sky and a glossy black floor under the bar, and the whole window dark whatever the system's setting, with the status line floating over them. On a first entry the status line reads 'Loading Cyberspace's 3D library…' with the ticking square; if the WebGL context is lost it reads 'The 3D view stopped.' with a Restore it button."
+    },
+    {
+      "id": "fetching-bundle",
+      "description": "?bundle= is given alone: the status line says it is reading the bundle while the page fetches the manifest, checks it and picks the zspace asked for, or the hub. Nothing else is shown."
     }
   ],
   "transitions": [
@@ -92,13 +96,6 @@
       "trigger": "Browse",
       "guard": "the page was opened without ?url=",
       "action": "the address goes into ?url= and the page reloads"
-    },
-    {
-      "from": "choosing",
-      "to": "choosing",
-      "trigger": "Browse",
-      "guard": "the page was opened with an address it couldn't read",
-      "action": "the form is not wired up in this case, so it reloads the landing page without the address (a backlog defect)"
     },
     {
       "from": "opened",
@@ -234,6 +231,35 @@
       "trigger": "Sign in with GitHub, or Include private repositories",
       "guard": "a Worker serves the page with sign-in set up, and the repository is on GitHub",
       "action": "the reader goes to GitHub through the Worker and comes back to the same address"
+    },
+    {
+      "from": "opened",
+      "to": "fetching-bundle",
+      "trigger": "?bundle= is given and ?url= is not"
+    },
+    {
+      "from": "opened",
+      "to": "choosing",
+      "trigger": "?bundle= and ?url= are both given",
+      "action": "the status line says to give one, in red; nothing opens"
+    },
+    {
+      "from": "fetching-bundle",
+      "to": "choosing",
+      "trigger": "the manifest can't be read, is not a bundle this page reads, or ?space= names no zspace of it",
+      "action": "the status line says which, in red; for an unknown zspace with a button to the hub"
+    },
+    {
+      "from": "fetching-bundle",
+      "to": "listing",
+      "trigger": "the manifest is read and a zspace is chosen",
+      "action": "the zspace's own list of files is its listing, so the page goes on to read it"
+    },
+    {
+      "from": "folder",
+      "to": "fetching-bundle",
+      "trigger": "a zspace is chosen in the bundle menu, or the brand",
+      "action": "the address changes to ?bundle=…&space=… and the page loads again"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "kind": "operation",
   "title": "cyberspace-generator's commands",
-  "description": "The three subcommands of the command-line tool. Each exits 0 when nothing is found, 1 when something is, and 2 with a message on standard error when it cannot run.",
+  "description": "The four subcommands of the command-line tool. Each exits 0 when nothing is found, 1 when something is, and 2 with a message on standard error when it cannot run.",
   "sources": [
     {
       "path": "crates/cyberspace-generator/src/main.rs",
@@ -10,6 +10,10 @@
     {
       "path": "crates/cyberspace-generator/src/main.rs",
       "symbol": "main"
+    },
+    {
+      "path": "crates/cyberspace-generator/src/main.rs",
+      "symbol": "bundle"
     }
   ],
   "entities": [
@@ -32,7 +36,7 @@
         "symbol": "validate"
       },
       "action": "query",
-      "transport": "cyberspace-generator validate [<repository root or zspace.json>] [--json]",
+      "transport": "cyberspace-generator validate [<repository root or zspace.json>] [--json]; given a bundle.json it checks the manifest and every zspace in it",
       "authorization": "None: a local command that reads the files it is pointed at.",
       "result": "Each problem as a \"where: what\" line and a count of documents and problems, or with --json { ok, zspace: { documents, problems } }; exit 0 when there are none, 1 otherwise.",
       "failures": [
@@ -91,6 +95,38 @@
         "git is missing, or git diff fails (an unknown revision, not a repository): exit 2 with git's message.",
         "No entry document at the root: exit 2 with the reason."
       ]
+    },
+    {
+      "id": "bundle",
+      "name": "Make a bundle of zspaces",
+      "description": "Collects zspaces into one folder with a manifest, bundle.json, for the zspace-explorer to open with ?bundle=, then checks it.",
+      "sources": [
+        {
+          "path": "crates/cyberspace-generator/src/main.rs",
+          "symbol": "bundle"
+        },
+        {
+          "path": "crates/zspace/src/bundle.rs",
+          "symbol": "build"
+        },
+        {
+          "path": "crates/zspace/src/bundle.rs",
+          "symbol": "doc_comment"
+        }
+      ],
+      "entrypoint": {
+        "path": "crates/cyberspace-generator/src/main.rs",
+        "symbol": "bundle"
+      },
+      "action": "command",
+      "transport": "cyberspace-generator bundle <ID=TARGET>... [--out <folder>] [--name <text>] [--default <id>] [--source <ID=URL>]...",
+      "authorization": "None: a local command that reads the zspaces it is pointed at and writes the folder it is given (the folder of each id is replaced).",
+      "result": "The folder holds <id>/ with each zspace's entry document and documents, and its doc-comments.json when its documents cite commented C-family, F# or Visual Basic sources, and bundle.json; the tool prints how many zspaces and documents it made and the problems found, and exits 1 on any.",
+      "failures": [
+        "An id that is not letters, digits, . _ - starting with a letter or digit, given twice, or a default or source for an id not given: exit 2 and nothing is made.",
+        "A zspace that cannot be read: exit 2 with the reason."
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": []

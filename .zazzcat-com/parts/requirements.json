@@ -267,6 +267,33 @@
           "symbol": "waitingRecords"
         }
       ]
+    },
+    {
+      "id": "bundle-needs-nothing",
+      "title": "A bundle opens with no sign-in and no source access",
+      "summary": "Whoever has a bundle can navigate every zspace in it.",
+      "statement": "The page opens a bundle from its address alone, reads every zspace in it from the bundle's own files, and neither asks for a sign-in or a token nor sends a request to the host of a system the bundle describes.",
+      "rationale": "A bundle is a description meant to be shared. Who may see a system's source, or call it, is for that system's host to decide.",
+      "priority": "must",
+      "acceptanceCriteria": [
+        "Opening a bundle sends no request but those for the manifest and the files and doc comments it lists",
+        "No token or sign-in button is shown for a bundled zspace"
+      ],
+      "realizedBy": [
+        {
+          "ref": ".#feature/open-bundle"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "bundled"
+        },
+        {
+          "path": "test/bundle.test.js"
+        }
+      ]
     }
   ]
 }

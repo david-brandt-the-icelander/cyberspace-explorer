@@ -309,6 +309,38 @@
           "symbol": "OLDEST_FIRST"
         }
       ]
+    },
+    {
+      "id": "bundle-sources",
+      "title": "A bundle shows its zspaces, not their sources",
+      "summary": "Links to source files go to the host the zspace comes from, and doc comments are those of the day the bundle was made.",
+      "impact": "A zspace without a source, or whose source is a website, shows file paths as plain text. A reader who cannot see the repository finds its link refused there. A doc comment changed since the bundle was made shows as it was.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "sourceBlob"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundledDoc"
+        }
+      ],
+      "workaround": "Give each zspace a source when making the bundle, and make the bundle again when the sources change."
+    },
+    {
+      "id": "bundle-host-cors",
+      "title": "A bundle's host must allow the page to read it",
+      "summary": "A browser blocks the read of a bundle from a host that sends no Access-Control-Allow-Origin, and does not say why.",
+      "impact": "A bundle on such a host does not open; the page says the address may be wrong or the host may not allow the read.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "loadBundle"
+        }
+      ],
+      "workaround": "Serve the bundle from a static host or CDN, which allow it by default, or add the header."
     }
   ]
 }

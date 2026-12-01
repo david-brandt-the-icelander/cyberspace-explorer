@@ -1,0 +1,33 @@
+{
+  "kind": "component",
+  "title": "Orders API: its parts",
+  "description": "Two modules: orders and payments.",
+  "sources": [
+    {
+      "path": "api/server.js",
+      "symbol": "default"
+    }
+  ],
+  "components": [
+    {
+      "id": "orders",
+      "name": "Orders",
+      "responsibility": "Creates and lists orders.",
+      "area": "api/orders"
+    },
+    {
+      "id": "payments",
+      "name": "Payments",
+      "responsibility": "Charges and refunds.",
+      "area": "api/payments"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "orders",
+      "to": "payments",
+      "kind": "depends-on",
+      "description": "Charges when an order is placed."
+    }
+  ]
+}

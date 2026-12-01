@@ -1,0 +1,36 @@
+{
+  "$schema": "https://zazzcat.com/pearls/zspace/bundle.schema.json",
+  "bundle": 1,
+  "name": "Crumb systems",
+  "builtAt": "2026-12-01",
+  "default": "hub",
+  "zspaces": [
+    {
+      "id": "hub",
+      "name": "Crumb",
+      "description": "The hub of the fictional Crumb bakery: what it is, and where its parts are described.",
+      "source": "https://github.com/example/crumb",
+      "entry": "hub/zspace.json",
+      "docComments": "hub/doc-comments.json",
+      "paths": [
+        "hub/zspace.json"
+      ]
+    },
+    {
+      "id": "api",
+      "name": "Crumb API",
+      "description": "The orders service of the fictional Crumb bakery app.",
+      "source": "https://github.com/example/crumb-api/tree/main/api",
+      "entry": "api/zspace.json",
+      "paths": [
+        "api/parts/actor.json",
+        "api/parts/api/component.json",
+        "api/parts/api/decisions.json",
+        "api/parts/api/use-case.json",
+        "api/parts/component.json",
+        "api/parts/vision.json",
+        "api/zspace.json"
+      ]
+    }
+  ]
+}
