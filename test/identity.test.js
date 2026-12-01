@@ -26,6 +26,16 @@ test("with the sign-in required, a visitor who is not signed in is sent to icela
   assert.match(s.headers.getSetCookie().join(";"), /explorer_identity_state=.*HttpOnly.*Secure/);
 });
 
+test("a bundle's address survives the sign-in, as a repository's does", async () => {
+  const bundle = "https://bundles.example/crumb/bundle.json?v=1";
+  const query = `?bundle=${encodeURIComponent(bundle)}&space=api`;
+  const r = await handle(req(`${HOME}${query}`), env(false));
+  assert.equal(r.status, 302);
+  assert.equal(new URL(r.headers.get("location"), SITE).searchParams.get("return"), `/${query}`);
+  const signedIn = await handle(req(`${HOME}${query}`, { headers: ID }), env(true));
+  assert.equal(signedIn.status, 200);
+});
+
 test("a signed-in visitor gets the page, privately", async () => {
   const r = await handle(req(HOME, { headers: ID }), env(true));
   assert.equal(r.status, 200);

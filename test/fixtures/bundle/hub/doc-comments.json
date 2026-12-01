@@ -1,0 +1,6 @@
+{
+  "api/Orders.cs": {
+    "Orders.CreateOrder": " <summary>Stores an order and charges the card.</summary>\n <param name=\"cart\">What the customer chose, and the pickup time.</param>\n <returns>The stored order.</returns>\n <exception cref=\"CardDeclined\">The card was refused.</exception>",
+    "Orders.MarkReady": " <summary>Tells the customer that the order can be fetched.</summary>\n <remarks>Sent once, when the baker marks the order ready.</remarks>"
+  }
+}

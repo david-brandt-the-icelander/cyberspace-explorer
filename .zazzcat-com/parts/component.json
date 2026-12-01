@@ -689,6 +689,18 @@
       "name": "icelander.net's login service",
       "external": true,
       "responsibility": "Says who a reader is (app explorer), through the service binding ACCOUNTS, when the Worker requires a sign-in, and who holds the admin role for /admin."
+    },
+    {
+      "id": "bundle-adapter",
+      "name": "Bundle adapter",
+      "responsibility": "Reads a zspace of a bundle from the bundle's own files, with no token and no sign-in; a link to one of its sources is made from the zspace's source, and its doc comments come from the bundle.",
+      "area": "."
+    },
+    {
+      "id": "bundle-menu",
+      "name": "Bundle menu",
+      "responsibility": "The bar's list of the zspaces in the bundle, with the current one marked and the hub named, the way to a repository of one's own, and a link to where the zspace comes from.",
+      "area": "."
     }
   ],
   "relationships": [
@@ -1171,6 +1183,36 @@
       "to": "accounts",
       "kind": "depends-on",
       "description": "Asks who the reader is when REQUIRE_SIGN_IN is on, and who may use /admin."
+    },
+    {
+      "from": "reading",
+      "to": "bundle-adapter",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "bar",
+      "to": "bundle-menu",
+      "kind": "contains",
+      "description": "Part of it, shown for a bundle in place of the repository's name."
+    },
+    {
+      "from": "loader",
+      "to": "bundle-adapter",
+      "kind": "depends-on",
+      "description": "Lists and reads a bundled zspace."
+    },
+    {
+      "from": "address",
+      "to": "bundle-adapter",
+      "kind": "depends-on",
+      "description": "Hands a bundle's zspace to it in place of a repository."
+    },
+    {
+      "from": "bundle-menu",
+      "to": "bundle-adapter",
+      "kind": "depends-on",
+      "description": "Lists the bundle's zspaces it holds."
     }
   ]
 }

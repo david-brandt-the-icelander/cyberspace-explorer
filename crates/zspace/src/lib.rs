@@ -1,5 +1,6 @@
 // Reads and checks a zspace (docs/standard): its shape, against the standard's JSON Schema, and its integrity.
 // The Rust twin of docs/standard/tools/check.py: the same rules, reported the same way.
+pub mod bundle;
 mod json;
 
 use jsonschema::{Registry, Validator};

@@ -26,7 +26,8 @@
         "In Cyberspace's street, #<folder>|<kind>:<part ID or name>|~space:street stands that part's city with the eye walked to it and the part selected, and #<folder>|view:<file name>[#<entity ID>]|~space:street walks to the middle of the view's city. Going down from a city to its street and back up each add a history entry; walking, and selecting or clearing a part, replace it, at most four times a second while walking, the entry's state keeping where the eye is so that Back and Forward return to it. Shown flat, the place before the marker opens the part or the view.",
         "In Cyberspace, #<folder>|~space:skyline shows the repository's folders as its skyline, aimed at that folder's building; whatever focus the address carries is not used there. In a repository with one folder it opens that folder's tower. Rising to the skyline from a tower and flying into a building from it each add a history entry. Shown flat, the place before the marker opens the folder, and a page that predates the skyline opens the folder's tower.",
         "The views a Cyberspace city stands beside the one the address names (its layers) are not in the address: a link, a reload, or Back and Forward to another scene stand the address's view alone.",
-        "A file name in these addresses is a document's id and `.json`: `use-case.json`, `component.json`, `Order.json` for the state machine Order."
+        "A file name in these addresses is a document's id and `.json`: `use-case.json`, `component.json`, `Order.json` for the state machine Order.",
+        "?bundle=<address of a bundle.json> opens the hub of a bundle of zspaces, and &space=<id> a zspace of it instead; the part after # is the place inside that zspace, as for a repository. The address of a bundle is https, or http on the same machine. ?bundle= and ?url= together are an error and open nothing. History and bookmarks remember a bundled place with its bundle and zspace, and an entry made before bundles opens as it did."
       ],
       "compatibility": "A new form may be added. A form that shared links already use keeps its meaning.",
       "evidenceStatus": "source-verified",
@@ -179,6 +180,42 @@
         {
           "label": "Reference generators",
           "path": "docs/standard/generators/README.md"
+        }
+      ]
+    },
+    {
+      "id": "bundle-manifest",
+      "title": "The bundle manifest",
+      "summary": "bundle.json: the zspaces served together, which is the hub, and the files of each; companion-bundle.md is the contract.",
+      "contractType": "file format",
+      "consumers": [
+        "The zspace-explorer, which opens a bundle with ?bundle=",
+        "Anything that makes bundles: cyberspace-generator bundle, or a tool of its own",
+        "cyberspace-generator validate, which checks a manifest and every zspace in it"
+      ],
+      "guarantees": [
+        "bundle is 1; zspaces lists at least one zspace, each with a unique id (letters, digits, . _ -), an entry document among its paths and the list of its files; default, when given, is one of the ids.",
+        "Every path is relative to the manifest, uses /, and stays below it: no leading /, no \\\\, no :, no empty, . or .. segment.",
+        "source, when given, is the repository or site a zspace describes, and is only ever turned into links; nothing is read from it.",
+        "docComments, when given, is a file { path: { symbol: comment lines } } of the XML doc comments of the symbols the zspace's documents cite, extracted when the bundle was made.",
+        "A viewer reads no file the manifest does not list, apart from docComments."
+      ],
+      "compatibility": "A new version of the manifest is a new bundle number; a viewer refuses a bundle of a version it does not read.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "docs/standard/companion-bundle.md"
+        },
+        {
+          "path": "docs/standard/bundle.schema.json"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseBundle"
+        },
+        {
+          "path": "crates/zspace/src/bundle.rs",
+          "symbol": "validate_bundle"
         }
       ]
     }

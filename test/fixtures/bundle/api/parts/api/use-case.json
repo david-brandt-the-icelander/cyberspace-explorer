@@ -1,0 +1,80 @@
+{
+  "kind": "use-case",
+  "title": "Placing an order",
+  "description": "A customer orders bread for tomorrow.",
+  "sources": [
+    {
+      "path": "api/orders.js",
+      "symbol": "createOrder"
+    }
+  ],
+  "entities": [
+    {
+      "id": "place-order",
+      "name": "Place an order",
+      "description": "From the menu to a confirmed order.",
+      "sources": [
+        {
+          "path": "api/orders.js",
+          "symbol": "createOrder"
+        }
+      ],
+      "actor": "Customer",
+      "goal": "Have bread waiting tomorrow morning.",
+      "preconditions": [
+        "The menu has bread left for tomorrow."
+      ],
+      "postconditions": [
+        "The order is stored and the card charged."
+      ],
+      "flow": [
+        {
+          "id": "choose",
+          "actor": "Customer",
+          "participantKind": "actor",
+          "action": "Chooses loaves and a pickup time.",
+          "sources": [
+            {
+              "path": "web/cart.js",
+              "symbol": "checkout"
+            }
+          ],
+          "actorRef": ".#actor/customer"
+        },
+        {
+          "id": "store",
+          "actor": "System",
+          "participantKind": "system",
+          "action": "Stores the order and charges the card.",
+          "sources": [
+            {
+              "path": "api/orders.js",
+              "symbol": "createOrder"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "store",
+          "condition": "The card is declined.",
+          "outcome": "The order is not stored.",
+          "sources": [
+            {
+              "path": "api/payments.js",
+              "symbol": "charge"
+            }
+          ]
+        }
+      ],
+      "actorRef": ".#actor/customer",
+      "details": "The customer chooses loaves and a pickup time on the [storefront](.#component); the [orders API](api#component) stores the order and charges the card. A declined card stops here: see [the decision on how to tell the customer](api#decisions/sms-or-email)."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".#component",
+      "relationship": "The parts that take part."
+    }
+  ]
+}

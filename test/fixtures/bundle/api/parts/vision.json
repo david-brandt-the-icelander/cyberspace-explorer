@@ -1,0 +1,14 @@
+{
+  "kind": "vision",
+  "title": "Why Crumb exists",
+  "entities": [
+    {
+      "id": "pre-orders",
+      "title": "Pre-orders for a small bakery",
+      "summary": "Customers order bread the evening before and collect it in the morning.",
+      "problem": "The bakery sells out by 9 and turns customers away.",
+      "outcome": "Most loaves are sold before they are baked.",
+      "evidenceStatus": "documented"
+    }
+  ]
+}

@@ -4,13 +4,14 @@
 
 A **zspace** is a description of a system: its parts, how they connect, what it does for whom, and what is known about it (decisions, risks, requirements, runbooks and so on). It is written as JSON, usually by tools and agents, and read by viewers such as the **zspace-explorer**. *Cyberspace* is a particular way the zspace-explorer can render a zspace, in 3D; it is a rendering, not part of this standard.
 
-Two things are deliberately not here, because they have standards of their own:
+Some things are deliberately not here, because they have standards of their own:
 
 | Companion standard | About |
 | --- | --- |
 | [Validation](companion-validation.md) | Deciding whether a zspace is correct, with the conformance cases |
 | [Reading](companion-reading.md) | What a program that shows or queries a zspace must do |
 | [Writing](companion-writing.md) | What a program that produces a zspace should do |
+| [Bundle](companion-bundle.md) | A collection of zspaces served from one place, opened at a hub (`bundle.json`) |
 
 The words MUST, SHOULD and MAY are used as in RFC 2119. The JSON Schema in this folder is part of the standard: [`zspace.schema.json`](zspace.schema.json) for the entry document and everything in it, and [`document.schema.json`](document.schema.json) for a document kept in a file of its own. Where this text and the schema disagree, the schema is right and this text has a defect.
 

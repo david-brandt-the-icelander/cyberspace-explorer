@@ -39,7 +39,7 @@
           "symbol": "resolveRef"
         }
       ],
-      "behavior": "The landing page takes an address; a link can carry it as ?url=. It may be a repository, a branch, tag or commit (/tree/<ref>, slashes in the name included), a folder in one (/tree/<ref>/<folder>), where the zspace is looked for, or an entry document itself (/blob/<ref>/<path>/zspace.json). owner/repository alone is read as GitHub, and git@ addresses as https. Anything not on github.com is tried as a GitLab, on gitlab.com or a self-hosted one.",
+      "behavior": "The landing page takes an address; a link can carry it as ?url=. It may be a repository, a branch, tag or commit (/tree/<ref>, slashes in the name included), a folder in one (/tree/<ref>/<folder>), where the zspace is looked for, or an entry document itself (/blob/<ref>/<path>/zspace.json). owner/repository alone is read as GitHub, and git@ addresses as https. Anything not on github.com is tried as a GitLab, on gitlab.com or a self-hosted one. A link can instead carry ?bundle= (open-bundle); the two together are an error.",
       "outcome": "A reader needs nothing but the address, and a link opens straight on the repository.",
       "constraints": [
         "GitHub and GitLab only: a plain git server cannot be listed from a browser.",
@@ -1037,7 +1037,7 @@
     {
       "id": "doc-comments",
       "name": "Doc comments beside the sources",
-      "description": "A source in a C#, F#, Visual Basic or C++ file shows the XML doc comment above the symbol it names.",
+      "description": "A source in a C#, F#, Visual Basic or C++ file shows the XML doc comment above the symbol it names, read from the repository or carried by a bundle.",
       "sources": [
         {
           "path": "index.html",
@@ -1050,12 +1050,17 @@
         {
           "path": "index.html",
           "symbol": "DOC_FILE"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundledDoc"
         }
       ],
-      "behavior": "Where a view or a record cites a source in a .cs, .csx, .fs, .fsx, .vb, .cpp, .cc, .cxx, .h or .hpp file with a symbol, the page reads the file when the source is shown and, under the source, gives the XML doc comment written above that symbol: its summary, and its returns, parameters, exceptions and remarks.",
+      "behavior": "Where a view or a record cites a source in a .cs, .csx, .fs, .fsx, .vb, .cpp, .cc, .cxx, .h or .hpp file with a symbol, the page reads the file when the source is shown and, under the source, gives the XML doc comment written above that symbol: its summary, and its returns, parameters, exceptions and remarks. In a bundled zspace the page reads no source: the comment lines were extracted when the bundle was made and are looked up by path and symbol in the zspace's doc-comments file, then shown the same way.",
       "outcome": "A reader sees what the code says of a symbol without opening it.",
       "constraints": [
-        "Nothing is shown when the symbol has no doc comment, or the file cannot be read."
+        "Nothing is shown when the symbol has no doc comment, or the file cannot be read.",
+        "In a bundle, only the symbols the zspace's documents cited when it was made have a comment; a later change to the source shows when the bundle is made again."
       ],
       "implementation": [
         {
@@ -1073,6 +1078,80 @@
         {
           "path": "index.html",
           "symbol": "fillDoc"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundledDoc"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundledComment"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "open-bundle",
+      "name": "Open a bundle of zspaces at its hub",
+      "description": "A link to a bundle opens its hub zspace at once, with the others a menu away, and the repository picker is no longer the way in.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "loadBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showBundleMenu"
+        }
+      ],
+      "behavior": "?bundle=<address of bundle.json> fetches the manifest from wherever it is served, checks it, and opens the hub, the zspace the manifest names as its default or else its first, with no landing page. ?space=<id> starts at another zspace of it, and the part of the address after # is the place inside the zspace as ever. Each zspace is read from the bundle's own place through the bundle's host adapter, so it needs no token, no sign-in and no request to the repository it describes. The bar's repository name becomes a menu of the zspaces in the bundle, the current one marked and the hub named, with Open a repository…, which goes to the landing page, and a link to where the zspace comes from. A link to a source file is made from the zspace's source, and is plain text where it has none. ?url= and ?bundle= together are an error. Doc comments come from the bundle (doc-comments).",
+      "outcome": "A reader given one link sees a whole collection of systems, starting at its hub, and moves between them by name.",
+      "constraints": [
+        "The bundle's host must allow the page's origin to read it (CORS); the page says so when the read fails, since a browser does not say why.",
+        "Read over https, or over http from the same machine.",
+        "Seeing the source of a system, or calling anything on it, is a separate matter decided by the system's own host.",
+        "Choosing another zspace loads the page again at its address; it keeps nothing from the one before, apart from History and Bookmarks."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "loadBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseBundle"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pickZspace"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundleUrl"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundled"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showBundleMenu"
+        },
+        {
+          "path": "index.html",
+          "symbol": "sourceBlob"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundleQuery"
         }
       ],
       "evidenceStatus": "source-verified"

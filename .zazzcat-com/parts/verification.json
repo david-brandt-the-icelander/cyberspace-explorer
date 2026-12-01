@@ -123,6 +123,63 @@
         }
       ],
       "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "bundle-checks",
+      "title": "Bundles: manifest, generator and page",
+      "summary": "The manifest rules, the generator and the page's bundle functions are tested automatically; the page is also driven in a browser.",
+      "subject": [
+        {
+          "ref": ".#feature/open-bundle"
+        },
+        {
+          "ref": ".#contracts/bundle-manifest"
+        },
+        {
+          "ref": "crates#operation/bundle"
+        }
+      ],
+      "criteria": [
+        "A manifest that breaks a rule of the schema or of companion-bundle.md is refused with the problem named under its zspace's id.",
+        "A path that leaves the bundle, a URL in place of a path, an unknown ?space= and a bundle of another version are refused.",
+        "Every doc comment of a symbol a document cites is carried, and is the one the page parses.",
+        "The page opens the hub with no landing page, starts at ?space=, switches through the menu and shows doc comments from the bundle."
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "description": "crates/zspace/tests/bundle.rs: the schema, every integrity rule, path containment, doc comment extraction against the page's own search."
+        },
+        {
+          "type": "automated",
+          "description": "crates/cyberspace-generator/tests/cli.rs: bundle makes a valid bundle from the fixture zspaces, refuses bad ids, defaults and sources, and validate checks it."
+        },
+        {
+          "type": "automated",
+          "description": "test/bundle.test.js runs the page's bundle-world block: address rules, the manifest, picking a zspace, queries and identities, source links, doc comment lookup and the fixture's comments through the page's parseDoc."
+        },
+        {
+          "type": "automated",
+          "description": "test/identity.test.js: a bundle's address survives the sign-in."
+        },
+        {
+          "type": "manual",
+          "description": "Serve test/fixtures/bundle from a second origin that allows the read and open the page with ?bundle=: the hub opens with no landing page, the menu lists both zspaces, ?space=api starts at the other, a doc comment shows under a C# source, and a host without CORS, a missing zspace, ?url= together with ?bundle= and a non-https address each give their message."
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "test/bundle.test.js"
+        },
+        {
+          "path": "crates/zspace/tests/bundle.rs"
+        },
+        {
+          "path": "crates/cyberspace-generator/tests/cli.rs",
+          "symbol": "bundle_collects_zspaces_and_validate_checks_it"
+        }
+      ]
     }
   ]
 }

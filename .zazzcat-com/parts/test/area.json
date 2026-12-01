@@ -5,13 +5,14 @@
     {
       "id": "folder",
       "title": "The tests",
-      "summary": "Node's test runner over the Worker (worker/app.js, its icelander.net sign-in and the crawler routes of worker/space.js), with GitHub, the login service and the crawler's storage faked, and over the pure block of index.html that builds Cyberspace's worlds and reads and writes its addresses.",
+      "summary": "Node's test runner over the Worker (worker/app.js, its icelander.net sign-in and the crawler routes of worker/space.js), with GitHub, the login service and the crawler's storage faked, over the pure block of index.html that builds Cyberspace's worlds and reads and writes its addresses, and over the one that reads a bundle.",
       "purpose": "Checks the Worker's routes, sign-in and door to GitHub, its sign-in through icelander.net, /admin, the admin API, /api/space, approaches that ask for rescans and /crawler, without a network or a Cloudflare account; and Cyberspace without a browser: its addresses, the cities, towers, streets and skylines its world builders make, the draw calls the Layers panel counts, and its labels' contrast.",
       "boundaries": [
         "app.test.js tests the GitHub sign-in and door, identity.test.js the icelander.net sign-in and that the vendored sign-in library is unedited, space-api.test.js the crawler's routes in the explorer's Worker.",
         "space.test.js runs the block of index.html between /* space-world:start */ and /* space-world:end */ in node:vm, over fixtures in fixtures/space/, and reads index.html's :root blocks, its label rules and the palette of docs/cyberspace-mode-spec.md as text for the contrast test; nothing here drives a browser.",
         "GitHub is a fake fetch, the login service a fake ACCOUNTS binding, and D1, R2 and the scan queue the crawler's fakes (crawler/test/fakes.js); the secrets are test values.",
-        "npm test also runs vscode/test and crawler/test, which are their areas'."
+        "npm test also runs vscode/test and crawler/test, which are their areas'.",
+        "bundle.test.js runs the block of index.html between /* bundle-world:start */ and /* bundle-world:end */ in node:vm over fixtures/bundle/, a bundle made by cyberspace-generator from fixtures/bundle-src/ (regenerate it with the command in docs/standard/companion-bundle.md §4)."
       ],
       "relationships": [
         {
@@ -45,6 +46,9 @@
         {
           "path": "package.json",
           "symbol": "test"
+        },
+        {
+          "path": "test/bundle.test.js"
         }
       ]
     }
