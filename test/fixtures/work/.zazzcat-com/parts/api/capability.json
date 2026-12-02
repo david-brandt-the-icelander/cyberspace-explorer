@@ -1,0 +1,40 @@
+{
+  "kind": "capability",
+  "title": "What the API can do",
+  "description": "Authentication.",
+  "sources": [
+    {
+      "path": "api/server.js",
+      "symbol": "default"
+    }
+  ],
+  "entities": [
+    {
+      "id": "auth",
+      "name": "Authentication",
+      "description": "Knows who a person is.",
+      "sources": [
+        {
+          "path": "api/server.js",
+          "symbol": "default"
+        }
+      ],
+      "responsibility": "Signs people in.",
+      "operations": [
+        {
+          "path": "api/login.js",
+          "symbol": "login"
+        }
+      ],
+      "access": [
+        "Anyone"
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "api#feature",
+      "relationship": "The features it is made of."
+    }
+  ]
+}

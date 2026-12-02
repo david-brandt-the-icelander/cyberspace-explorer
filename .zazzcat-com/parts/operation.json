@@ -38,6 +38,14 @@
     {
       "path": "index.html",
       "symbol": "loadBundle"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showBoard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "sendWorkEdit"
     }
   ],
   "entities": [
@@ -520,6 +528,117 @@
         "The bundle can no longer be read: the status line says why."
       ],
       "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "open-board",
+      "name": "Open the Board",
+      "description": "Shows every task by state, filtered as the address says.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "route"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showBoard"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "showBoard"
+      },
+      "action": "query",
+      "transport": "#~board, or #~board|area=…&plan=…&milestone=…&team=…&assignee=…",
+      "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
+      "result": "Four columns of tasks, ready, doing, review and blocked, in rank order.",
+      "failures": [],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "open-milestones",
+      "name": "Open the Milestones",
+      "description": "Shows the roadmap in order with its items and their tasks by state.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "route"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showMilestones"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "showMilestones"
+      },
+      "action": "query",
+      "transport": "#~milestones",
+      "authorization": "None: anyone can open the page.",
+      "result": "A card per milestone, in order.",
+      "failures": [],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "use-zeerah-service",
+      "name": "Use a zeerah service",
+      "description": "Sets where edits to work are sent.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "offerZeerah"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workSettings"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "offerZeerah"
+      },
+      "action": "command",
+      "transport": "?zeerah=<https address>, confirmed with Use it for editing on the status line; or the Editing box under the Board",
+      "authorization": "None: it is kept in this browser (localStorage) and used only for edits the reader signs.",
+      "result": "Edit and New item appear on work and on view records of a zspace read from GitHub.",
+      "failures": [
+        "The address is not https (or http on this machine): the status line says so and nothing is kept."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "edit-work",
+      "name": "Edit work",
+      "description": "Sends one change to work to the zeerah service, signed by the reader.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "openWorkPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "sendWorkEdit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workEdit"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "sendWorkEdit"
+      },
+      "action": "command",
+      "transport": "Edit on an item or task, or New item on a view record; then POST {service}/v1/repos/{owner}/{repo}/prepare { op, args } (op state, assign, release, rank, comment or add), navigator.credentials.get with the challenge and userVerification required, and POST …/commit { parent, changes, summary, signer, signature }, with credentials",
+      "authorization": "The zeerah service: the reader must be signed in there, be a contributor of the repository, and sign with a passkey it knows.",
+      "result": "A signed work commit on the default branch; the page reads the zspace again at it.",
+      "failures": [
+        "The service refuses or can't be reached: the panel says why and nothing is changed.",
+        "The prepared change is for another signer, another commit, or touches a file that is not a work document, or its challenge is not the hash of its signed text: nothing is signed.",
+        "No passkey is given: nothing is changed.",
+        "The branch moved (409): it is prepared and signed once more, then the panel reports a second conflict."
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
@@ -534,6 +653,10 @@
     {
       "ref": "worker#operation",
       "relationship": "The Worker's routes that sign-in, sign-out and a signed-in reader's reads go to."
+    },
+    {
+      "ref": ".#use-case",
+      "relationship": "What readers do through these entrypoints, edit-work among them."
     }
   ]
 }

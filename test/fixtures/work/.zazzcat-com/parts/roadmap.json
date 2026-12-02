@@ -1,0 +1,38 @@
+{
+  "kind": "roadmap",
+  "title": "When things come",
+  "entities": [
+    {
+      "id": "m1",
+      "title": "Faster sign-in",
+      "summary": "Sign-in under a second.",
+      "status": "open",
+      "target": "2027-01",
+      "goals": [
+        "Sign-in answers within a second"
+      ],
+      "items": [
+        {
+          "ref": "api#backlog/faster-login"
+        },
+        {
+          "ref": "api#backlog/quick"
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "A sturdier store",
+      "summary": "The store keeps up.",
+      "target": "2027-03",
+      "goals": [
+        "No lost sessions"
+      ],
+      "items": [
+        {
+          "ref": "api#backlog/store-cache"
+        }
+      ]
+    }
+  ]
+}

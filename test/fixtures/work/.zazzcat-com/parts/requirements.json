@@ -1,0 +1,18 @@
+{
+  "kind": "requirements",
+  "title": "What Tally must do",
+  "entities": [
+    {
+      "id": "fast",
+      "title": "Signing in is fast",
+      "summary": "A sign-in answers within a second.",
+      "statement": "A sign-in answers within one second at the 95th percentile.",
+      "priority": "must",
+      "origin": {
+        "kind": "conversation",
+        "by": "Product owner",
+        "date": "2026-12-01"
+      }
+    }
+  ]
+}

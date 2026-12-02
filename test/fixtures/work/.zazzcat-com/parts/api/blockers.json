@@ -1,0 +1,21 @@
+{
+  "kind": "blockers",
+  "title": "What stops the work",
+  "entities": [
+    {
+      "id": "session-length",
+      "title": "Session length undecided",
+      "summary": "The cache's size depends on how long a session lasts.",
+      "status": "open",
+      "blocked": [
+        {
+          "ref": "api#tasks/cache-keys"
+        }
+      ],
+      "cause": "The decision session-length is open.",
+      "unblockWhen": "session-length is decided",
+      "canUnblock": "Product owner",
+      "since": "2026-12-01T09:00:00Z"
+    }
+  ]
+}

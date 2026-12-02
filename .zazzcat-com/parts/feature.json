@@ -22,6 +22,18 @@
     {
       "path": "index.html",
       "symbol": "showWaiting"
+    },
+    {
+      "path": "index.html",
+      "symbol": "workIndex"
+    },
+    {
+      "path": "index.html",
+      "symbol": "showBoard"
+    },
+    {
+      "path": "index.html",
+      "symbol": "sendWorkEdit"
     }
   ],
   "entities": [
@@ -830,23 +842,23 @@
       "sources": [
         {
           "path": "index.html",
-          "symbol": "waitingRecords"
+          "symbol": "waitingList"
         },
         {
           "path": "index.html",
           "symbol": "showWaiting"
         }
       ],
-      "behavior": "Above the tree, Waiting counts the open decisions and blockers in the whole zspace. It opens a view with two tables: open decisions, with their area, who they wait on, what they block and their context; and blockers, with their area, who can unblock them, what they block and when they are unblocked. Each row links to its record.",
+      "behavior": "Above the tree, Waiting counts the open decisions, the open blockers and the tasks marked blocked in the whole zspace. It opens a view with tables: open decisions, with their area, who they wait on, what they block and their context; blockers, with their area, who can unblock them, what they block (a task with its state and its item) and when they are unblocked; and the tasks whose state is blocked though no open blocker names them. Each row links to its record.",
       "outcome": "Nothing an agent is waiting on stays hidden in an area nobody opens.",
       "constraints": [
         "Shown only when something is waiting.",
-        "A blocker counts until its status is resolved, done, closed, removed, unblocked or cancelled."
+        "A blocker counts until its status is resolved, done, closed, removed, unblocked or cancelled; a task counts while its state is blocked and no open blocker names it."
       ],
       "implementation": [
         {
           "path": "index.html",
-          "symbol": "waitingRecords"
+          "symbol": "waitingList"
         },
         {
           "path": "index.html",
@@ -1152,6 +1164,248 @@
         {
           "path": "index.html",
           "symbol": "bundleQuery"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "work-on-views",
+      "name": "Work on every view",
+      "description": "The work that hangs off a record, shown where the record is.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "workOn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workBadge"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workSection"
+        }
+      ],
+      "behavior": "Every record of a capability, feature, user journey, use case, operation, component, requirements or quality-requirements document shows a badge with its items, their tasks and how many are blocked, and a Work section in its card (a component's in the inspector): each item (backlog record) whose affects names the record, with its type, status and rank, its tasks through partOf as a tree (state, assignee as a user id or a team, claim, rank, comments) and the open blockers on any of them. Items anchored to a record of a document whose relatedViews name the record's document follow, folded, each marked with the document it comes through, and a dashed badge counts them when the record has none of its own. A backlog or tasks record's own card shows its tasks and blockers too.",
+      "outcome": "A reader sees what is being changed about anything they read, and who is on it, without leaving it.",
+      "constraints": [
+        "Read from the zspace alone: no service is needed.",
+        "Assignees are shown as user ids, never names; a team by its title.",
+        "A claim whose time has passed is struck through."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "workIndex"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workOn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workCount"
+        },
+        {
+          "path": "index.html",
+          "symbol": "taskTree"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workBadge"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workSection"
+        },
+        {
+          "path": "index.html",
+          "symbol": "itemHtml"
+        },
+        {
+          "path": "index.html",
+          "symbol": "taskHtml"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workOfRecord"
+        },
+        {
+          "path": "index.html",
+          "symbol": "card"
+        },
+        {
+          "path": "index.html",
+          "symbol": "recordCard"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "work-board",
+      "name": "Board",
+      "description": "Every task of the zspace by its state.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "boardColumns"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showBoard"
+        }
+      ],
+      "behavior": "Board, under Waiting in the left column, shows the tasks in four columns, ready, doing, review and blocked, each in rank order (lower first, unranked last) then by id. Each card names its item, its assignee, its claim, its rank, its comments and what blocks it. Filters narrow it by area (or one inside it), plan (with the plans in its scope), milestone, team (tasks assigned to the team or to a member of it) and assignee; they are kept in the address, #~board|area=…&team=….",
+      "outcome": "The state of the work at a glance, for the whole zspace or one slice of it.",
+      "constraints": [
+        "No sprints or iterations: work is grouped by plans and milestones only.",
+        "A task that is done is deleted, so the Board shows only open tasks."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "boardColumns"
+        },
+        {
+          "path": "index.html",
+          "symbol": "boardChoices"
+        },
+        {
+          "path": "index.html",
+          "symbol": "boardQuery"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseBoardQuery"
+        },
+        {
+          "path": "index.html",
+          "symbol": "planItems"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showBoard"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWorkLinks"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "work-milestones",
+      "name": "Milestones",
+      "description": "The roadmap in order, with how far each milestone's work has come.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "milestoneRows"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showMilestones"
+        }
+      ],
+      "behavior": "Milestones, under Board, lists the roadmap records in order, each with its target, status and goals, a bar of how many of its items' tasks are ready, doing, in review and blocked, and a table of its items with their type, status and tasks by state. An item that is no longer in the zspace is named as done, or missing.",
+      "outcome": "What comes when, and what still stands between here and there.",
+      "constraints": [
+        "Only open tasks exist to be counted: a task that is done is deleted."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "milestoneRows"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showMilestones"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "work-edits",
+      "name": "Editing work through zeerah",
+      "description": "The few changes a person may make to work from the page, each a commit they sign.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "workConfig"
+        },
+        {
+          "path": "index.html",
+          "symbol": "openWorkPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "sendWorkEdit"
+        }
+      ],
+      "behavior": "With a zeerah service configured and a zspace read from GitHub, items and tasks have Edit and view records New item. A task's state, its assignee (to me, to a team, or unassign), its rank, a comment on an item or task, and a new item anchored to the record (title, type, summary, area) are sent to the service: prepare answers the change and the challenge to sign; the page checks that the signed text is for this signer and names work documents only, and that the challenge is its SHA-256; the reader's passkey signs it; commit sends it. When the branch moved meanwhile (409) the change is prepared and signed once more. The zspace is then read again at the new commit.",
+      "outcome": "People can move work along where they read it, and every change is theirs, signed.",
+      "constraints": [
+        "Nothing else is editable.",
+        "The service never signs: the person does, with a passkey (zeerah's decision service-commit-author).",
+        "A ?zeerah= link only offers the service; the reader chooses to use it, and it is then kept in this browser.",
+        "The signer is the user id the Worker's icelander.net sign-in gives, or one the reader gives once."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "workEdit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workSummary"
+        },
+        {
+          "path": "index.html",
+          "symbol": "preparedProblem"
+        },
+        {
+          "path": "index.html",
+          "symbol": "passkeyRequest"
+        },
+        {
+          "path": "index.html",
+          "symbol": "signatureOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "commitBody"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workPost"
+        },
+        {
+          "path": "index.html",
+          "symbol": "sendWorkEdit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "openWorkPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "offerZeerah"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workSigner"
+        },
+        {
+          "path": "index.html",
+          "symbol": "reloadAfterCommit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "freshCommit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workSettings"
         }
       ],
       "evidenceStatus": "source-verified"

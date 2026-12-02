@@ -402,6 +402,14 @@
     {
       "path": "crates/cyberspace-generator/src/main.rs",
       "symbol": "Cmd"
+    },
+    {
+      "path": "index.html",
+      "symbol": "workIndex"
+    },
+    {
+      "path": "index.html",
+      "symbol": "sendWorkEdit"
     }
   ],
   "components": [
@@ -456,7 +464,7 @@
     {
       "id": "waiting-view",
       "name": "Waiting view",
-      "responsibility": "Every open decision and blocker in the zspace, as two tables linked to the records.",
+      "responsibility": "Every open decision and blocker in the zspace, and the tasks marked blocked that no blocker names, as tables linked to the records.",
       "area": "."
     },
     {
@@ -510,7 +518,7 @@
     {
       "id": "router",
       "name": "Router",
-      "responsibility": "Reads the part of the address after # and shows that area, part, view, record or the Waiting view; with ~space as its last segment, Cyberspace.",
+      "responsibility": "Reads the part of the address after # and shows that area, part, view, record, or the Waiting view, the Board or the Milestones; with ~space as its last segment, Cyberspace.",
       "area": "."
     },
     {
@@ -681,7 +689,7 @@
     {
       "id": "storage",
       "name": "Browser storage",
-      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, and Cyberspace's history and bookmarks are kept.",
+      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, Cyberspace's history and bookmarks, and the zeerah service and user id for editing are kept.",
       "external": true
     },
     {
@@ -701,6 +709,30 @@
       "name": "Bundle menu",
       "responsibility": "The bar's list of the zspaces in the bundle, with the current one marked and the hub named, the way to a repository of one's own, and a link to where the zspace comes from.",
       "area": "."
+    },
+    {
+      "id": "work",
+      "name": "Work index",
+      "responsibility": "Reads zeerah's work out of the zspace: items by anchor, tasks by parent, blockers, plans, milestones and teams; the work on a record (through relatedViews too), the Board's columns, the milestones' counts and what waits (the work-world block).",
+      "area": "."
+    },
+    {
+      "id": "work-views",
+      "name": "Board and Milestones",
+      "responsibility": "The Board, tasks by state with its filters, and the Milestones in order with their tasks by state.",
+      "area": "."
+    },
+    {
+      "id": "work-editor",
+      "name": "Work editor",
+      "responsibility": "The edit panel: prepares a change with the zeerah service, checks it, has the reader's passkey sign it and commits it.",
+      "area": "."
+    },
+    {
+      "id": "zeerah",
+      "name": "zeerah service",
+      "responsibility": "Prepares and commits signed work commits on a GitHub repository; never signs.",
+      "external": true
     }
   ],
   "relationships": [
@@ -1213,6 +1245,60 @@
       "to": "bundle-adapter",
       "kind": "depends-on",
       "description": "Lists the bundle's zspaces it holds."
+    },
+    {
+      "from": "screen",
+      "to": "work-views",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "router",
+      "to": "work-views",
+      "kind": "depends-on",
+      "description": "Shows them for #~board and #~milestones."
+    },
+    {
+      "from": "work-views",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Takes the columns and the milestones' counts."
+    },
+    {
+      "from": "written",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Shows each view record's work."
+    },
+    {
+      "from": "knowledge",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Shows each requirement's work, and an item's or task's tasks."
+    },
+    {
+      "from": "waiting-view",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Takes the open decisions, the blockers with what they hold, and the stray blocked tasks."
+    },
+    {
+      "from": "work-editor",
+      "to": "zeerah",
+      "kind": "depends-on",
+      "description": "POST prepare and commit, with the reader's cookie."
+    },
+    {
+      "from": "work-editor",
+      "to": "storage",
+      "kind": "depends-on",
+      "description": "Keeps the service's address and the reader's user id."
+    },
+    {
+      "from": "work-editor",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Asks /identity/auth/me for the signer's user id, when the Worker serves the page."
     }
   ]
 }

@@ -34,6 +34,10 @@
     {
       "path": "index.html",
       "symbol": "loadBundle"
+    },
+    {
+      "path": "index.html",
+      "symbol": "sendWorkEdit"
     }
   ],
   "entities": [
@@ -1114,7 +1118,7 @@
       "sources": [
         {
           "path": "index.html",
-          "symbol": "waitingRecords"
+          "symbol": "waitingList"
         },
         {
           "path": "index.html",
@@ -1159,11 +1163,15 @@
         {
           "id": "tables",
           "actor": "zspace-explorer",
-          "action": "Shows two tables: open decisions (their area, who it waits on, what it blocks, context) and blockers (their area, who can unblock it, what it blocks, when it is unblocked).",
+          "action": "Shows the open decisions (their area, who it waits on, what it blocks, context), the blockers (their area, who can unblock it, what it blocks, when it is unblocked) and the tasks marked blocked that no blocker names.",
           "sources": [
             {
               "path": "index.html",
               "symbol": "showWaiting"
+            },
+            {
+              "path": "index.html",
+              "symbol": "waitingList"
             }
           ],
           "participantKind": "system"
@@ -1593,6 +1601,159 @@
             {
               "path": "index.html",
               "symbol": "loadBundle"
+            }
+          ]
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "edit-work",
+      "name": "Move a task along",
+      "description": "A person changes a task's state, assignee or rank, comments, or adds an item to a view, and signs the change.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "openWorkPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "sendWorkEdit"
+        }
+      ],
+      "actor": "Reader",
+      "actorRef": ".#actor/reader",
+      "goal": "Record what is happening to the work, as themselves.",
+      "preconditions": [
+        "The zspace was read from GitHub.",
+        "A zeerah service is set for editing, and the reader is signed in to it and is a contributor of the repository with a passkey."
+      ],
+      "postconditions": [
+        "The change is a commit on the default branch, signed by the reader, and the page shows it."
+      ],
+      "flow": [
+        {
+          "id": "edit",
+          "actor": "Reader",
+          "action": "Presses Edit on a task (or an item), or New item on a view record, and chooses the change.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "openWorkPanel"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "prepare",
+          "actor": "zspace-explorer",
+          "action": "Asks the zeerah service to prepare the change, which answers the parent commit, the changed files, the signed text and its hash as the challenge.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "workPost"
+            },
+            {
+              "path": "index.html",
+              "symbol": "workEdit"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "check",
+          "actor": "zspace-explorer",
+          "action": "Checks the signed text names this signer and work documents only, and that the challenge is its SHA-256, and says what will be signed.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "preparedProblem"
+            },
+            {
+              "path": "index.html",
+              "symbol": "sendWorkEdit"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "sign",
+          "actor": "Reader",
+          "action": "Signs with their passkey.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "passkeyRequest"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
+        {
+          "id": "commit",
+          "actor": "zspace-explorer",
+          "action": "Sends the change, the signer and the signature to the service's commit.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "commitBody"
+            },
+            {
+              "path": "index.html",
+              "symbol": "signatureOf"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "reload",
+          "actor": "zspace-explorer",
+          "action": "Reads the zspace again at the new commit.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "reloadAfterCommit"
+            },
+            {
+              "path": "index.html",
+              "symbol": "freshCommit"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "commit",
+          "condition": "The branch moved since the change was prepared (409).",
+          "outcome": "The change is prepared again and the reader signs once more; a second conflict is reported.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "sendWorkEdit"
+            }
+          ]
+        },
+        {
+          "atStep": "check",
+          "condition": "The prepared change is not what this page asked to sign.",
+          "outcome": "Nothing is signed, and the panel says why.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "preparedProblem"
+            }
+          ]
+        },
+        {
+          "atStep": "sign",
+          "condition": "The reader gives no passkey.",
+          "outcome": "Nothing is changed.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "sendWorkEdit"
             }
           ]
         }

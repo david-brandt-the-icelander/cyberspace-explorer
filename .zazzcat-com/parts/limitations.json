@@ -281,14 +281,18 @@
     },
     {
       "id": "no-edit",
-      "title": "Read only",
-      "summary": "The browser can't change a zspace.",
-      "impact": "A reader who finds a mistake has to ask an agent, or edit the repository, elsewhere.",
+      "title": "Read only, but for a little work",
+      "summary": "The browser can't change a zspace, except a task's state, assignee and rank, comments, and a new item, through a zeerah service.",
+      "impact": "A reader who finds a mistake in anything else has to ask an agent, or edit the repository, elsewhere; and work can be edited only in a zspace read from GitHub, with a zeerah service and a passkey.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "README.md",
           "symbol": "How it works"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workEdit"
         }
       ]
     },

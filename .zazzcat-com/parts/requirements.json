@@ -264,7 +264,7 @@
       "sources": [
         {
           "path": "index.html",
-          "symbol": "waitingRecords"
+          "symbol": "waitingList"
         }
       ]
     },
