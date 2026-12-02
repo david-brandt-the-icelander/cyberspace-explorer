@@ -47,7 +47,7 @@
           "symbol": "local"
         }
       ],
-      "responsibility": "Turns an address into the zspace's documents, by area: finds the entry document, checks it is zspace 1, draft 6, reads the documents it holds in whichever form, with the reader's token where one is needed, and says what it could not read or skipped.",
+      "responsibility": "Turns an address into the zspace's documents, by area: finds the entry document, checks it is zspace 1, draft 6 or 7, reads the documents it holds in whichever form, with the reader's token where one is needed, and says what it could not read or skipped.",
       "operations": [
         {
           "path": "index.html",

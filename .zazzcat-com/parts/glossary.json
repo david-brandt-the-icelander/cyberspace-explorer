@@ -31,7 +31,7 @@
     {
       "id": "knowledge-file",
       "title": "Knowledge document",
-      "summary": "A document of one of the standard's twenty-five knowledge kinds (vision, backlog, decisions and the rest), shown as cards under the Knowledge tab.",
+      "summary": "A document of one of the standard's twenty-six knowledge kinds (vision, backlog, decisions and the rest), shown as cards under the Knowledge tab.",
       "notToBeConfusedWith": [
         "View"
       ],

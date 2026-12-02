@@ -1,6 +1,6 @@
 # Companion standard: reading a zspace
 
-**Draft 6.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs that show, search or query a zspace: viewers, crawlers, agents. It says what they MUST and SHOULD do; how a viewer draws is its own business.
+**Draft 7.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs that show, search or query a zspace: viewers, crawlers, agents. It says what they MUST and SHOULD do; how a viewer draws is its own business.
 
 ## What a reader needs
 

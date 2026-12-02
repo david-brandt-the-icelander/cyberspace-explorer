@@ -1,0 +1,33 @@
+{
+  "kind": "teams",
+  "title": "Example Scheduler teams",
+  "description": "Fictional example of the Example Scheduler, a made-up job scheduler; not a description of any real system.",
+  "entities": [
+    {
+      "id": "scheduler",
+      "title": "Scheduler team",
+      "summary": "Owns the scheduler as a whole and takes what no smaller team owns.",
+      "members": [
+        "u_example-lead"
+      ],
+      "owns": [
+        "."
+      ]
+    },
+    {
+      "id": "worker",
+      "title": "Worker team",
+      "summary": "Owns the worker and takes its work, an agent among its members.",
+      "members": [
+        "u_example-reviewer",
+        "u_example-agent-1"
+      ],
+      "parent": {
+        "ref": ".#teams/scheduler"
+      },
+      "owns": [
+        "src/ExampleWorker"
+      ]
+    }
+  ]
+}

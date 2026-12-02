@@ -1,6 +1,7 @@
 // The zspace standard as the crawler meets it (docs/standard): the entry document it writes, where documents are kept, and what it reads of one.
 
-export const ZSPACE = 1, DRAFT = 6;
+/** The version and draft the crawler writes, and the drafts it reads in a site's entry document. */
+export const ZSPACE = 1, DRAFT = 7, READS = [6, 7];
 /** The entry document's name at the root of a space's files, whatever it was called where it was found. */
 export const ENTRY = "zspace.json";
 /** Where a repository keeps its entry document, and where a website does. */

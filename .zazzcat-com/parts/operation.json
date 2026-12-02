@@ -71,7 +71,7 @@
         "The address is not http or https, or names no repository.",
         "The address is a website and the page is not served by the Worker, or the crawler does not explore it.",
         "The host refuses: no such repository or ref, a private repository without a token or sign-in, a token or sign-in refused, or GitHub's unauthenticated limit used up.",
-        "The place the address names has no zspace: no entry document at .zazzcat-com/zspace.json there (or at the path named), or one that cannot be read, or one of another version or draft than the page reads (zspace 1, draft 6)."
+        "The place the address names has no zspace: no entry document at .zazzcat-com/zspace.json there (or at the path named), or one that cannot be read, or one of another version or draft than the page reads (zspace 1, draft 6 or 7)."
       ],
       "evidenceStatus": "source-verified"
     },

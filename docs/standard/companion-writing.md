@@ -1,6 +1,6 @@
 # Companion standard: writing a zspace
 
-**Draft 6.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs and agents that produce a zspace, whether from `.dev` files in other folders, attributes on C# classes, a sitemap, or by reading code. The standard says what a result must look like; this says how to make a good one.
+**Draft 7.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. It is for programs and agents that produce a zspace, whether from `.dev` files in other folders, attributes on C# classes, a sitemap, or by reading code. The standard says what a result must look like; this says how to make a good one.
 
 ## 1. Put it where it is found
 
@@ -30,12 +30,13 @@
 - Give each record an `evidenceStatus`. `source-verified` only for what you checked against the system, and then with `sources`. What you merely read in prose is `documented`. What is intended is `proposed`. A record that mixes them takes the weakest.
 - Do not invent. No transitions to complete a lifecycle, no actors every system is assumed to have, no components for namespaces that do nothing. If the source does not say, leave it out: an absent document is not an empty one.
 - One owner per fact. Write a fact once, in the most specific area it belongs to, and reference it from elsewhere. A parent area never copies its children.
+- Anchor work. A backlog item `affects` the most specific view record or requirement it changes; if none exists yet, write the requirement first ([standard §8.5](zspace-metadata-standard.md#85-work)).
 - Describe, do not report. Test results, build outcomes and what is deployed now are readings; they belong to the tools that produce them.
 
 ## 5. Keep it safe
 
 - No secrets. Configuration records name a setting and say whether it is `sensitive`; they never give its value.
-- No personal details. Actors and contacts are roles and channels.
+- No personal details. Actors and contacts are roles and channels; who has a task or is in a team is a user id ([standard §8.5](zspace-metadata-standard.md#85-work)).
 - Only the entry document's directory. Never reference or require a file outside it.
 
 ## 6. Take it from other sources

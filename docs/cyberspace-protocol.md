@@ -17,7 +17,7 @@ How often the file is fetched again is set by its own HTTP caching headers (`Cac
 ```json
 {
   "zspace": 1,
-  "draft": 6,
+  "draft": 7,
   "name": "Festi hf.",
   "documents": [
     { "file": "component.json" },
@@ -35,7 +35,7 @@ How often the file is fetched again is set by its own HTTP caching headers (`Cac
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `zspace`, `draft` | yes | The format version, `1`, and the draft of it this crawler reads, `6`. A file with another draft is refused, not guessed at. |
+| `zspace`, `draft` | yes | The format version, `1`, and the draft of it, `7` (this crawler also reads `6`). A file with another draft is refused, not guessed at. |
 | `name` | yes | What to call the site, at most 200 characters. |
 | `documents` | yes | The site's documents: embedded in the file, or named by `file`, a path relative to the entry document that stays inside its directory (at most 500). A website cannot be listed, so a `directory` is refused. An empty list is allowed. |
 | `related` | no | Other addresses that belong together with this one, each by `location` (an absolute URL) and with how: `subsidiary`, `parent`, `sibling`, `partner`, `same-owner`, `service`, `source` or `other`. A `source` that is a repository on github.com or gitlab.com is added to the crawler's list and read from its git history. The others are suggested to the explorer's admin, not crawled automatically. A related zspace named by `#name` is not followed. |

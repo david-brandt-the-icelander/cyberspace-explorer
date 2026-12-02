@@ -17,7 +17,14 @@
         "kind": "conversation",
         "by": "owner",
         "date": "2026-11-19"
-      }
+      },
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "crawler#component/web",
+          "description": "Two more sources for a website."
+        }
+      ]
     },
     {
       "id": "ai-budget",
@@ -44,6 +51,18 @@
         {
           "path": "crawler/src/ai.js",
           "symbol": "runAi"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "crawler#component/ai",
+          "description": "The AI step counts its spending and stops at the budget."
+        },
+        {
+          "relation": "affects",
+          "ref": "worker#feature/admin-page",
+          "description": "/admin sets the budget and shows the spend."
         }
       ]
     }

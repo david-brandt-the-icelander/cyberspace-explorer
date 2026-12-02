@@ -767,7 +767,7 @@ const KIND_NAME = { component: "Component diagram", deployment: "Deployment diag
 const KNOWLEDGE_GROUPS = [
   ["Direction", "g-direction", [["vision", "Vision"], ["stakeholders", "Stakeholders"], ["risks", "Risks"], ["roadmap", "Roadmap"]]],
   ["Requirements", "g-requirements", [["requirements", "Requirements"], ["quality-requirements", "Quality requirements"], ["glossary", "Glossary"]]],
-  ["Work", "g-work", [["backlog", "Backlog"], ["plan", "Plan"], ["estimation", "Estimation"], ["tasks", "Tasks"], ["decisions", "Decisions"], ["blockers", "Blockers"]]],
+  ["Work", "g-work", [["backlog", "Backlog"], ["plan", "Plan"], ["estimation", "Estimation"], ["tasks", "Tasks"], ["decisions", "Decisions"], ["blockers", "Blockers"], ["teams", "Teams"]]],
   ["Structure", "folder", [["area", "Area"], ["contracts", "Contracts"]]],
   ["Verification", "g-verification", [["verification", "Verification"]]],
   ["Delivery", "package", [["pipeline", "Pipeline"], ["delivery", "Delivery"], ["versions", "Versions"]]],
@@ -1390,8 +1390,8 @@ const byFolder = new Map();
 const byPath = new Map();
 let dagre = null;
 
-/** The zspace this page reads (docs/standard): version 1, draft 6. Its entry document is found at a default place. */
-const ZSPACE = 1, ZSPACE_DRAFT = 6, ENTRY = "zspace.json", DEFAULT_ENTRY = ".zazzcat-com/zspace.json";
+/** The zspace this page reads (docs/standard): version 1, drafts 6 and 7. Its entry document is found at a default place. */
+const ZSPACE = 1, ZSPACE_DRAFTS = [6, 7], ENTRY = "zspace.json", DEFAULT_ENTRY = ".zazzcat-com/zspace.json";
 /** The key of the document with this area ("." is the root) and id: foo/x.json, or x.json at the root. */
 const docKey = (area, id) => (area && area !== "." ? area.replace(/\/$/, "") + "/" : "") + id + ".json";
 /** What a reference names: "api#decisions/one-file" is the record one-file of the document api/decisions.json. Not a reference: null. */
@@ -1432,8 +1432,8 @@ async function load(address) {
   };
   let head;
   try { head = await fetchJson(entry); } catch (e) { status(`Couldn't read ${entry} (${e.message}).`, "error", tokenOffer(e.status)); return; }
-  if (!head || head.zspace !== ZSPACE || head.draft !== ZSPACE_DRAFT) {
-    status(`${entry} is zspace ${head?.zspace ?? "?"}${head?.draft != null ? `, draft ${head.draft}` : ""}; this page reads version ${ZSPACE}, draft ${ZSPACE_DRAFT}.`, "error");
+  if (!head || head.zspace !== ZSPACE || !ZSPACE_DRAFTS.includes(head.draft)) {
+    status(`${entry} is zspace ${head?.zspace ?? "?"}${head?.draft != null ? `, draft ${head.draft}` : ""}; this page reads version ${ZSPACE}, drafts ${ZSPACE_DRAFTS.join(" and ")}.`, "error");
     return;
   }
   const here = entry.includes("/") ? entry.slice(0, entry.lastIndexOf("/") + 1) : "";

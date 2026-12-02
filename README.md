@@ -6,7 +6,7 @@ Live at <https://cyberspace-explorer.com>. For example, [retro-games](https://cy
 
 ## Using it
 
-- **Where the zspace lives.** The page reads the entry document, `.zazzcat-com/zspace.json`, at the place the address names (the root, or the folder of an address like `/tree/<ref>/<folder>`), or the entry document the address names itself (`/blob/<ref>/<path>/zspace.json`). It reads the documents the entry document holds, whether it embeds them, names files or points at a directory of them, and checks that the zspace is version 1, draft 6. A reference (`api#component`) and a link in text to a document or record open it here. A document of a kind the page does not know is skipped and named in the status line.
+- **Where the zspace lives.** The page reads the entry document, `.zazzcat-com/zspace.json`, at the place the address names (the root, or the folder of an address like `/tree/<ref>/<folder>`), or the entry document the address names itself (`/blob/<ref>/<path>/zspace.json`). It reads the documents the entry document holds, whether it embeds them, names files or points at a directory of them, and checks that the zspace is version 1, draft 6 or 7. A reference (`api#component`) and a link in text to a document or record open it here. A document of a kind the page does not know is skipped and named in the status line.
 - **The format.** What the zspace-explorer is to read is the [zspace metadata standard](docs/standard/zspace-metadata-standard.md), with its JSON Schema, companion standards and reference generators.
 
 - Open the page and give the address of a repository, or of a folder in one. After that the address field is gone: the page shows that repository until the address changes.

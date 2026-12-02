@@ -108,7 +108,7 @@ test("AI step on a website: each section read once, noAi never sent, a refusal s
   assert.deepEqual(idx.paths, ["area.json", "component.json", "deployment.json", "vorur/area.json", "zspace.json"]);
   const entry = JSON.parse(e.SPACE.objects.get(`space/${id}/files/zspace.json`));
   assert.deepEqual(entry.documents.map((d) => d.file), ["area.json", "component.json", "deployment.json", "vorur/area.json"]);
-  assert.deepEqual([entry.zspace, entry.draft, entry.name, entry.noAi], [1, 6, "Shop", ["/minar-sidur"]]);
+  assert.deepEqual([entry.zspace, entry.draft, entry.name, entry.noAi], [1, 7, "Shop", ["/minar-sidur"]]);
   assert.notEqual(validates(entry, "zspace.schema.json"), false);
   assert.equal(idx.needsAi, 0);
   assert.equal((await store.address(e.DB, id)).needs_ai, 0);

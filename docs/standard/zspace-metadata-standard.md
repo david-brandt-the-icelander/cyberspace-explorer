@@ -1,6 +1,6 @@
 # The zspace metadata standard
 
-**Version 1, under development (draft 6).** Published at <https://zazzcat.com/pearls/zspace-metadata-standard.md>. This standard says what a zspace is and exactly what its files contain. It does not describe any program. It is the layout we recommend.
+**Version 1, under development (draft 7).** Published at <https://zazzcat.com/pearls/zspace-metadata-standard.md>. This standard says what a zspace is and exactly what its files contain. It does not describe any program. It is the layout we recommend.
 
 A **zspace** is a description of a system: its parts, how they connect, what it does for whom, and what is known about it (decisions, risks, requirements, runbooks and so on). It is written as JSON, usually by tools and agents, and read by viewers such as the **zspace-explorer**. *Cyberspace* is a particular way the zspace-explorer can render a zspace, in 3D; it is a rendering, not part of this standard.
 
@@ -21,9 +21,9 @@ The words MUST, SHOULD and MAY are used as in RFC 2119. The JSON Schema in this 
 
 ```json
 {
-  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/7/zspace.schema.json",
   "zspace": 1,
-  "draft": 6,
+  "draft": 7,
   "name": "Crumb",
   "documents": [
     { "kind": "vision",    "area": ".",   "title": "Why Crumb exists", "entities": [ … ] },
@@ -84,9 +84,9 @@ A zspace is complete in itself.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `$schema` | no | `https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json` |
+| `$schema` | no | `https://zazzcat.com/pearls/zspace/1/draft/7/zspace.schema.json` |
 | `zspace` | **yes** | The format version: `1` |
-| `draft` | **yes**, while version 1 is under development | The draft this document follows: `6` (§11) |
+| `draft` | **yes**, while version 1 is under development | The draft this document follows: `7` (§11) |
 | `name` | **yes** | What to call the system, at most 200 characters |
 | `description` | no | One sentence |
 | `documents` | **yes** | The content: a list of documents, or a directory of them (§4) |
@@ -186,7 +186,7 @@ Some text is Markdown: every `details`, and the `description`, `goals`, `reach` 
 A zspace has two families of documents.
 
 - **Views** describe the system itself: how it is built and what it does. Each is derived from the system, and says where (its `sources`, §10). There are ten.
-- **Knowledge** records what surrounds the system: why it exists, what is wanted, what was decided, how it is run. There are twenty-five kinds.
+- **Knowledge** records what surrounds the system: why it exists, what is wanted, what was decided, how it is run. There are twenty-six kinds.
 
 Nothing is more important than the others. An actor, a use case, a journey and a decision are all documents of an area. Start from what you want to say:
 
@@ -215,6 +215,7 @@ Nothing is more important than the others. An actor, a use case, a journey and a
 | Work in progress | `tasks` | knowledge |
 | A choice taken, or waiting on someone | `decisions` | knowledge |
 | Work that is stopped, and by what | `blockers` | knowledge |
+| Who takes the work, and what they own | `teams` | knowledge |
 | What an area is for, and where its edges are | `area` | knowledge |
 | A promise made to something outside | `contracts` | knowledge |
 | How a behaviour is checked | `verification` | knowledge |
@@ -394,12 +395,13 @@ A record is written once, in the most specific area it belongs to, and referred 
 
 | Kind | What it holds | Use it when | Not for |
 | --- | --- | --- | --- |
-| `backlog` | Work somebody wants done: features, defects, debt | Work is wanted and not yet done. Delete the item when a view describes the result as true | Work being done (`tasks`); a choice to make (`decisions`) |
+| `backlog` | Work somebody wants done (an **item**): a feature, defect, debt, chore, spike or enabler, anchored to what it changes (§8.5) | Work is wanted and not yet done. Delete the item when a view describes the result as true | Work being done (`tasks`); a choice to make (`decisions`) |
 | `plan` | A chosen way to deliver some backlog items: goal, scope, approach, steps | Somebody has decided how | Whether to do it (`decisions`) |
 | `estimation` | How much something takes: a range, a unit, the assumptions | A number was asked for | Dates and milestones (`roadmap`) |
-| `tasks` | Work in progress: who has it, its state, what it waits for | The work has started | Wanted work (`backlog`) |
+| `tasks` | Work in progress (a **task**): the item it is part of, its state, who has it and until when, what it waits for | The work has started | Wanted work (`backlog`) |
 | `decisions` | Choices taken, and choices waiting on someone: context, options and their consequences, the choice and why | A choice has to be made or has been. An `open` one is waiting and shows on a waiting list | Work that is stopped (`blockers`) |
 | `blockers` | What is stopped, by what, what would unblock it, and who can | Work cannot go on | Something that may go wrong (`risks`) |
+| `teams` | Groups that own areas and take work: their members, by user id, the team each is part of, the areas each owns | Work is assigned to a group, or areas have owners who take work. Usually in the root area | People who care but take no work (`stakeholders`); outside users (`actor`) |
 
 **Structure**
 
@@ -425,7 +427,7 @@ A record is written once, in the most specific area it belongs to, and referred 
 
 ### 8.3 The fields of each kind
 
-Required fields are those beyond `id`, `title`, `summary`. The schema fixes each field's type; the few that are not text are `estimation`'s numbers, `configuration.sensitive` (true or false) and `plan.steps` (`{ id, title, status }`).
+Required fields are those beyond `id`, `title`, `summary`. The schema fixes each field's type; the few that are not text are `estimation`'s numbers, `configuration.sensitive` (true or false), `plan.steps` (`{ id, title, status }`) and the work fields of §8.5 (`rank`, `comments`, `assignee`, `partOf`, `members`, `parent`, `owns`).
 
 | Kind | Required | Also |
 | --- | --- | --- |
@@ -436,12 +438,13 @@ Required fields are those beyond `id`, `title`, `summary`. The schema fixes each
 | `requirements` | `statement` | `rationale` `acceptanceCriteria` `priority` `realizedBy` |
 | `quality-requirements` | `quality` `requirement` `measuredBy` | `met` |
 | `glossary` | | `aliases` `notToBeConfusedWith` |
-| `backlog` | `type` `origin` | `priority` `acceptanceCriteria` `expected` `observed` `reproduction` `compromise` `cost` |
+| `backlog` | `type` `origin`, and an anchor (§8.5) | `priority` `rank` `acceptanceCriteria` `expected` `observed` `reproduction` `compromise` `cost` `comments` |
 | `plan` | `goal` | `scope` (references) `approach` `steps` `outOfScope` |
 | `estimation` | `subject` (a reference) `unit` `likely` | `low` `high` `confidence` `method` `assumptions` `estimatedBy` `date` |
-| `tasks` | `state` | `assignee` `partOf` `dependsOn` `branch` `pullRequest` |
+| `tasks` | `state` `partOf` | `assignee` `claimedUntil` `rank` `dependsOn` `branch` `pullRequest` `comments` |
 | `decisions` | `status` `context` | `options` `decision` `rationale` `decidedBy` `decidedOn` `waitingOn` `blocks` |
 | `blockers` | `blocked` `unblockWhen` | `cause` `canUnblock` `since` |
+| `teams` | `members` | `parent` `owns` |
 | `area` | `purpose` | `boundaries` |
 | `contracts` | `contractType` | `consumers` `guarantees` `compatibility` `definition` |
 | `verification` | `criteria` `checks` | `subject` |
@@ -459,9 +462,22 @@ Required fields are those beyond `id`, `title`, `summary`. The schema fixes each
 
 - A **decision** with `status` `open` is waiting on someone: `waitingOn` says whom and `blocks` what. Other usual statuses: `accepted`, `rejected`, `superseded`.
 - A **blocker** has `status` `open` until it is `resolved`.
-- A **backlog** item is deleted once a view describes the work as true. A decision, plan, task or blocker that is done is deleted as well; the history is the source's, not the zspace's.
-- Configuration names its secrets and never gives their values. Contacts are roles and channels, never people.
+- A **backlog** item is deleted once a view describes the work as true. A decision, plan, task or blocker that is done is deleted as well (a task with its item, if the item is finished); the history is the source's, not the zspace's.
+- Configuration names its secrets and never gives their values. Contacts are roles and channels, never people. No document holds a person's name, address or contact details; where work must say who, it gives a user id (§8.5), which is not a personal detail.
 - Knowledge describes what can be observed, built, checked or deployed. Measurements, test results and what is deployed right now belong to the tools that produce them.
+
+### 8.5 Work
+
+The **work kinds** are `backlog`, `tasks`, `plan`, `roadmap`, `blockers` and `teams`; a **work document** is a document of a work kind kept in a file of its own in the directory form. They are what a work tracker reads and writes (zeerah, for zazz), so they say exactly who and what.
+
+- **The anchor rule.** Every `backlog` record has at least one `relationships` entry with `relation` `affects` whose `ref` names a record (an entity, a component or a requirement) in a document of kind `capability`, `feature`, `user-journey`, `use-case`, `operation`, `component`, `requirements` or `quality-requirements`: its **anchor**, what the item changes. Name the most specific; the rest follow from the views' `relatedViews`. An item without one is an error, found by the validator rather than the schema. An idea that has no view to change yet is written as a requirement first.
+- An item's `type` is one of `feature`, `defect`, `debt`, `chore`, `spike`, `enabler`. Its usual statuses are `open` and `ready`; an item that is done is deleted.
+- A task's `state` is one of `ready`, `doing`, `review`, `blocked`; a task that is done is deleted. Its `partOf` is `{ "ref": "<record>" }` naming the `backlog` record it is part of, or another `tasks` record, of which it is a subtask. `branch`, `pullRequest` and `dependsOn` (ids of tasks in the same document) say where the work is.
+- An **assignee** is `{ "kind": "person" | "agent", "id": "<user id>" }`, or `{ "kind": "team", "ref": "<a teams record>" }`. `claimedUntil` is when the assignee's claim lapses, in UTC: `YYYY-MM-DDTHH:MM:SSZ`.
+- A `teams` record has `members` (user ids, possibly none), `parent` (`{ "ref": "<another teams record>" }`) and `owns` (area ids).
+- A **user id** is an opaque identifier issued by an identity service (zeedentity, for zazz): 1 to 128 letters, digits, `.`, `_`, `:` and `-`. It is not a personal detail: it is what may appear where §8.4 forbids names, addresses and contact details.
+- `comments`, on `backlog` and `tasks` records, is a list of `{ "by": "<user id>", "at": "<UTC time>", "text": "<Markdown>" }`, oldest first. `rank`, on both, is a number: lower comes first among its siblings.
+- A **time box** (a sprint, an iteration, a cycle) is not a kind. Work is grouped by `plan` and placed in time by `roadmap`, and moves by its state.
 
 ---
 
@@ -490,7 +506,7 @@ Sources are a promise to people: a reviewer can go to the cited place and check.
 
 ## 11. Versions and drafts
 
-The format version is the entry document's `zspace`: `1`. **Version 1 is under development**, so it may still change. While it does, the entry document also says which draft of it the document follows: `"draft": 6`, the current one.
+The format version is the entry document's `zspace`: `1`. **Version 1 is under development**, so it may still change. While it does, the entry document also says which draft of it the document follows: `"draft": 7`, the current one. Draft 7 added the work rules (§8.5): the `teams` kind, item types and the anchor rule, task states, `partOf`, assignees by user id, claims, comments and rank.
 
 - A draft may change in any way, without notice. Nothing in it is promised.
 - Each draft has its own schema, at `https://zazzcat.com/pearls/zspace/1/draft/<n>/`. A document is valid for the draft it names and for no other.

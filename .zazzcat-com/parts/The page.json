@@ -131,7 +131,7 @@
     {
       "from": "reading",
       "to": "empty",
-      "trigger": "the entry document is not zspace 1, draft 6"
+      "trigger": "the entry document is not zspace 1, draft 6 or 7"
     },
     {
       "from": "reading",
