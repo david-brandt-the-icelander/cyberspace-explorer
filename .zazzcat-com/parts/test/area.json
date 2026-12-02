@@ -49,6 +49,9 @@
         },
         {
           "path": "test/bundle.test.js"
+        },
+        {
+          "path": "test/signin.test.js"
         }
       ]
     }

@@ -1124,6 +1124,10 @@ const auth = (r) => { if (viaService(r) || r.host === bundled) return {}; const 
 /** { base, user } when a server answers; user is { login, avatar } once signed in. Null without a server. */
 let service = null;
 const viaService = (r) => !!service?.user && r?.host === github;
+/* signin-world:start */
+/** What the page says about the `signin` value the Worker puts beside the address when a sign-in comes back unfinished; "" for anything else. */
+const signInNotice = (v) => (v === "denied" ? "GitHub sign-in was cancelled." : v ? "GitHub sign-in didn't work. Try again." : "");
+/* signin-world:end */
 /** The sign-in on the server, back to this page; private adds access to the reader's private repositories. */
 function signInUrl(priv = false) {
   const q = new URLSearchParams(location.search); q.delete("signin");
@@ -8213,8 +8217,7 @@ function showLanding() {
     location.search = q;
   });
   $("repo-url").focus();
-  const failed = query.get("signin");
-  showSignIn(failed ? (failed === "denied" ? "GitHub sign-in was cancelled." : "GitHub sign-in didn't work. Try again.") : "");
+  showSignIn(signInNotice(query.get("signin")));
   const t = service?.user ? "service" : githubToken();
   if (t) loadMyRepos(t).then(() => { showSignIn(); setupCombo(); }).catch((e) => { me = null; showSignIn(e.message); });
 }
@@ -8225,7 +8228,10 @@ if (bundleParam && address) {
 } else if (bundleParam) {
   void loadBundle(bundleParam, query.get("space"));
 } else if (address) {
-  void load(address);
+  // A sign-in started while this repository was shown comes back with `signin=` beside the address: say so once, ahead of what the loader says.
+  const missed = signInNotice(query.get("signin"));
+  if (missed) { const q = new URLSearchParams(location.search); q.delete("signin"); history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`); }
+  void load(address).then(() => { if (missed) status(`${missed} ${$("status").textContent}`.trim(), "error"); });
 } else {
   showLanding();
 }
