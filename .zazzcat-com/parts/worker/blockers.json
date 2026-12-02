@@ -5,10 +5,10 @@
     {
       "id": "explorer-admin-role",
       "title": "The login service has no role explorer:admin yet",
-      "summary": "/admin is for readers signed in to icelander.net who hold the role explorer:admin (decision admin-door); the login service doesn't define that role yet, so nobody gets in, not even the owner.",
+      "summary": "/admin is for readers signed in to icelander.net who hold the role explorer:admin or are admins of the tenant ADMIN_TENANT names (decisions admin-door and admin-tenant-key); the login service doesn't define the role yet and ADMIN_TENANT is not set, so nobody gets in, not even the owner.",
       "status": "open",
       "cause": "Roles are defined in icelander.net's login service (ROLES in accounts/src/config.js), in another repository, and a change to its sign-in is the owner's to approve.",
-      "unblockWhen": "icelander.net's ROLES has \"explorer:admin\" and its accounts Worker is deployed with the app explorer; the owners then hold the role, and anyone else is granted it on the login service's admin page.",
+      "unblockWhen": "Either icelander.net's ROLES has \"explorer:admin\" and its accounts Worker is deployed with the app explorer, or the owner sets ADMIN_TENANT to the explorer's tenant id and the login service reports tenants to the app explorer.",
       "canUnblock": "owner",
       "since": "2026-11-21",
       "blocked": [
@@ -29,6 +29,10 @@
         {
           "path": "crawler/README.md",
           "symbol": "Setting it up once (the owner)"
+        },
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
         }
       ],
       "details": "That the Worker asks for `explorer:admin` is checked against `worker/space.js`; that icelander.net's login service doesn't define it yet is what `crawler/README.md` says, and can't be checked from this repository."

@@ -87,9 +87,11 @@
       <label for="s-stale">Stale after (minutes)<input class="n" id="s-stale" name="default_max_stale_minutes" type="number" min="1" required></label>
       <label for="s-pages">Pages per run<input class="n" id="s-pages" name="pages_per_scan" type="number" min="1" max="500" required></label>
       <label for="s-ai">AI step<select id="s-ai" name="ai_enabled"><option value="1">On</option><option value="0">Off</option></select></label>
+      <label for="s-budget">AI tokens a month (0: no limit)<input class="n" id="s-budget" name="ai_budget_tokens" type="number" min="0" step="1000" required></label>
       <button class="primary" type="submit">Save defaults</button>
     </form>
     <div class="note" id="settings-note" role="status"></div>
+    <div class="note" id="ai-month" role="status"></div>
   </section>
 
   <section aria-labelledby="add-title">
@@ -135,7 +137,10 @@ function draw() {
   $("who").textContent = `Signed in as ${state.user.email || state.user.name}`;
   const s = state.settings;
   $("s-interval").value = s.default_interval_minutes; $("s-stale").value = s.default_max_stale_minutes;
-  $("s-pages").value = s.pages_per_scan; $("s-ai").value = s.ai_enabled;
+  $("s-pages").value = s.pages_per_scan; $("s-ai").value = s.ai_enabled; $("s-budget").value = s.ai_budget_tokens ?? 0;
+  const ai = state.ai, spent = ai.budget > 0 && ai.used >= ai.budget, n = (v) => Number(v).toLocaleString();
+  $("ai-month").textContent = `AI step, ${ai.month}: ${n(ai.used)} tokens used${ai.budget > 0 ? ` of ${n(ai.budget)} (${Math.min(100, Math.round(ai.used / ai.budget * 100))}%)${spent ? ". The budget is spent: scans go on, and readings wait for the next month." : ""}` : "; no budget is set"}.`;
+  $("ai-month").classList.toggle("error", spent);
   $("a-interval").placeholder = s.default_interval_minutes; $("a-stale").placeholder = s.default_max_stale_minutes;
   const rows = [...state.addresses].sort((a, b) => (b.enabled - a.enabled) || String(a.label ?? a.url).localeCompare(String(b.label ?? b.url)));
   $("rows").innerHTML = rows.length ? rows.map((a) => {

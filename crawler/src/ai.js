@@ -1,7 +1,7 @@
 // The AI step: Claude reads what a scan collected and classifies it, and views.js turns that into the zspace documents the explorer draws.
 // Only what changed since the last reading is sent again; sections a site marked noAi are never sent.
 
-import { getJson, putJson } from "./store.js";
+import { getJson, putJson, settings, aiSpent, addAiUsed, tokensOf } from "./store.js";
 import { siteViews, repoViews } from "./views.js";
 import { noAi } from "./wellknown.js";
 import { ENTRY, entryOf } from "./zspace.js";
@@ -85,9 +85,9 @@ export async function claudeAsker(env) {
           output_config: { effort: "low", format: jsonSchemaOutputFormat(schema) },
         });
         // Claude Haiku has no server-side fallback: a declined or cut-off answer is recorded and the item skipped.
-        if (res.stop_reason === "refusal") return { declined: true, reason: `refused (${res.stop_details?.category ?? "no category"})` };
-        if (res.stop_reason === "max_tokens") return { declined: true, reason: "the answer was cut off" };
-        if (!res.parsed_output) return { declined: true, reason: "the answer did not match the schema" };
+        if (res.stop_reason === "refusal") return { declined: true, reason: `refused (${res.stop_details?.category ?? "no category"})`, usage: res.usage };
+        if (res.stop_reason === "max_tokens") return { declined: true, reason: "the answer was cut off", usage: res.usage };
+        if (!res.parsed_output) return { declined: true, reason: "the answer did not match the schema", usage: res.usage };
         return { data: res.parsed_output, usage: res.usage };
       } catch (e) {
         if (e instanceof Anthropic.RateLimitError || e instanceof Anthropic.InternalServerError || e instanceof Anthropic.APIConnectionError) throw e;
@@ -127,7 +127,16 @@ export async function runAi(env, id, { asker } = {}) {
   const index = await getJson(env.SPACE, prefix + "index.json");
   if (!index || index.source !== "inferred") return { id, skipped: "nothing to infer" };
   asker ??= await claudeAsker(env);
-  const out = { id, asked: 0, reused: 0, declined: 0 };
+  const out = { id, asked: 0, reused: 0, declined: 0, waiting: 0 };
+  // The month's budget (set in /admin): every answer's tokens are added up, and once they reach it nothing more is asked until the next month.
+  // What was not asked stays waiting: the address keeps needing the AI step, and a reading made before is kept as it was.
+  const limits = await settings(env.DB);
+  const ask = async (request) => {
+    if (await aiSpent(env.DB, limits)) return { waiting: true };
+    const r = await asker.ask(request);
+    await addAiUsed(env.DB, tokensOf(r.usage));
+    return r;
+  };
   let files;
   if (index.kind === "web") {
     const site = await getJson(env.SPACE, prefix + "raw/site.json");
@@ -147,7 +156,8 @@ export async function runAi(env, id, { asker } = {}) {
       const hash = await sha(JSON.stringify({ ...input, today: undefined }));
       const before = await getJson(env.SPACE, keep);
       if (before?.hash === hash && before.data) { classes[name] = before.data; out.reused++; continue; }
-      const r = await asker.ask({ system: SECTION_SYSTEM, user: JSON.stringify(input), schema: SECTION_SCHEMA, maxTokens: 4000 });
+      const r = await ask({ system: SECTION_SYSTEM, user: JSON.stringify(input), schema: SECTION_SCHEMA, maxTokens: 4000 });
+      if (r.waiting) { out.waiting++; if (before?.data) classes[name] = before.data; continue; }
       out.asked++;
       if (r.declined) { out.declined++; classes[name] = { declined: r.reason }; continue; }
       const data = tidy(r.data, sp.length);
@@ -165,7 +175,8 @@ export async function runAi(env, id, { asker } = {}) {
     let data = before?.hash === hash ? before.data : null;
     if (data) out.reused++;
     else {
-      const r = await asker.ask({ system: REPO_SYSTEM, user: JSON.stringify(input), schema: REPO_SCHEMA, maxTokens: 8000 });
+      const r = await ask({ system: REPO_SYSTEM, user: JSON.stringify(input), schema: REPO_SCHEMA, maxTokens: 8000 });
+      if (r.waiting) return { ...out, waiting: 1, skipped: "AI budget spent" };
       out.asked++;
       if (r.declined) { out.declined++; return { ...out, failed: r.reason }; }
       data = r.data;
@@ -178,8 +189,8 @@ export async function runAi(env, id, { asker } = {}) {
   const written = { [ENTRY]: entry, ...files };
   for (const p of index.paths ?? []) if (!(p in written)) await env.SPACE.delete(`${prefix}files/${p}`);
   for (const [p, doc] of Object.entries(written)) await putJson(env.SPACE, `${prefix}files/${p}`, doc);
-  await putJson(env.SPACE, prefix + "index.json", { ...index, paths: Object.keys(written).sort(), needsAi: 0, aiAt: new Date().toISOString(), aiModel: asker.model ?? null });
-  await env.DB.prepare("UPDATE scans SET needs_ai = 0 WHERE address_id = ?").bind(id).run();
+  await putJson(env.SPACE, prefix + "index.json", { ...index, paths: Object.keys(written).sort(), needsAi: out.waiting ? 1 : 0, aiAt: new Date().toISOString(), aiModel: asker.model ?? null });
+  if (!out.waiting) await env.DB.prepare("UPDATE scans SET needs_ai = 0 WHERE address_id = ?").bind(id).run();
   return { ...out, files: Object.keys(written).length };
 }
 

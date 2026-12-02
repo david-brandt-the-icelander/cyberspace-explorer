@@ -13,6 +13,37 @@ export async function settings(db) {
 export const setSetting = (db, key, value) =>
   db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(key, String(value)).run();
 
+// The AI step's spending. A budget of tokens for a calendar month (UTC) is set in /admin (ai_budget_tokens, 0 or unset for none);
+// what the readings used is added up in ai_used_YYYY-MM of the same table, so a new month starts again at nothing.
+
+/** The month a time falls in, as YYYY-MM (UTC). */
+export const monthOf = (at = new Date()) => at.toISOString().slice(0, 7);
+
+/** The month's budget in tokens, from the settings object; 0 when there is none. */
+export const aiBudget = (settingsMap) => Math.max(0, Math.floor(Number(settingsMap?.ai_budget_tokens ?? 0)) || 0);
+
+/** The tokens the AI step has used this month. */
+export async function aiUsed(db, at = new Date()) {
+  const row = await db.prepare("SELECT value FROM settings WHERE key = ?").bind(`ai_used_${monthOf(at)}`).first();
+  return Math.max(0, Math.floor(Number(row?.value ?? 0)) || 0);
+}
+
+/** Adds tokens to this month's use (one statement, so two runs never lose each other's count). */
+export function addAiUsed(db, tokens, at = new Date()) {
+  const n = Math.max(0, Math.floor(Number(tokens)) || 0);
+  if (!n) return Promise.resolve();
+  return db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT)").bind(`ai_used_${monthOf(at)}`, String(n), n).run();
+}
+
+/** Whether this month's budget is spent: there is one, and the use has reached it. */
+export async function aiSpent(db, settingsMap, at = new Date()) {
+  const budget = aiBudget(settingsMap);
+  return budget > 0 && (await aiUsed(db, at)) >= budget;
+}
+
+/** The tokens one answer used: input, cached input and output together. */
+export const tokensOf = (usage) => ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"].reduce((n, k) => n + (Number(usage?.[k]) || 0), 0);
+
 /** One address with its scan state, or null. */
 export const address = (db, id) =>
   db.prepare("SELECT a.*, s.status, s.finished_at, s.next_due_at, s.source, s.head, s.error, s.needs_ai, s.queued_at, s.started_at FROM addresses a LEFT JOIN scans s ON s.address_id = a.id WHERE a.id = ?").bind(id).first();

@@ -227,7 +227,7 @@
         }
       ],
       "criteria": [
-        "Only the role explorer:admin is an admin; a GitHub session never is, and without the login service nobody gets in.",
+        "Only the role explorer:admin, or an admin or owner of the tenant ADMIN_TENANT names, is an admin; a GitHub session never is, and without the login service nobody gets in.",
         "/admin sends the signed-out to sign in, refuses users without the role and serves the page, unframeable, to an admin.",
         "The admin API needs the sign-in and the role, takes changes only from its own origin, and answers 503 without the crawler's bindings.",
         "Adding, refusing a duplicate, changing, rescanning, stopping and removing an address work as the contract says, and removing deletes its files.",
@@ -242,6 +242,18 @@
           "type": "automated",
           "path": "test/space-api.test.js",
           "symbol": "admins: the login service's role explorer:admin, nothing else",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "admins: a member of the tenant the Worker names is an admin too, and only if it names one",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "/admin: the tenant's admin gets in through the Worker's ADMIN_TENANT, and nobody new without it",
           "command": "npm test"
         },
         {
@@ -296,6 +308,12 @@
           "type": "automated",
           "path": "test/space-api.test.js",
           "symbol": "/crawler: the protocol as a page; markdown escapes everything first",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "test/space-api.test.js",
+          "symbol": "admin API: the AI budget is a setting, and the state says what the month has used",
           "command": "npm test"
         }
       ],

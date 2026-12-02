@@ -1679,23 +1679,16 @@
       "id": "cancelled-sign-in-with-address",
       "title": "Should a cancelled GitHub sign-in be reported when an address is open?",
       "summary": "A sign-in started while a repository is shown comes back with `signin=denied` or `signin=failed` beside `?url=`, and the page says nothing: it reads `signin` only on the landing page.",
-      "status": "open",
+      "status": "accepted",
       "context": "`worker/app.js` `callback` sends a cancelled sign-in back to the page it left with `signin=denied`; the page's last block, which runs only without `?url=`, turns `signin` into a message in `showSignIn`. With an address open, the parameter is ignored, and the reader sees the page as it was.",
       "options": [
         {
           "title": "Say it in the status line",
-          "consequences": "A small change to the page; a cancelled or failed sign-in is never silent."
+          "consequences": "A small change to the page; a cancelled or failed sign-in is never silent. Chosen."
         },
         {
           "title": "Leave it",
           "consequences": "The reader sees that nothing changed, and can try again."
-        }
-      ],
-      "waitingOn": "The owner",
-      "blocks": [
-        {
-          "ref": ".#use-case/sign-in-with-github",
-          "description": "Whether the use case gains an alternative for a cancelled sign-in with an address open."
         }
       ],
       "origin": {
@@ -1712,9 +1705,16 @@
         },
         {
           "path": "index.html",
-          "symbol": "showSignIn"
+          "symbol": "signInNotice"
+        },
+        {
+          "path": "test/signin.test.js"
         }
-      ]
+      ],
+      "decision": "The status line says it: with a repository shown, a sign-in that comes back with `signin=denied` or `signin=failed` beside `?url=` puts GitHub's sentence (\"GitHub sign-in was cancelled.\" or \"GitHub sign-in didn't work. Try again.\") ahead of what the loader says, in the error colour, and the page drops `signin` from its address so a reload does not say it again.",
+      "rationale": "The smallest of the two options: one sentence, no new element, and a cancelled or failed sign-in is never silent.",
+      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedOn": "2026-12-02"
     },
     {
       "id": "folder-or-area",

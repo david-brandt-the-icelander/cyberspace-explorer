@@ -14,6 +14,7 @@
   // https://cyberspace-explorer.com/identity/auth/callback registered in its APPS. No secret is needed for it.
   // /admin needs that sign-in and its role explorer:admin, which the owners hold (worker/space.js), whatever
   // REQUIRE_SIGN_IN says.
+  // The owner may also set the var ADMIN_TENANT to the explorer's tenant id (t-…): its admins open /admin too.
   "services": [{ "binding": "ACCOUNTS", "service": "accounts", "entrypoint": "Internal" }],
   "vars": {
     // The GitHub OAuth App's registered callback is ${PUBLIC_ORIGIN}/auth/github/callback (unchanged: it only reads repositories).

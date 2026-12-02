@@ -95,8 +95,11 @@ export function siteViews({ site, classes, pages, label, front }) {
     entities: [{
       id: "site", title: name, summary: (read("")?.summary_en || site.front?.description || `The website at ${site.origin}.`).slice(0, 300),
       purpose: `What ${name} offers its visitors, as read from its public pages.`,
-      details: `Read by the crawler on ${site.observedAt?.slice(0, 10)}: ${Object.keys(site.sections).length} sections, ${site.sitemap?.urls ?? 0} URLs in its sitemaps. Sections by zone: ${families.map((f) => `${FAMILY_NAMES[f].toLowerCase()} ${mix[f]}`).join(", ") || "none read"}.`,
-      evidenceStatus: "documented", [x("zones")]: mix, [x("registered")]: site.rdap?.registered ?? undefined, [x("registrant")]: site.rdap?.registrant ?? undefined,
+      details: `Read by the crawler on ${site.observedAt?.slice(0, 10)}: ${Object.keys(site.sections).length} sections, ${site.sitemap?.urls ?? 0} URLs in its sitemaps. Sections by zone: ${families.map((f) => `${FAMILY_NAMES[f].toLowerCase()} ${mix[f]}`).join(", ") || "none read"}.`
+        + (site.archive ? ` The site keeps the crawler out, so its sections are those Common Crawl's ${site.archive.crawl} saw (${site.archive.urls} pages), read from their addresses alone.` : "")
+        + (site.ct?.total ? ` Certificate Transparency knows ${site.ct.total} hostnames under its domain.` : ""),
+      evidenceStatus: "documented", [x("zones")]: mix, [x("registered")]: site.rdap?.registered ?? undefined,
+      [x("hostnames")]: site.ct?.hosts?.length ? site.ct.hosts.slice(0, 50) : undefined, [x("archive")]: site.archive ? { crawl: site.archive.crawl, at: site.archive.at, urls: site.archive.urls } : undefined, [x("registrant")]: site.rdap?.registrant ?? undefined,
       sources: [source],
     }],
   });
@@ -108,7 +111,7 @@ export function siteViews({ site, classes, pages, label, front }) {
         id: slug(n), title: c.name_en || "/" + n, summary: c.summary_en || `The section /${n}.`, purpose: c.summary_en || `The section /${n}.`,
         evidenceStatus: "documented", [x("confidence")]: c.confidence, [x("evidence")]: c.evidence,
         [x("function")]: c.function, [x("family")]: c.family, [x("audience")]: c.audience, [x("interaction")]: c.interaction, [x("dataSensitivity")]: c.data_sensitivity, [x("lifecycle")]: c.lifecycle, [x("topics")]: c.topics,
-        [x("urls")]: site.sections[n].urls ?? 0, [x("newestLastModified")]: site.sections[n].newest ?? undefined,
+        [x("urls")]: site.sections[n].urls ?? 0, [x("newestLastModified")]: site.sections[n].newest ?? undefined, [x("archivedFrom")]: site.sections[n].archived ?? undefined,
         sources: (site.sections[n].samples ?? []).slice(0, 3).map((p) => ({ path: p, symbol: c.name_en || n })),
       }],
     });

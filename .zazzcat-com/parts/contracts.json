@@ -197,7 +197,7 @@
         "bundle is 1; zspaces lists at least one zspace, each with a unique id (letters, digits, . _ -), an entry document among its paths and the list of its files; default, when given, is one of the ids.",
         "Every path is relative to the manifest, uses /, and stays below it: no leading /, no \\\\, no :, no empty, . or .. segment.",
         "source, when given, is the repository or site a zspace describes, and is only ever turned into links; nothing is read from it.",
-        "docComments, when given, is a file { path: { symbol: comment lines } } of the XML doc comments of the symbols the zspace's documents cite, extracted when the bundle was made.",
+        "docComments, when given, is a file { path: { symbol: comment lines } } of the doc comments (XML, JSDoc, Rust, Python) of the symbols the zspace's documents cite, extracted when the bundle was made.",
         "A viewer reads no file the manifest does not list, apart from docComments."
       ],
       "compatibility": "A new version of the manifest is a new bundle number; a viewer refuses a bundle of a version it does not read.",

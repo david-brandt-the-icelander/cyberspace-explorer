@@ -1,0 +1,12 @@
+[
+  { "file": "sample.js", "symbol": "signInUrl", "lines": "Signs in.\n\nGoes to the server, then back.\n@param {string} back where to return\n@param priv - include private\n@returns {string} the URL\n@throws {Error} when there is no server" },
+  { "file": "sample.js", "symbol": "x", "lines": "One line." },
+  { "file": "sample.js", "symbol": "y", "lines": null },
+  { "file": "sample.js", "symbol": "plain", "lines": null },
+  { "file": "sample.rs", "symbol": "read", "lines": "Reads a zspace.\n\nLonger `text` with [a link](http://x).\n\n# Errors\nWhen the file is missing." },
+  { "file": "sample.rs", "symbol": "undocumented", "lines": null },
+  { "file": "sample.py", "symbol": "Order.place(self, n)", "lines": "Places an order.\n\nLonger text.\n\n:param n: how many\n:returns: nothing\n:raises ValueError: when n < 1" },
+  { "file": "sample.py", "symbol": "one", "lines": "One line." },
+  { "file": "sample.py", "symbol": "none", "lines": null },
+  { "file": "sample.txt", "symbol": "none", "lines": null }
+]

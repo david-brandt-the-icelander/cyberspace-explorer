@@ -7,8 +7,10 @@ cutover.
 
 The repository has three pipelines, so each step is a folder `.zazzle/zizd/PIPELINE/STEP/` with a `Dockerfile` and a
 `run.sh`. The one exception is `.zazzle/zizd/test/`, which the `site` and `crawler` pipelines share. The pipeline files
-live in the orchestrator (`.zazzle/zizd/pipelines/david-brandt-the-icelander/cyberspace-explorer/PIPELINE.json`), and
-the copies below are what goes there.
+live in the orchestrator (`.zazzle/zizd/pipelines/david-brandt-the-icelander/cyberspace-explorer/PIPELINE.json`). The
+files to put there are in [`pipelines/`](pipelines/) here (`site.json`, `crawler.json`, `generator.json`), and are the ones
+shown below; `test/pipelines.test.js` checks that they name step folders that exist and that they match this README.
+Registering them is the owner's: copy each file to the orchestrator's path above and add the config keys of the last table.
 
 | Pipeline | Builds | Deploys | Steps |
 |---|---|---|---|
