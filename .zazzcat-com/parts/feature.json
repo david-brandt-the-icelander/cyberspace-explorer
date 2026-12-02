@@ -1335,6 +1335,10 @@
         },
         {
           "path": "index.html",
+          "symbol": "workAuth"
+        },
+        {
+          "path": "index.html",
           "symbol": "openWorkPanel"
         },
         {
@@ -1342,13 +1346,15 @@
           "symbol": "sendWorkEdit"
         }
       ],
-      "behavior": "With a zeerah service configured and a zspace read from GitHub, items and tasks have Edit and view records New item. A task's state, its assignee (to me, to a team, or unassign), its rank, a comment on an item or task, and a new item anchored to the record (title, type, summary, area) are sent to the service: prepare answers the change and the challenge to sign; the page checks that the signed text is for this signer and names work documents only, and that the challenge is its SHA-256; the reader's passkey signs it; commit sends it. When the branch moved meanwhile (409) the change is prepared and signed once more. The zspace is then read again at the new commit.",
+      "behavior": "With a zeerah service configured and a zspace read from GitHub, items and tasks have Edit and view records New item. Sign in to edit (in the panel and the Editing box) signs the reader in to the service with zeedentity's identity app: the settings come from GET {service}/v1/oauth; the page keeps a new PKCE verifier and state in this tab's sessionStorage and goes to the authorization endpoint (code, S256, the resource, scope work:read work:write, its own origin and path as redirect_uri); back on the page it checks the state and issuer, restores the address the reader was at without code and state, and exchanges the code for an access token and a refresh token, kept in memory and this tab's sessionStorage only; it refreshes the access token before it ends and revokes the refresh token on Sign out. The signer is the user GET {service}/v1/me names. A task's state, its assignee (to me, to a team, or unassign), its rank, a comment on an item or task, and a new item anchored to the record (title, type, summary, area) are sent to the service with the access token as a bearer: prepare answers the change and the challenge to sign; the page checks that the signed text is for this signer and names work documents only, and that the challenge is its SHA-256; the reader's passkey signs it; commit sends it. When the branch moved meanwhile (409) the change is prepared and signed once more. The zspace is then read again at the new commit.",
       "outcome": "People can move work along where they read it, and every change is theirs, signed.",
       "constraints": [
         "Nothing else is editable.",
         "The service never signs: the person does, with a passkey (zeerah's decision service-commit-author).",
         "A ?zeerah= link only offers the service; the reader chooses to use it, and it is then kept in this browser.",
-        "The signer is the user id the Worker's icelander.net sign-in gives, or one the reader gives once."
+        "The sign-in's tokens are kept in this tab only (memory and sessionStorage), never localStorage (zeerah's decision explorer-sign-in).",
+        "Opened as a plain file or in VS Code the page has no https address to come back to: it says editing needs https and starts no sign-in.",
+        "Only a service with no sign-in settings (no /v1/oauth) is signed for as the user id of the Worker's icelander.net sign-in, or one the reader gives once."
       ],
       "implementation": [
         {
@@ -1377,6 +1383,74 @@
         },
         {
           "path": "index.html",
+          "symbol": "oauthSettings"
+        },
+        {
+          "path": "index.html",
+          "symbol": "oauthRedirectUri"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pkceChallenge"
+        },
+        {
+          "path": "index.html",
+          "symbol": "authorizeUrl"
+        },
+        {
+          "path": "index.html",
+          "symbol": "oauthCallback"
+        },
+        {
+          "path": "index.html",
+          "symbol": "withoutCallback"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenForm"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "tokenAction"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workHeaders"
+        },
+        {
+          "path": "index.html",
+          "symbol": "zeerahSettings"
+        },
+        {
+          "path": "index.html",
+          "symbol": "startZeerahSignIn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "takeZeerahCallback"
+        },
+        {
+          "path": "index.html",
+          "symbol": "zeerahAccess"
+        },
+        {
+          "path": "index.html",
+          "symbol": "zeerahMe"
+        },
+        {
+          "path": "index.html",
+          "symbol": "signOutZeerah"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workAuth"
+        },
+        {
+          "path": "index.html",
           "symbol": "workPost"
         },
         {
@@ -1386,6 +1460,10 @@
         {
           "path": "index.html",
           "symbol": "openWorkPanel"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workAuthFoot"
         },
         {
           "path": "index.html",
@@ -1406,6 +1484,10 @@
         {
           "path": "index.html",
           "symbol": "workSettings"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showWorkAuth"
         }
       ],
       "evidenceStatus": "source-verified"

@@ -600,9 +600,56 @@
       "action": "command",
       "transport": "?zeerah=<https address>, confirmed with Use it for editing on the status line; or the Editing box under the Board",
       "authorization": "None: it is kept in this browser (localStorage) and used only for edits the reader signs.",
-      "result": "Edit and New item appear on work and on view records of a zspace read from GitHub.",
+      "result": "Edit and New item appear on work and on view records of a zspace read from GitHub, and Sign in to edit when the service gives its sign-in settings.",
       "failures": [
         "The address is not https (or http on this machine): the status line says so and nothing is kept."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "sign-in-to-zeerah",
+      "name": "Sign in to the zeerah service",
+      "description": "Gets the reader an access token for the zeerah service from zeedentity's identity app, and signs them out again.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "startZeerahSignIn"
+        },
+        {
+          "path": "index.html",
+          "symbol": "takeZeerahCallback"
+        },
+        {
+          "path": "index.html",
+          "symbol": "zeerahAccess"
+        },
+        {
+          "path": "index.html",
+          "symbol": "signOutZeerah"
+        },
+        {
+          "path": "index.html",
+          "symbol": "authorizeUrl"
+        },
+        {
+          "path": "index.html",
+          "symbol": "oauthCallback"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "startZeerahSignIn"
+      },
+      "action": "command",
+      "transport": "Sign in to edit: GET {service}/v1/oauth; a redirect to its authorization_endpoint with response_type=code, client_id, redirect_uri (the page's origin and path), code_challenge (S256), state, resource and scope=work:read work:write; back on the page, POST token_endpoint (form: grant_type=authorization_code, code, redirect_uri, client_id, code_verifier, resource), later grant_type=refresh_token; GET {service}/v1/me. Sign out: POST revocation_endpoint (form: token=<refresh token>).",
+      "authorization": "zeedentity's sign-in and its consent page; the client is the public client the service names (EXPLORER_CLIENT_ID), registered for the page's address.",
+      "result": "An access token and a refresh token, kept in memory and in this tab's sessionStorage only, and the reader's user id; the address back where the reader was, without code and state.",
+      "failures": [
+        "The answer's state is not the one this tab sent, or iss is another issuer: it is ignored, and the status line says so.",
+        "The reader cancels, or the identity app refuses: the status line says why.",
+        "The code exchange fails: the status line says so and nothing is kept.",
+        "The page has no https address (a plain file or a VS Code webview): no sign-in starts.",
+        "The service gives no /v1/oauth: there is no Sign in to edit, and the signer is the Worker's sign-in or a given user id."
       ],
       "evidenceStatus": "source-verified"
     },
@@ -622,6 +669,10 @@
         {
           "path": "index.html",
           "symbol": "workEdit"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workPost"
         }
       ],
       "entrypoint": {
@@ -629,14 +680,17 @@
         "symbol": "sendWorkEdit"
       },
       "action": "command",
-      "transport": "Edit on an item or task, or New item on a view record; then POST {service}/v1/repos/{owner}/{repo}/prepare { op, args } (op state, assign, release, rank, comment or add), navigator.credentials.get with the challenge and userVerification required, and POST …/commit { parent, changes, summary, signer, signature }, with credentials",
-      "authorization": "The zeerah service: the reader must be signed in there, be a contributor of the repository, and sign with a passkey it knows.",
+      "transport": "Edit on an item or task, or New item on a view record; then POST {service}/v1/repos/{owner}/{repo}/prepare { op, args } (op state, assign, release, rank, comment or add), navigator.credentials.get with the challenge and userVerification required, and POST …/commit { parent, changes, summary, signer, signature }, each with Authorization: Bearer <access token> and no cookie",
+      "authorization": "The zeerah service: the reader is signed in to it (an access token from zeedentity for its resource, with work:write), is a contributor of the repository, and signs with a passkey it knows.",
       "result": "A signed work commit on the default branch; the page reads the zspace again at it.",
       "failures": [
+        "The reader isn't signed in: the panel offers Sign in to edit and nothing is sent.",
+        "The access token ended and can't be refreshed, or the service answers 401: the sign-in is forgotten and the panel offers Sign in to edit again.",
         "The service refuses or can't be reached: the panel says why and nothing is changed.",
         "The prepared change is for another signer, another commit, or touches a file that is not a work document, or its challenge is not the hash of its signed text: nothing is signed.",
         "No passkey is given: nothing is changed.",
-        "The branch moved (409): it is prepared and signed once more, then the panel reports a second conflict."
+        "The branch moved (409): it is prepared and signed once more, then the panel reports a second conflict.",
+        "The page is a plain file or a VS Code webview: the panel says editing needs https."
       ],
       "evidenceStatus": "source-verified"
     }

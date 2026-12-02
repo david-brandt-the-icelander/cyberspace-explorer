@@ -1625,13 +1625,34 @@
       "actorRef": ".#actor/reader",
       "goal": "Record what is happening to the work, as themselves.",
       "preconditions": [
-        "The zspace was read from GitHub.",
-        "A zeerah service is set for editing, and the reader is signed in to it and is a contributor of the repository with a passkey."
+        "The zspace was read from GitHub, by a page served over https.",
+        "A zeerah service is set for editing, and the reader is a contributor of the repository with a passkey."
       ],
       "postconditions": [
         "The change is a commit on the default branch, signed by the reader, and the page shows it."
       ],
       "flow": [
+        {
+          "id": "sign-in",
+          "actor": "Reader",
+          "action": "Presses Sign in to edit, signs in to zeedentity and allows the zspace-explorer to use zeerah; the page comes back to the same place with an access token for the service, and the service names the reader's user id.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "startZeerahSignIn"
+            },
+            {
+              "path": "index.html",
+              "symbol": "takeZeerahCallback"
+            },
+            {
+              "path": "index.html",
+              "symbol": "zeerahMe"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/reader"
+        },
         {
           "id": "edit",
           "actor": "Reader",
@@ -1648,7 +1669,7 @@
         {
           "id": "prepare",
           "actor": "zspace-explorer",
-          "action": "Asks the zeerah service to prepare the change, which answers the parent commit, the changed files, the signed text and its hash as the challenge.",
+          "action": "Asks the zeerah service to prepare the change, with the reader's access token as a bearer (refreshed first when it has run out); the service answers the parent commit, the changed files, the signed text and its hash as the challenge.",
           "sources": [
             {
               "path": "index.html",
@@ -1657,6 +1678,10 @@
             {
               "path": "index.html",
               "symbol": "workEdit"
+            },
+            {
+              "path": "index.html",
+              "symbol": "zeerahAccess"
             }
           ],
           "participantKind": "system"
@@ -1724,6 +1749,36 @@
         }
       ],
       "alternatives": [
+        {
+          "atStep": "sign-in",
+          "condition": "The page is a plain file or a VS Code webview, with no https address to come back to.",
+          "outcome": "The page says editing needs it served over https, and no sign-in starts.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "workAuth"
+            },
+            {
+              "path": "index.html",
+              "symbol": "oauthRedirectUri"
+            }
+          ]
+        },
+        {
+          "atStep": "prepare",
+          "condition": "The sign-in has ended (the refresh token is refused, or the service answers 401).",
+          "outcome": "The sign-in is forgotten and the panel offers Sign in to edit again; nothing is changed.",
+          "sources": [
+            {
+              "path": "index.html",
+              "symbol": "workPost"
+            },
+            {
+              "path": "index.html",
+              "symbol": "zeerahAccess"
+            }
+          ]
+        },
         {
           "atStep": "commit",
           "condition": "The branch moved since the change was prepared (409).",

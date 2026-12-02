@@ -689,14 +689,14 @@
     {
       "id": "storage",
       "name": "Browser storage",
-      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, Cyberspace's history and bookmarks, and the zeerah service and user id for editing are kept.",
+      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, Cyberspace's history and bookmarks, the zeerah service for editing (this browser) and the sign-in to it (this tab only) are kept.",
       "external": true
     },
     {
       "id": "accounts",
       "name": "icelander.net's login service",
       "external": true,
-      "responsibility": "Says who a reader is (app explorer), through the service binding ACCOUNTS, when the Worker requires a sign-in, and who holds the admin role for /admin."
+      "responsibility": "Says who a reader is (app explorer), through the service binding ACCOUNTS, when the Worker requires a sign-in, and who holds the admin role for /admin; its identity app (icelander.net/apps/identity) is the OAuth server whose access tokens the zeerah service takes."
     },
     {
       "id": "bundle-adapter",
@@ -725,7 +725,7 @@
     {
       "id": "work-editor",
       "name": "Work editor",
-      "responsibility": "The edit panel: prepares a change with the zeerah service, checks it, has the reader's passkey sign it and commits it.",
+      "responsibility": "The edit panel and the Editing box: signs the reader in to the zeerah service with zeedentity (OAuth 2.1, PKCE), prepares a change with the service, checks it, has the reader's passkey sign it and commits it.",
       "area": "."
     },
     {
@@ -1286,19 +1286,19 @@
       "from": "work-editor",
       "to": "zeerah",
       "kind": "depends-on",
-      "description": "POST prepare and commit, with the reader's cookie."
+      "description": "GET /v1/oauth and /v1/me, POST prepare and commit, with the reader's access token as a bearer and no cookie."
     },
     {
       "from": "work-editor",
       "to": "storage",
       "kind": "depends-on",
-      "description": "Keeps the service's address and the reader's user id."
+      "description": "Keeps the service's address in this browser and the sign-in to it (tokens, PKCE verifier and state) in this tab only."
     },
     {
       "from": "work-editor",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "Asks /identity/auth/me for the signer's user id, when the Worker serves the page."
+      "description": "OAuth 2.1 with PKCE against the identity app (authorize by redirect, token and revoke by fetch), as the client the zeerah service names; without that, asks /identity/auth/me for the signer's user id when the Worker serves the page."
     }
   ]
 }

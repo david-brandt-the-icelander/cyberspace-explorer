@@ -9,11 +9,12 @@ import vm from "node:vm";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const block = html.match(/\/\* work-world:start \*\/([\s\S]*?)\/\* work-world:end \*\//);
 assert.ok(block, "index.html has no work-world block");
-const context = vm.createContext({ URL });
+const context = vm.createContext({ URL, URLSearchParams, TextEncoder, crypto: globalThis.crypto });
 vm.runInContext(block[1], context);
 const f = vm.runInContext(`({ workRef, docOfRef, workIndex, taskTree, flatTasks, itemOf, workOn, workCount, assigneeKey, claimState, planItems, boardColumns,
   boardChoices, boardQuery, parseBoardQuery, milestoneRows, waitingList, workServiceUrl, workCall, workEdit, workSummary, signedParts, preparedProblem,
-  b64url, b64urlDecode, passkeyRequest, signatureOf, commitBody, WORK_STATES })`, context);
+  b64url, b64urlDecode, passkeyRequest, signatureOf, commitBody, WORK_STATES, oauthSettings, oauthRedirectUri, pkceChallenge, authorizeUrl, oauthCallback,
+  withoutCallback, tokenForm, tokenOf, tokenAction, workHeaders })`, context);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // The fixture's documents as the page hands them over: area and id from where each file is, as the directory form places them.
@@ -243,4 +244,84 @@ test("the passkey is asked for the challenge's bytes, with user verification; it
   assert.deepEqual(plain(f.commitBody(prepared, "state api#tasks/measure doing", "u-ada", signature)), {
     parent, changes: prepared.changes, summary: "state api#tasks/measure doing", signer: "u-ada", signature: { alg: "webauthn-es256", authenticator_data: "AQID", client_data_json: "e30", signature: "-_8" },
   });
+});
+
+// The service's GET /v1/oauth answer, as zeerah's service gives it.
+const oauth = {
+  issuer: "https://icelander.net/apps/identity", authorization_endpoint: "https://icelander.net/apps/identity/oauth/authorize", token_endpoint: "https://icelander.net/apps/identity/oauth/token",
+  revocation_endpoint: "https://icelander.net/apps/identity/oauth/revoke", client_id: "c_explorer", resource: "https://zazzcat.com/apps/zeerah/mcp", scopes: ["work:read", "work:write"],
+};
+const settings = f.oauthSettings(oauth);
+
+test("the service's sign-in settings are taken only with https endpoints, a client and a resource", () => {
+  assert.deepEqual(plain(settings), {
+    issuer: oauth.issuer, authorize: oauth.authorization_endpoint, token: oauth.token_endpoint, revoke: oauth.revocation_endpoint,
+    clientId: "c_explorer", resource: "https://zazzcat.com/apps/zeerah/mcp", scope: "work:read work:write",
+  });
+  for (const bad of [null, "x", {}, { ...oauth, client_id: "" }, { ...oauth, client_id: 3 }, { ...oauth, token_endpoint: "http://icelander.net/t" }, { ...oauth, authorization_endpoint: "javascript:alert(1)" }, { ...oauth, resource: undefined }]) {
+    assert.equal(f.oauthSettings(bad), null, JSON.stringify(bad));
+  }
+  assert.equal(f.oauthSettings({ ...oauth, token_endpoint: "http://localhost:8788/oauth/token" }).token, "http://localhost:8788/oauth/token", "a login service on this machine");
+});
+
+test("the sign-in comes back to the page's own origin and path, which a plain file or a VS Code webview doesn't have", () => {
+  const at = (href) => { const u = new URL(href); return { protocol: u.protocol, hostname: u.hostname, origin: u.origin, pathname: u.pathname }; };
+  assert.equal(f.oauthRedirectUri(at("https://cyberspace-explorer.com/?url=https://github.com/o/r#~board")), "https://cyberspace-explorer.com/");
+  assert.equal(f.oauthRedirectUri(at("https://cyberspace-explorer.com/index.html?x=1")), "https://cyberspace-explorer.com/index.html");
+  assert.equal(f.oauthRedirectUri(at("http://localhost:8787/")), "http://localhost:8787/");
+  assert.equal(f.oauthRedirectUri({ protocol: "file:", hostname: "", origin: "null", pathname: "/home/me/index.html" }), null);
+  assert.equal(f.oauthRedirectUri({ protocol: "vscode-webview:", hostname: "abc", origin: "vscode-webview://abc", pathname: "/index.html" }), null);
+  assert.equal(f.oauthRedirectUri(at("http://explorer.example/")), null);
+  assert.equal(f.oauthRedirectUri(undefined), null);
+});
+
+test("PKCE: the S256 challenge of a verifier (RFC 7636's example), and the authorization request", async () => {
+  assert.equal(await f.pkceChallenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
+  const u = new URL(f.authorizeUrl(settings, { redirectUri: "https://cyberspace-explorer.com/", state: "st4te", challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM" }));
+  assert.equal(u.origin + u.pathname, "https://icelander.net/apps/identity/oauth/authorize");
+  assert.deepEqual(Object.fromEntries(u.searchParams), {
+    response_type: "code", client_id: "c_explorer", redirect_uri: "https://cyberspace-explorer.com/", code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+    code_challenge_method: "S256", state: "st4te", resource: "https://zazzcat.com/apps/zeerah/mcp", scope: "work:read work:write",
+  });
+});
+
+test("the callback: a code only for the state this tab sent and from the issuer; errors said; the address without what was added", () => {
+  const pending = { state: "s1", settings };
+  assert.deepEqual(plain(f.oauthCallback("?url=https://github.com/o/r", pending)), { kind: "none" });
+  assert.deepEqual(plain(f.oauthCallback("", null)), { kind: "none" });
+  assert.deepEqual(plain(f.oauthCallback("?code=abc&state=s1&iss=https%3A%2F%2Ficelander.net%2Fapps%2Fidentity", pending)), { kind: "code", code: "abc" });
+  assert.deepEqual(plain(f.oauthCallback("?code=abc&state=s1", pending)), { kind: "code", code: "abc" }, "iss is optional");
+  assert.match(f.oauthCallback("?code=abc&state=s2", pending).message, /didn't ask for/);
+  assert.match(f.oauthCallback("?code=abc", pending).message, /didn't ask for/);
+  assert.match(f.oauthCallback("?code=abc&state=s1", null).message, /didn't ask for/);
+  assert.match(f.oauthCallback("?code=abc&state=s1&iss=https://evil.example", pending).message, /another issuer/);
+  assert.match(f.oauthCallback("?error=access_denied&state=s1", pending).message, /cancelled/);
+  assert.match(f.oauthCallback("?error=invalid_scope&error_description=a+scope+this+resource+doesn%27t+offer&state=s1", pending).message, /a scope this resource doesn't offer/);
+  assert.equal(f.oauthCallback("?code=&state=s1", pending).kind, "error");
+  assert.equal(f.withoutCallback("?code=abc&state=s1&iss=x&url=https%3A%2F%2Fgithub.com%2Fo%2Fr"), "?url=https%3A%2F%2Fgithub.com%2Fo%2Fr");
+  assert.equal(f.withoutCallback("?error=access_denied&error_description=no&state=s1"), "");
+});
+
+test("tokens: the code and refresh requests, what is kept of the answer, and when to refresh or sign in again", () => {
+  assert.deepEqual(Object.fromEntries(f.tokenForm(settings, { code: "abc", verifier: "v".repeat(43), redirectUri: "https://cyberspace-explorer.com/" })), {
+    client_id: "c_explorer", grant_type: "authorization_code", code: "abc", redirect_uri: "https://cyberspace-explorer.com/", code_verifier: "v".repeat(43), resource: "https://zazzcat.com/apps/zeerah/mcp",
+  });
+  assert.deepEqual(Object.fromEntries(f.tokenForm(settings, { refresh: "r1" })), { client_id: "c_explorer", grant_type: "refresh_token", refresh_token: "r1" });
+  const now = 1_000_000;
+  const t = f.tokenOf({ access_token: "a.b.c", token_type: "Bearer", expires_in: 600, refresh_token: "r1", scope: "work:read work:write" }, now);
+  assert.deepEqual(plain(t), { access: "a.b.c", refresh: "r1", expiresAt: now + 600_000, scope: "work:read work:write" });
+  assert.equal(f.tokenOf({ access_token: "a2", token_type: "bearer" }, now, t).refresh, "r1", "the refresh token before, when none is given");
+  assert.equal(f.tokenOf({ access_token: "a2", token_type: "bearer" }, now).expiresAt, now + 600_000);
+  for (const bad of [null, {}, { access_token: "", token_type: "Bearer" }, { access_token: "x", token_type: "mac" }, { error: "invalid_grant" }]) assert.equal(f.tokenOf(bad, now), null, JSON.stringify(bad));
+  assert.equal(f.tokenAction(t, now), "use");
+  assert.equal(f.tokenAction(t, now + 569_000), "use");
+  assert.equal(f.tokenAction(t, now + 571_000), "refresh", "thirty seconds before it ends");
+  assert.equal(f.tokenAction({ ...t, refresh: null }, now + 600_000), "sign-in");
+  assert.equal(f.tokenAction(null, now), "sign-in");
+});
+
+test("calls to the service carry the access token as a bearer, and JSON; never a cookie", () => {
+  assert.deepEqual(plain(f.workHeaders("a.b.c", true)), { Accept: "application/json", "Content-Type": "application/json", Authorization: "Bearer a.b.c" });
+  assert.deepEqual(plain(f.workHeaders("a.b.c")), { Accept: "application/json", Authorization: "Bearer a.b.c" });
+  assert.deepEqual(plain(f.workHeaders(null, true)), { Accept: "application/json", "Content-Type": "application/json" });
 });

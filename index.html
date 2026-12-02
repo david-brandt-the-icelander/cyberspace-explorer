@@ -473,6 +473,8 @@
   #work-panel .wsay.done { color: var(--verified); }
   #work-panel .foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink3); }
   #work-panel .foot .spacer { flex: 1; }
+  #work-panel .foot .primary, #w-auth .primary { padding: 7px 14px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+  #w-auth > span { align-self: center; font-size: 14px; color: var(--ink2); }
   .wform ::placeholder { color: var(--ink3); opacity: 1; }
   #inspector .whead h4 { margin: 0; }
   #inspector .work ul ul { margin: 2px 0 0 12px; padding-left: 10px; border-left: 1px solid var(--rule); }
@@ -3318,6 +3320,79 @@ function passkeyRequest(p) {
 const signatureOf = (a) => ({ alg: "webauthn-es256", authenticator_data: b64url(a.authenticatorData), client_data_json: b64url(a.clientDataJSON), signature: b64url(a.signature) });
 /** The body of commit for a prepared change: its parent and changes as prepared, what it does, who signs it and the signature. */
 const commitBody = (p, summary, signer, signature) => ({ parent: p.parent, changes: p.changes, summary, signer, signature });
+
+// Signing in to the service (zeerah's decision explorer-sign-in): an OAuth 2.1 access token from zeedentity's identity app, which
+// the page gets as a public client with PKCE and sends as Authorization: Bearer. The settings come from GET {service}/v1/oauth.
+
+/** The scopes the page asks for: reading work, and preparing changes the reader then signs. */
+const WORK_SCOPES = ["work:read", "work:write"];
+/** The service's sign-in settings (GET {service}/v1/oauth), checked: the endpoints https (or http on this machine), a client and a
+ *  resource; null when it gives none. */
+function oauthSettings(d) {
+  const ok = (u) => typeof u === "string" && workServiceUrl(u) !== null;
+  if (!d || typeof d !== "object" || !["authorization_endpoint", "token_endpoint", "revocation_endpoint", "resource"].every((k) => ok(d[k]))) return null;
+  if (typeof d.client_id !== "string" || !d.client_id.trim()) return null;
+  return { issuer: typeof d.issuer === "string" ? d.issuer : null, authorize: d.authorization_endpoint, token: d.token_endpoint, revoke: d.revocation_endpoint, clientId: d.client_id.trim(), resource: d.resource, scope: WORK_SCOPES.join(" ") };
+}
+/** Where the identity app sends the reader back: this page's origin and path, when it is https (or http on this machine); null for a
+ *  plain file or a VS Code webview, which have no such address. */
+function oauthRedirectUri(loc) {
+  const p = String(loc?.protocol ?? "");
+  return p === "https:" || (p === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(loc.hostname))) ? `${loc.origin}${loc.pathname}` : null;
+}
+/** PKCE's S256 challenge of a code verifier: the base64url SHA-256 of its text. */
+async function pkceChallenge(verifier, subtle = crypto.subtle) {
+  return b64url(await subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+}
+/** The authorization request: a code, with PKCE (S256), the state, the resource and the scopes. */
+function authorizeUrl(s, { redirectUri, state, challenge }) {
+  const u = new URL(s.authorize);
+  const q = { response_type: "code", client_id: s.clientId, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: "S256", state, resource: s.resource, scope: s.scope };
+  for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v);
+  return u.toString();
+}
+/** The parameters the identity app adds to this page's address when it sends the reader back. */
+const CALLBACK_PARAMS = ["code", "state", "iss", "error", "error_description", "error_uri"];
+/** What came back in this page's query for the sign-in that waits (`pending`: its state and issuer): { kind: "none" } when nothing;
+ *  { kind: "code", code }; or { kind: "error", message }. The state must be the one sent, and iss, when given, the issuer. */
+function oauthCallback(search, pending) {
+  const q = new URLSearchParams(search);
+  if (!q.has("code") && !q.has("error")) return { kind: "none" };
+  if (!pending?.state || q.get("state") !== pending.state) return { kind: "error", message: "A sign-in answer came back that this tab didn't ask for, so it was ignored." };
+  if (q.has("iss") && pending.settings?.issuer && q.get("iss") !== pending.settings.issuer) return { kind: "error", message: "The sign-in answer came from another issuer, so it was ignored." };
+  if (q.has("error")) return { kind: "error", message: q.get("error") === "access_denied" ? "Signing in to the zeerah service was cancelled." : `Signing in to the zeerah service didn't work: ${q.get("error_description") || q.get("error")}.` };
+  return q.get("code") ? { kind: "code", code: q.get("code") } : { kind: "error", message: "The sign-in answer had no code." };
+}
+/** A query without what the identity app added to it ("" when nothing is left). */
+function withoutCallback(search) {
+  const q = new URLSearchParams(search);
+  for (const k of CALLBACK_PARAMS) q.delete(k);
+  const rest = q.toString();
+  return rest ? `?${rest}` : "";
+}
+/** The token request's form: the code with its verifier and redirect URI, or the refresh token. */
+function tokenForm(s, grant) {
+  const f = new URLSearchParams({ client_id: s.clientId });
+  if (grant.code) for (const [k, v] of [["grant_type", "authorization_code"], ["code", grant.code], ["redirect_uri", grant.redirectUri], ["code_verifier", grant.verifier], ["resource", s.resource]]) f.set(k, v);
+  else { f.set("grant_type", "refresh_token"); f.set("refresh_token", grant.refresh); }
+  return f;
+}
+/** The token endpoint's answer as kept: the access token, the refresh token (the one before when none is given), when the access
+ *  token ends (milliseconds) and its scope; null when it holds no bearer token. */
+function tokenOf(d, now, previous = null) {
+  if (typeof d?.access_token !== "string" || !d.access_token || String(d.token_type ?? "").toLowerCase() !== "bearer") return null;
+  const life = Number.isFinite(d.expires_in) && d.expires_in > 0 ? d.expires_in : 600;
+  return { access: d.access_token, refresh: typeof d.refresh_token === "string" && d.refresh_token ? d.refresh_token : previous?.refresh ?? null, expiresAt: now + life * 1000, scope: typeof d.scope === "string" ? d.scope : "" };
+}
+/** What to do with a kept token at `now`: "use" it while more than `margin` (milliseconds) is left, else "refresh" it with its
+ *  refresh token, else "sign-in". */
+function tokenAction(t, now, margin = 30_000) {
+  if (!t?.access) return "sign-in";
+  if (Number.isFinite(t.expiresAt) && t.expiresAt - margin > now) return "use";
+  return t.refresh ? "refresh" : "sign-in";
+}
+/** The headers of a call to the service: JSON, and the access token as a bearer when there is one. No cookie is needed. */
+const workHeaders = (access, body = false) => ({ Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(access ? { Authorization: `Bearer ${access}` } : {}) });
 /* work-world:end */
 
 /** The work index of the zspace this page read, made the first time it is asked for. */
@@ -3491,7 +3566,8 @@ function showMilestones() {
 
 // ── Editing work through a zeerah service ───────────────────────────────
 // Only when a service is configured (?zeerah=, confirmed once, then kept in this browser) and the zspace was read from GitHub, so
-// that owner and repository are known. The person signs every change with their passkey; the service never signs (decision
+// that owner and repository are known. The reader signs in to the service with an access token from zeedentity (OAuth 2.1 with
+// PKCE, kept in this tab only) and signs every change with their passkey; the service never signs (decisions explorer-sign-in and
 // service-commit-author in zeerah).
 
 const ZEERAH_KEY = "cyberspace-explorer:zeerah", ZEERAH_USER_KEY = "cyberspace-explorer:zeerah-user", ZEERAH_FRESH = "cyberspace-explorer:zeerah-fresh";
@@ -3506,6 +3582,7 @@ function workConfig() {
 }
 /** A ?zeerah= link names a service: the reader says whether to use it, once; a link alone never sends their passkey anywhere. */
 function offerZeerah() {
+  zeerahArrival?.then((m) => { if (m) { const before = $("status").textContent; status(`${before ? before + " " : ""}${m.text}`, m.kind); } });
   const asked = query.get("zeerah");
   if (asked === null) return;
   const url = workServiceUrl(asked);
@@ -3515,8 +3592,112 @@ function offerZeerah() {
   status(`${before ? before + " " : ""}This link names a zeerah service, ${url}, for editing work.`, "", { label: "Use it for editing", run: () => { prefSet(ZEERAH_KEY, url); location.reload(); } });
 }
 
+const ZEERAH_SIGNIN = "cyberspace-explorer:zeerah-sign-in", ZEERAH_PENDING = "cyberspace-explorer:zeerah-sign-in-pending";
+/** What this tab keeps (sessionStorage, never localStorage), as JSON; null when nothing is or the browser keeps nothing. */
+const tabGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) ?? "null"); } catch { return null; } };
+const tabSet = (k, v) => { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch { /* held in memory only */ } };
+const HTTPS_NEEDED = "Editing needs this page served over https (as at cyberspace-explorer.com): opened as a file or in VS Code, it has no address the sign-in to the zeerah service can come back to.";
+
+/** The sign-in to the service, in memory and in this tab: { service, settings, token, user }, or null. */
+let zeerahSession;
+/** The sign-in kept for this service, or null. */
+function zeerahKept(service) {
+  if (zeerahSession === undefined) zeerahSession = tabGet(ZEERAH_SIGNIN);
+  return zeerahSession && zeerahSession.service === service && zeerahSession.token ? zeerahSession : null;
+}
+/** Keeps (or, with null, forgets) the sign-in in memory and in this tab. */
+function keepZeerah(v) { zeerahSession = v; tabSet(ZEERAH_SIGNIN, v); }
+
+const zeerahSettingsOf = new Map();
+/** The service's sign-in settings (GET {service}/v1/oauth), asked once per page; null when it has none or can't be reached. */
+function zeerahSettings(service) {
+  if (!zeerahSettingsOf.has(service)) {
+    zeerahSettingsOf.set(service, fetch(`${service}/v1/oauth`, { headers: { Accept: "application/json" } }).then(async (r) => (r.ok ? oauthSettings(await r.json()) : null)).catch(() => null));
+  }
+  return zeerahSettingsOf.get(service);
+}
+
+/** Sends the reader to the identity app to sign in, with a new code verifier and state kept in this tab and the place to come
+ *  back to. */
+async function startZeerahSignIn(service, settings) {
+  const redirectUri = workspace ? null : oauthRedirectUri(location);
+  if (!redirectUri) throw new Error(HTTPS_NEEDED);
+  const random = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+  const verifier = random(32), state = random(16);
+  tabSet(ZEERAH_PENDING, { service, settings, state, verifier, redirectUri, back: location.search + location.hash, at: Date.now() });
+  location.assign(authorizeUrl(settings, { redirectUri, state, challenge: await pkceChallenge(verifier) }));
+}
+
+/** POSTs a form to one of the identity app's endpoints; its JSON answer and status. */
+async function postForm(url, form) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: form.toString() });
+  return { ok: res.ok, status: res.status, d: await res.json().catch(() => null) };
+}
+
+/** On load, before the address is read: the identity app's answer to a sign-in this tab started. The address is put back at once
+ *  to where the reader was, without code and state; the code is exchanged for tokens meanwhile. Resolves to what to tell the
+ *  reader; null when nothing came back. */
+function takeZeerahCallback() {
+  const pending = tabGet(ZEERAH_PENDING), got = oauthCallback(location.search, pending);
+  if (got.kind === "none") return null;
+  const ours = pending && new URLSearchParams(location.search).get("state") === pending.state;
+  if (ours) tabSet(ZEERAH_PENDING, null);
+  history.replaceState(history.state, "", location.pathname + (ours ? pending.back : withoutCallback(location.search) + location.hash));
+  if (got.kind === "error") return Promise.resolve({ text: got.message, kind: "error" });
+  return (async () => {
+    const r = await postForm(pending.settings.token, tokenForm(pending.settings, { code: got.code, verifier: pending.verifier, redirectUri: pending.redirectUri }));
+    const token = r.ok ? tokenOf(r.d, Date.now()) : null;
+    if (!token) return { text: `Signing in to the zeerah service didn't work: ${r.d?.error_description ?? r.d?.error ?? r.status}.`, kind: "error" };
+    keepZeerah({ service: pending.service, settings: pending.settings, token, user: null });
+    const user = await zeerahMe(pending.service);
+    return user ? { text: `Signed in to the zeerah service as ${user}.`, kind: "" } : { text: "Signed in, but the zeerah service didn't say who you are.", kind: "error" };
+  })().catch((e) => ({ text: `Couldn't sign in to the zeerah service: ${e?.message ?? e}.`, kind: "error" }));
+}
+
+let refreshing = null;
+/** An access token for the service that is good for a while yet, refreshed with the refresh token when it has run out (one refresh
+ *  at a time: zeedentity ends a grant whose old refresh token comes back); null when the reader must sign in. */
+async function zeerahAccess(service) {
+  const s = zeerahKept(service), act = tokenAction(s?.token, Date.now());
+  if (act === "use") return s.token.access;
+  if (act === "sign-in") { if (s) keepZeerah(null); return null; }
+  refreshing ??= (async () => {
+    try {
+      const r = await postForm(s.settings.token, tokenForm(s.settings, { refresh: s.token.refresh }));
+      const token = r.ok ? tokenOf(r.d, Date.now(), s.token) : null;
+      if (!token) { keepZeerah(null); return null; }
+      keepZeerah({ ...zeerahKept(service), token });
+      return token.access;
+    } catch { return null; } finally { refreshing = null; }
+  })();
+  return refreshing;
+}
+
+/** Who the access token is for (GET {service}/v1/me): the user id, kept with the sign-in; null when there is none. */
+async function zeerahMe(service) {
+  const access = await zeerahAccess(service);
+  if (!access) return null;
+  try {
+    const res = await fetch(`${service}/v1/me`, { headers: workHeaders(access) });
+    if (res.status === 401) { keepZeerah(null); return null; }
+    const d = res.ok ? await res.json() : null;
+    if (!USER_ID.test(String(d?.user ?? ""))) return null;
+    const s = zeerahKept(service);
+    if (s) keepZeerah({ ...s, user: d.user });
+    return d.user;
+  } catch { return null; }
+}
+
+/** Signs out of the service: forgets the tokens here and revokes the refresh token (RFC 7009), which ends the grant. */
+async function signOutZeerah(service) {
+  const s = zeerahKept(service);
+  keepZeerah(null);
+  if (s?.token?.refresh && s.settings?.revoke) await postForm(s.settings.revoke, new URLSearchParams({ token: s.token.refresh, token_type_hint: "refresh_token", client_id: s.settings.clientId })).catch(() => null);
+}
+
 let workUser;
-/** The reader's user id, which signs: from the Worker's sign-in (icelander.net's /identity/auth/me), else the one given here before. */
+/** Without the service's sign-in settings only: the reader's user id, from the Worker's sign-in (icelander.net's
+ *  /identity/auth/me), else the one given here before. */
 async function workSigner() {
   if (workUser !== undefined) return workUser;
   workUser = null;
@@ -3533,15 +3714,33 @@ async function workSigner() {
   return workUser;
 }
 
-/** POST to the service, as the reader (its cookie goes along); its JSON answer, or an Error with `status`. */
+/** How edits to the service are signed in: { mode: "https" } where the page can't sign in (a plain file or a VS Code webview);
+ *  { mode: "oauth", settings, me } with the token's user as `me`, null until the reader signs in; { mode: "given", me } when the
+ *  service gives no sign-in settings (the Worker's sign-in or a user id given here). Null without a service. */
+async function workAuth(service = zeerahService()) {
+  if (!service) return null;
+  if (workspace || !oauthRedirectUri(location)) return { mode: "https" };
+  await zeerahArrival;
+  const settings = await zeerahSettings(service);
+  if (!settings) return { mode: "given", me: await workSigner() };
+  const kept = zeerahKept(service);
+  const user = kept ? kept.user ?? (await zeerahMe(service)) : null;
+  return { mode: "oauth", settings, me: user && zeerahKept(service) ? { id: user, from: "zeerah" } : null };
+}
+
+/** POST to the service, as the reader: their access token as a bearer when the service signs people in, no cookie; its JSON
+ *  answer, or an Error with `status`. */
 async function workPost(cfg, call, body) {
+  const oauth = await zeerahSettings(cfg.service), access = oauth ? await zeerahAccess(cfg.service) : null;
+  if (oauth && !access) throw Object.assign(new Error("Your sign-in to the zeerah service has ended: sign in again."), { status: 401, signIn: true });
   let res;
   try {
-    res = await fetch(workCall(cfg.service, cfg.owner, cfg.repo, call), { method: "POST", credentials: "include", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
-  } catch { throw new Error(`Couldn't reach the zeerah service at ${new URL(cfg.service).host}: it must be up and allow this page (CORS, with credentials).`); }
+    res = await fetch(workCall(cfg.service, cfg.owner, cfg.repo, call), { method: "POST", headers: workHeaders(access, true), body: JSON.stringify(body) });
+  } catch { throw new Error(`Couldn't reach the zeerah service at ${new URL(cfg.service).host}: it must be up and allow this page (CORS).`); }
   const d = await res.json().catch(() => null);
   if (res.ok) return d ?? {};
-  throw Object.assign(new Error(res.status === 401 ? `The zeerah service doesn't know who you are: sign in at ${cfg.service} first.` : res.status === 403 ? `The zeerah service refused: ${d?.error ?? "not allowed"}.` : `${d?.error ?? `${res.status} ${res.statusText}`}`), { status: res.status });
+  if (res.status === 401 && access) keepZeerah(null);
+  throw Object.assign(new Error(res.status === 401 ? (access ? "The zeerah service no longer takes your sign-in: sign in again." : `The zeerah service doesn't know who you are: sign in at ${cfg.service} first.`) : res.status === 403 ? `The zeerah service refused: ${d?.error ?? "not allowed"}.` : `${d?.error ?? `${res.status} ${res.statusText}`}`), { status: res.status, signIn: res.status === 401 && !!access });
 }
 const sha256 = async (text) => b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 
@@ -3583,11 +3782,23 @@ function freshCommit(r) {
 }
 
 const closeWorkPanel = () => { $("work-panel").hidden = true; };
+/** Who signs, as the edit panel's foot says it: the https notice, Sign in to edit, the signed-in user with Sign out, or (without
+ *  the service's sign-in settings) the user id of the Worker's sign-in or one to give. */
+function workAuthFoot(auth) {
+  if (auth?.mode === "https") return `<span class="faint">${esc(HTTPS_NEEDED)}</span>`;
+  if (auth?.mode === "oauth") {
+    return auth.me ? `<span>Signing as <code>${esc(auth.me.id)}</code> (signed in to zeerah)</span><button type="button" class="quiet" data-go="signout">Sign out</button>`
+      : `<button type="button" class="primary" data-go="signin">Sign in to edit</button><span class="faint">with your zeedentity account; then each change is signed with your passkey</span>`;
+  }
+  const me = auth?.me;
+  return me ? `<span>Signing as <code>${esc(me.id)}</code>${me.from === "given" ? "" : " (signed in)"}</span>` : `<label class="wform" style="flex:1">Your user id, which signs<input type="text" id="w-user" spellcheck="false" placeholder="zeedentity user id"></label>`;
+}
 /** The edit panel of a task (state, assignee, rank, comment), an item (rank, comment), or a record a new item is anchored to. */
 async function openWorkPanel(kind, ref) {
   const p = $("work-panel"), ix = work(), at = ix.records.get(ref);
-  if (!workConfig() || !at) return;
-  const me = await workSigner();
+  const cfg = workConfig();
+  if (!cfg || !at) return;
+  const auth = await workAuth(cfg.service), me = auth?.me ?? null;
   const r = at.rec, task = kind === "task";
   const teams = ix.teams.map((t) => [t.ref, t.rec.title ?? t.rec.id]);
   const areas = [...new Set([at.area, ...folders().map((f) => f || ".")])];
@@ -3600,7 +3811,7 @@ async function openWorkPanel(kind, ref) {
       + section("Comment", `<div class="wform"><textarea id="w-comment" placeholder="Markdown"></textarea><div class="row"><button type="button" class="quiet" data-go="comment">Add the comment</button></div></div>`);
   p.innerHTML = `<h2 id="work-title">${esc(kind === "add" ? r.name ?? r.title ?? r.id : r.title ?? r.id)}</h2><p class="rid">${esc(ref)}</p>${forms}
     <p class="wsay" role="status"></p>
-    <div class="foot">${me ? `<span>Signing as <code>${esc(me.id)}</code>${me.from === "given" ? "" : " (signed in)"}</span>` : `<label class="wform" style="flex:1">Your user id, which signs<input type="text" id="w-user" spellcheck="false" placeholder="zeedentity user id"></label>`}<span class="spacer"></span><button type="button" class="quiet x" data-go="close">Close</button></div>`;
+    <div class="foot">${workAuthFoot(auth)}<span class="spacer"></span><button type="button" class="quiet x" data-go="close">Close</button></div>`;
   p.hidden = false;
   p.removeAttribute("aria-busy");
   const say = (text, cls = "") => { const s = p.querySelector(".wsay"); s.textContent = text; s.className = `wsay ${cls}`; };
@@ -3610,6 +3821,10 @@ async function openWorkPanel(kind, ref) {
     if (!b) return;
     const go = b.dataset.go;
     if (go === "close") { closeWorkPanel(); return; }
+    if (go === "signin") { try { await startZeerahSignIn(cfg.service, auth.settings); } catch (err) { say(err.message, "error"); } return; }
+    if (go === "signout") { await signOutZeerah(cfg.service); void openWorkPanel(kind, ref); return; }
+    if (auth?.mode === "https") { say(HTTPS_NEEDED, "error"); return; }
+    if (auth?.mode === "oauth" && !me) { say("Sign in to edit first: the zeerah service must know who you are.", "error"); p.querySelector('[data-go="signin"]')?.focus(); return; }
     let signer = me?.id;
     if (!signer) {
       signer = val("w-user").trim();
@@ -3628,13 +3843,16 @@ async function openWorkPanel(kind, ref) {
     p.setAttribute("aria-busy", "true");
     try {
       const answer = await sendWorkEdit(edit, signer, say);
-      if (!me) { prefSet(ZEERAH_USER_KEY, signer); workUser = { id: signer, from: "given" }; }
+      if (!me && auth?.mode === "given") { prefSet(ZEERAH_USER_KEY, signer); workUser = { id: signer, from: "given" }; }
       say("Committed. Reading the zspace again…", "done");
       reloadAfterCommit(answer);
-    } catch (err) { say(err.message, "error"); p.removeAttribute("aria-busy"); }
+    } catch (err) {
+      if (err.signIn) { await openWorkPanel(kind, ref); p.querySelector(".wsay").textContent = err.message; p.querySelector(".wsay").className = "wsay error"; return; }
+      say(err.message, "error"); p.removeAttribute("aria-busy");
+    }
   };
   p.onkeydown = (e) => { if (e.key === "Escape") closeWorkPanel(); };
-  (p.querySelector("#w-title") ?? p.querySelector("button:not([disabled])"))?.focus();
+  (p.querySelector('[data-go="signin"]') ?? p.querySelector("#w-title") ?? p.querySelector("button:not([disabled])"))?.focus();
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-wedit]");
@@ -3646,9 +3864,9 @@ document.addEventListener("click", (e) => {
 function workSettings() {
   const svc = zeerahService(), gh = repo?.host === github;
   return `<section class="wsettings"><h2>Editing</h2>
-    <p>With a <a href="https://github.com/david-brandt-the-icelander/zeerah" target="_blank" rel="noopener">zeerah</a> service, a task's state, assignee and rank, comments, and a new item from a view can be changed here. Each change is a commit you sign with your passkey; the service prepares and pushes it, and never signs for you. ${gh ? "" : "Only a zspace read from a GitHub repository can be edited."}</p>
+    <p>With a <a href="https://github.com/david-brandt-the-icelander/zeerah" target="_blank" rel="noopener">zeerah</a> service, a task's state, assignee and rank, comments, and a new item from a view can be changed here. You sign in to the service with your zeedentity account (in this tab only), and each change is a commit you sign with your passkey; the service prepares and pushes it, and never signs for you. ${gh ? "" : "Only a zspace read from a GitHub repository can be edited."}</p>
     <div class="wform"><div class="row"><label>zeerah service<input type="url" id="w-service" value="${esc(svc ?? "")}" placeholder="https://zeerah.example.com" spellcheck="false"></label><button type="button" class="quiet" id="w-service-save">Save</button>${svc ? `<button type="button" class="quiet" id="w-service-forget">Forget</button>` : ""}</div>
-    <div class="row"><label>Your user id, if you aren't signed in here<input type="text" id="w-user-id" value="${esc(prefGet(ZEERAH_USER_KEY) ?? "")}" spellcheck="false" placeholder="zeedentity user id"></label><button type="button" class="quiet" id="w-user-save">Save</button></div></div>
+    <div class="row" id="w-auth"></div></div>
     <p class="wsay" id="w-settings-say" role="status"></p></section>`;
 }
 function wireWorkSettings() {
@@ -3659,6 +3877,26 @@ function wireWorkSettings() {
     prefSet(ZEERAH_KEY, url); location.reload();
   });
   $("w-service-forget")?.addEventListener("click", () => { prefSet(ZEERAH_KEY, null); location.reload(); });
+  void showWorkAuth();
+}
+/** The Editing box's sign-in row: Sign in to edit, or who is signed in with Sign out; the https notice; or, without the service's
+ *  sign-in settings, the user id to sign as. */
+async function showWorkAuth() {
+  const row = $("w-auth"), service = zeerahService();
+  if (!row) return;
+  const say = (t) => { $("w-settings-say").textContent = t; };
+  const auth = await workAuth(service);
+  if (!row.isConnected) return;
+  if (!auth) { row.innerHTML = ""; return; }
+  if (auth.mode === "https") { row.innerHTML = `<p class="faint" style="margin:0">${esc(HTTPS_NEEDED)}</p>`; return; }
+  if (auth.mode === "oauth") {
+    row.innerHTML = auth.me ? `<span>Signed in to the zeerah service as <code>${esc(auth.me.id)}</code>, in this tab.</span><button type="button" class="quiet" id="w-signout">Sign out</button>`
+      : `<button type="button" class="primary" id="w-signin">Sign in to edit</button><span class="faint">with your zeedentity account, for this tab</span>`;
+    $("w-signin")?.addEventListener("click", async () => { try { await startZeerahSignIn(service, auth.settings); } catch (e) { say(e.message); } });
+    $("w-signout")?.addEventListener("click", async () => { await signOutZeerah(service); say("Signed out of the zeerah service."); void showWorkAuth(); });
+    return;
+  }
+  row.innerHTML = `<label>Your user id, if you aren't signed in here<input type="text" id="w-user-id" value="${esc(prefGet(ZEERAH_USER_KEY) ?? "")}" spellcheck="false" placeholder="zeedentity user id"></label><button type="button" class="quiet" id="w-user-save">Save</button>`;
   $("w-user-save").addEventListener("click", () => {
     const v = $("w-user-id").value.trim();
     if (v && !USER_ID.test(v)) { say("A user id is 1 to 128 letters, digits, '.', '_', ':' and '-'."); return; }
@@ -8983,6 +9221,8 @@ function warpStreaks(ms) {
 
 // ── Start: the address comes from ?url= (a repository) or ?bundle= (zspaces served together); the form is only for choosing one ──
 
+// The identity app's answer to a sign-in to the zeerah service: the address goes back to where the reader was before it is read.
+const zeerahArrival = workspace ? null : takeZeerahCallback();
 const query = new URLSearchParams(location.search);
 const bundleParam = workspace ? null : query.get("bundle");
 const address = workspace ? LOCAL_ADDRESS : query.get("url");
