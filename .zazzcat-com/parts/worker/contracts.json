@@ -109,11 +109,11 @@
         "The admins (.#actor/admin)"
       ],
       "guarantees": [
-        "GET state answers { user: { name, email }, settings, addresses } with each address's scan state; user is the admin signed in to icelander.net.",
-        "PUT settings takes default_interval_minutes (15 to 525600), default_max_stale_minutes (1 to 5256000), pages_per_scan (1 to 500) and ai_enabled (0 or 1) as whole numbers; anything else is a 400.",
+        "GET state answers { user: { name, email }, settings, addresses, ai: { month, used, budget } } with each address's scan state; user is the admin signed in to icelander.net, and ai is the AI step's tokens used this month against its budget (0: none).",
+        "PUT settings takes default_interval_minutes (15 to 525600), default_max_stale_minutes (1 to 5256000), pages_per_scan (1 to 500), ai_enabled (0 or 1) and ai_budget_tokens (0 to 10^12, 0 for no limit) as whole numbers; anything else is a 400.",
         "POST addresses takes { url, label?, intervalMinutes?, maxStaleMinutes? }, normalizes the URL, answers 201 and queues a first scan, or 409 for an address already listed.",
         "PATCH addresses/<id> changes label, enabled, intervalMinutes or maxStaleMinutes; POST addresses/<id>/rescan queues a scan unless one is queued; DELETE addresses/<id> removes it and everything collected for it.",
-        "401 without an icelander.net sign-in, 403 for a user without the role explorer:admin or a change from another origin, 503 when the crawler's bindings are missing."
+        "401 without an icelander.net sign-in, 403 for a user who is neither a holder of the role explorer:admin nor an admin of the ADMIN_TENANT tenant, or a change from another origin, 503 when the crawler's bindings are missing."
       ],
       "compatibility": "Only /admin uses it, and both are served by the same Worker, so they change together.",
       "evidenceStatus": "source-verified",

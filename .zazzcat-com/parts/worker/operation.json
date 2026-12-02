@@ -372,11 +372,11 @@
       },
       "action": "query",
       "transport": "GET /api/admin/state",
-      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count.",
-      "result": "{ user: { name, email }, settings, addresses }, each address with its scan state, as the crawler's store has it.",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin, or admin of the tenant ADMIN_TENANT names (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count.",
+      "result": "{ user: { name, email }, settings, addresses, ai: { month, used, budget } }, each address with its scan state, as the crawler's store has it; ai is this month's tokens used by the AI step against the budget (0: none).",
       "failures": [
         "Not signed in to icelander.net, or the login service can't be asked: 401.",
-        "Signed in without explorer:admin: 403.",
+        "Signed in without explorer:admin and not an admin of the ADMIN_TENANT tenant: 403.",
         "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\""
       ]
     },
@@ -403,15 +403,15 @@
         "symbol": "admin"
       },
       "action": "command",
-      "transport": "PUT /api/admin/settings with JSON { default_interval_minutes?, default_max_stale_minutes?, pages_per_scan?, ai_enabled? }",
-      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
+      "transport": "PUT /api/admin/settings with JSON { default_interval_minutes?, default_max_stale_minutes?, pages_per_scan?, ai_enabled?, ai_budget_tokens? }",
+      "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin, or admin of the tenant ADMIN_TENANT names (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count. A change (any method but GET) must also carry the app's own Origin.",
       "result": "{ settings } after the change.",
       "failures": [
         "Not signed in to icelander.net, or the login service can't be asked: 401.",
         "Signed in without explorer:admin: 403.",
         "A change from another or no Origin: 403.",
         "DB, SPACE or SCANS missing: 503, \"The crawler is not set up on this server yet.\"",
-        "A body that isn't JSON, an unknown setting, or a value that is empty or not a whole number within its bounds (interval 15 to 525600 minutes, staleness 1 to 5256000, pages 1 to 500, ai_enabled 0 or 1): 400 with the reason. Settings before the bad one are already saved."
+        "A body that isn't JSON, an unknown setting, or a value that is empty or not a whole number within its bounds (interval 15 to 525600 minutes, staleness 1 to 5256000, pages 1 to 500, ai_enabled 0 or 1, ai_budget_tokens 0 to 10^12): 400 with the reason. Settings before the bad one are already saved."
       ]
     },
     {

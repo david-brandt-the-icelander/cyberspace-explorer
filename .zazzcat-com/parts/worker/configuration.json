@@ -110,13 +110,13 @@
     {
       "id": "admin-role",
       "title": "Who may use /admin",
-      "summary": "A user signed in to icelander.net who holds the login service's role explorer:admin; the GitHub OAuth App's login no longer counts.",
+      "summary": "A user signed in to icelander.net who holds the login service's role explorer:admin, or who is an admin or owner of the tenant ADMIN_TENANT names; the GitHub OAuth App's login no longer counts.",
       "key": "explorer:admin",
       "type": "a role of icelander.net's login service",
       "sensitive": false,
       "scope": "icelander.net's login service (accounts), app explorer",
       "takesEffect": "at once: the Worker asks the login service on every request",
-      "details": "The owners (OWNER_EMAILS on the accounts Worker) hold every role there is; anyone else is granted it on the login service's admin page. The role has to be added to the login service's ROLES (accounts/src/config.js in icelander.net) before anyone holds it ([blocker](worker#blockers/explorer-admin-role)); until then, and without ACCOUNTS and ACCOUNTS_JWKS, nobody gets into /admin. It does not depend on REQUIRE_SIGN_IN. This Worker has no setting for it (ADMIN_ROLE in space.js is a constant), and the admin page can't change it. What the login service does is as crawler/README.md describes it, not checked here.",
+      "details": "The owners (OWNER_EMAILS on the accounts Worker) hold every role there is; anyone else is granted it on the login service's admin page. The role has to be added to the login service's ROLES (accounts/src/config.js in icelander.net) before anyone holds it ([blocker](worker#blockers/explorer-admin-role)); until then, and without ACCOUNTS and ACCOUNTS_JWKS, nobody gets into /admin. It does not depend on REQUIRE_SIGN_IN. ADMIN_ROLE in space.js is a constant; the other way in is [ADMIN_TENANT](worker#configuration/admin-tenant). The admin page can't change either. What the login service does is as crawler/README.md describes it, not checked here.",
       "evidenceStatus": "documented",
       "sources": [
         {
@@ -130,6 +130,25 @@
         {
           "path": "crawler/README.md",
           "symbol": "Setting it up once (the owner)"
+        }
+      ]
+    },
+    {
+      "id": "admin-tenant",
+      "title": "The tenant whose admins may use /admin",
+      "summary": "The id of the explorer's tenant (t-…); its admins and owners open /admin besides the holders of the role explorer:admin.",
+      "key": "ADMIN_TENANT",
+      "type": "a tenant id (t-…)",
+      "sensitive": false,
+      "default": "unset: only the role opens /admin",
+      "scope": "this Worker's vars (wrangler.jsonc), set by the owner",
+      "takesEffect": "on the next deploy; then at once, as the Worker asks the login service on every request",
+      "details": "Only a session the login service reports with that tenant counts, and only for an app it lists as tenant-aware, so the owner also has it report tenants to the app explorer. Not set in the repository.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
         }
       ]
     },

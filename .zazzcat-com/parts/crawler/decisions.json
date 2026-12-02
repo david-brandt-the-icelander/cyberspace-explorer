@@ -469,6 +469,47 @@
           "symbol": "scanWeb"
         }
       ]
+    },
+    {
+      "id": "ai-budget-counts-tokens",
+      "title": "The AI budget is a count of tokens a month, checked before each answer",
+      "summary": "The limit is tokens (not money) in a calendar month, kept in the settings table; one answer may take the use past it.",
+      "status": "accepted",
+      "context": "The backlog item ai-budget asked for a monthly limit set in /admin. The SDK returns each answer's token usage; prices change with the model.",
+      "options": [
+        {
+          "title": "Tokens a month, in the settings table",
+          "consequences": "Needs no migration or price table; the owner turns tokens into money. Checked before each answer, so the last one can pass the budget. Chosen."
+        },
+        {
+          "title": "Money a month",
+          "consequences": "Needs a price per model, kept up to date."
+        },
+        {
+          "title": "A limit in the Anthropic console only",
+          "consequences": "Nothing in /admin shows the use, and the crawler cannot say that its readings are waiting."
+        }
+      ],
+      "decision": "The setting ai_budget_tokens (0: none) is the month's budget, and the use is counted in ai_used_YYYY-MM, added to by one statement after each answer. runAi checks it before every answer; at or over the budget it asks nothing, a scan sends no AI message, and the address keeps needing the AI step until a month with room.",
+      "rationale": "The simplest limit that stops the spending and says why readings are missing.",
+      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedOn": "2026-12-02",
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-02"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "crawler/src/ai.js",
+          "symbol": "runAi"
+        },
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "addAiUsed"
+        }
+      ]
     }
   ]
 }

@@ -204,6 +204,29 @@
           "symbol": "runScan"
         }
       ]
+    },
+    {
+      "id": "ai-budget-tokens",
+      "title": "The AI step's monthly budget",
+      "summary": "How many tokens the AI step may use in a calendar month (UTC); 0, or unset, is no limit.",
+      "key": "ai_budget_tokens",
+      "type": "whole number, 0 to 10^12",
+      "sensitive": false,
+      "default": 0,
+      "scope": "settings table",
+      "takesEffect": "at once: the AI step reads it before every answer",
+      "details": "Changed from /admin, which shows what the month has used. What the answers used (input, cached input and output tokens) is added up in ai_used_YYYY-MM of the same table, one key a month, and not settable. Once the use reaches the budget the AI step asks nothing more that month, a scan sends no AI message, and what was not read waits, keeping any reading made before; a refusal or cut-off answer counts as well, as it was paid for.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "crawler/src/store.js",
+          "symbol": "aiSpent"
+        },
+        {
+          "path": "crawler/src/ai.js",
+          "symbol": "runAi"
+        }
+      ]
     }
   ]
 }

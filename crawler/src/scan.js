@@ -38,7 +38,7 @@ export async function runScan(env, msg, { fetchImpl, asker } = {}) {
     }
     await store.scanFinished(env.DB, row.id, { source: index.source, head: index.head ?? null, changed: index.changed ?? 0, needsAi: index.needsAi ?? 0, intervalMinutes: interval });
     // The AI step runs as a message of its own, so a scan's budget and the model's time never share an invocation.
-    const ai = !!index.needsAi && s.ai_enabled !== "0" && !!env.ANTHROPIC_API_KEY;
+    const ai = !!index.needsAi && s.ai_enabled !== "0" && !!env.ANTHROPIC_API_KEY && !(await store.aiSpent(env.DB, s));
     if (ai) await env.SCANS.send({ id: row.id, reason: "ai" });
     return { id: row.id, source: index.source, changed: index.changed, requests: fetcher.used, ai };
   } catch (e) {

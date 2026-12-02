@@ -41,10 +41,10 @@
       "id": "ai-budget",
       "title": "A monthly limit on the AI step's spending",
       "type": "feature",
-      "status": "proposed",
+      "status": "done",
       "priority": "low",
       "summary": "Count the tokens each reading used and stop asking once a monthly budget set in /admin is spent.",
-      "details": "Each answer's usage is already returned by claudeAsker; runAi does not add it up or keep it yet.",
+      "details": "Done 2026-12-02. Each answer's usage (input, cached input and output tokens) is added up for the calendar month in the settings table (ai_used_YYYY-MM); the budget is the setting ai_budget_tokens, set in /admin (0: no limit); over it the AI step asks nothing more, scans go on and send no AI message, and what was not read waits for the next month, a reading made before staying as it was.",
       "acceptanceCriteria": [
         "/admin shows the month's spend and the budget.",
         "Over budget, scans continue and readings wait for the next month."
@@ -57,13 +57,21 @@
       "sources": [
         {
           "path": "crawler/src/ai.js",
-          "symbol": "claudeAsker"
+          "symbol": "runAi"
         },
         {
-          "path": "crawler/src/ai.js",
-          "symbol": "runAi"
+          "path": "crawler/src/store.js",
+          "symbol": "aiSpent"
+        },
+        {
+          "path": "crawler/src/scan.js",
+          "symbol": "runScan"
+        },
+        {
+          "path": "crawler/test/ai.test.js"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     }
   ]
 }

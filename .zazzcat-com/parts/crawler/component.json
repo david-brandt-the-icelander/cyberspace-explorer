@@ -72,7 +72,7 @@
     {
       "id": "ai",
       "name": "AI step",
-      "responsibility": "Asks Claude to classify each website section, or to propose a repository's parts, from what the scan collected; reuses a reading whose input is unchanged; never sends noAi sections.",
+      "responsibility": "Asks Claude to classify each website section, or to propose a repository's parts, from what the scan collected; reuses a reading whose input is unchanged; never sends noAi sections. Adds up each answer's tokens for the month and asks nothing more once the budget set in /admin is spent.",
       "area": "crawler/src"
     },
     {
