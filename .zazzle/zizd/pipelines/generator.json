@@ -1,0 +1,43 @@
+{
+  "id": "david-brandt-the-icelander/cyberspace-explorer:generator",
+  "repos": [
+    "https://github.com/david-brandt-the-icelander/cyberspace-explorer.git"
+  ],
+  "paths": [
+    "crates",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".zazzcat-com",
+    "docs/standard",
+    ".zazzle/zizd/generator"
+  ],
+  "steps": [
+    {
+      "name": "check",
+      "path": ".zazzle/zizd/generator/check"
+    },
+    {
+      "name": "build",
+      "path": ".zazzle/zizd/generator/build"
+    },
+    {
+      "name": "release",
+      "path": ".zazzle/zizd/generator/release",
+      "deploys": true
+    }
+  ],
+  "environments": {
+    "release": {
+      "branch": "release/generator",
+      "config": {
+        "release": [
+          "GITHUB_RELEASE_TOKEN"
+        ]
+      }
+    }
+  },
+  "supersede": true,
+  "halt": {
+    "deployment": "should"
+  }
+}
