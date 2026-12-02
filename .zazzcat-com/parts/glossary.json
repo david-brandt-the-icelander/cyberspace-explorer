@@ -31,7 +31,7 @@
     {
       "id": "knowledge-file",
       "title": "Knowledge document",
-      "summary": "A document of one of the standard's twenty-five knowledge kinds (vision, backlog, decisions and the rest), shown as cards under the Knowledge tab.",
+      "summary": "A document of one of the standard's twenty-six knowledge kinds (vision, backlog, decisions and the rest), shown as cards under the Knowledge tab.",
       "notToBeConfusedWith": [
         "View"
       ],
@@ -137,7 +137,7 @@
         "~space"
       ],
       "notToBeConfusedWith": [
-        "zspace-explorer"
+        "zspace"
       ]
     },
     {
@@ -297,7 +297,7 @@
     {
       "id": "worker",
       "title": "Worker",
-      "summary": "The Cloudflare Worker in worker/ that serves the page at cyberspace-explorer.com, signs readers in with GitHub, and serves the crawler's views and admin page.",
+      "summary": "The Cloudflare Worker in worker/ that serves the page at zazzcat.com/apps/zspace and cyberspace-explorer.com, signs readers in with GitHub, and serves the crawler's views and admin page.",
       "notToBeConfusedWith": [
         "Page"
       ]

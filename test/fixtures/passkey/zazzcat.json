@@ -1,0 +1,30 @@
+{
+  "about": "A passkey registered at https://zazzcat.com/apps/zspace/ by Chrome's virtual authenticator (CTAP2, internal, user verification), driven by Playwright: its attestation object and id, the contributors.json entry the page showed, and an assertion the same passkey made for a signed edit.",
+  "rpId": "zazzcat.com",
+  "origin": "https://zazzcat.com",
+  "userId": "u-ann",
+  "rawId": "wnJs4WnPOI__Gt1v7vRyu2xdAwhq30vu6EdGZc7tcSM",
+  "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVik5e_L_jwPBqx8kfK08yyUCDLPnAGCzwG9ZqlWAuG4pcxFAAAAAQECAwQFBgcIAQIDBAUGBwgAIMJybOFpzziP_xrdb-70crtsXQMIat9L7uhHRmXO7XEjpQECAyYgASFYIN-ve9cFOlh4D3DHlLJy97PcQPCg7Oxi7ApJ7_Aw1-iCIlggcQ95g-30GeFu08QTBzsHWepi-6DyrbgMQepnedhP1zE",
+  "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVnBmcTkyRTc4Q3QxcUFFMlVsN3Q4NFdQZ25hR2luTHgyMkx0VlA2bk5wOCIsIm9yaWdpbiI6Imh0dHBzOi8vemF6emNhdC5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2V9",
+  "entry": {
+    "id": "u-ann",
+    "kind": "person",
+    "roles": [],
+    "keys": [
+      {
+        "alg": "webauthn-es256",
+        "public_key": "BN-ve9cFOlh4D3DHlLJy97PcQPCg7Oxi7ApJ7_Aw1-iCcQ95g-30GeFu08QTBzsHWepi-6DyrbgMQepnedhP1zE",
+        "rp_id": "zazzcat.com",
+        "origins": [
+          "https://zazzcat.com"
+        ],
+        "credential_id": "wnJs4WnPOI__Gt1v7vRyu2xdAwhq30vu6EdGZc7tcSM"
+      }
+    ]
+  },
+  "assertion": {
+    "authenticatorData": "5e_L_jwPBqx8kfK08yyUCDLPnAGCzwG9ZqlWAuG4pcwFAAAAAg",
+    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiQ3hNai1LcTdCUWswRTJXOVFiNm9NNWpGalRqTnBhRUVEam00RzFYdmc0TSIsIm9yaWdpbiI6Imh0dHBzOi8vemF6emNhdC5jb20iLCJjcm9zc09yaWdpbiI6ZmFsc2UsIm90aGVyX2tleXNfY2FuX2JlX2FkZGVkX2hlcmUiOiJkbyBub3QgY29tcGFyZSBjbGllbnREYXRhSlNPTiBhZ2FpbnN0IGEgdGVtcGxhdGUuIFNlZSBodHRwczovL2dvby5nbC95YWJQZXgifQ",
+    "signature": "MEQCIBOwQNvOhqLCZ93WfOduIDx-WJ7OE77irr8WVO_6VsCCAiB6-lDpFdmSzSpl4sVg3UO2DNoRSuPoJSN6ca-tYEuE3A"
+  }
+}

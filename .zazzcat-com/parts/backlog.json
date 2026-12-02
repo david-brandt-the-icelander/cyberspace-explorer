@@ -5,7 +5,7 @@
     {
       "id": "design-pass",
       "title": "Design pass",
-      "type": "design",
+      "type": "feature",
       "status": "accepted",
       "priority": "high",
       "summary": "A designer reviews and improves the browser's design, from the description of the product in this repository's zspace.",
@@ -34,6 +34,11 @@
         {
           "ref": ".#contracts",
           "relation": "depends-on"
+        },
+        {
+          "relation": "affects",
+          "ref": ".#component/screen",
+          "description": "The pass redesigns everything the reader sees."
         }
       ],
       "evidenceStatus": "proposed"
@@ -59,6 +64,13 @@
         {
           "path": "index.html",
           "symbol": "showSignIn"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#component/sign-in",
+          "description": "The comment is in the sign-in code."
         }
       ]
     },
@@ -88,6 +100,11 @@
         {
           "ref": ".#quality-requirements/space-frame-rate",
           "relation": "relates-to"
+        },
+        {
+          "relation": "affects",
+          "ref": ".#component/hud",
+          "description": "The Layers panel would offer tick boxes for a file's use cases or journeys."
         }
       ],
       "evidenceStatus": "source-verified",
@@ -140,6 +157,11 @@
           "path": "docs/cyberspace-mode-spec.md",
           "relation": "documents",
           "description": "Its acceptance checklist."
+        },
+        {
+          "relation": "affects",
+          "ref": ".#feature/cyberspace",
+          "description": "The checklist checks Cyberspace in two more browsers."
         }
       ],
       "evidenceStatus": "documented"
@@ -147,7 +169,7 @@
     {
       "id": "slid-back-tower-address",
       "title": "Give a tower with every floor in an address of its own",
-      "type": "improvement",
+      "type": "feature",
       "status": "proposed",
       "priority": "low",
       "summary": "Slide back leaves #<folder>|~space in the address, which also means the folder's first drawn view pulled out, so a reload, a shared link or Back brings a floor out again. #<folder>|view:|~space, an empty view, would say it without breaking any copy of the page.",
@@ -170,6 +192,11 @@
         {
           "ref": ".#decisions/address-is-state",
           "relation": "relates-to"
+        },
+        {
+          "relation": "affects",
+          "ref": ".#feature/deep-links",
+          "description": "A slid-back tower gets an address of its own."
         }
       ],
       "evidenceStatus": "source-verified",
@@ -199,7 +226,7 @@
     {
       "id": "step-touches",
       "title": "Let a use case step name the parts it touches",
-      "type": "improvement",
+      "type": "enabler",
       "status": "proposed",
       "priority": "low",
       "summary": "Propose a field in describe-use-case (and describe-user-journey) upstream, such as touches: [{ path, kind, id }], so Cyberspace can light exactly what a step affects instead of inferring it (decision inferred-reach).",
@@ -208,7 +235,14 @@
         "kind": "conversation",
         "by": "owner",
         "date": "2026-11-19"
-      }
+      },
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#feature/cyberspace",
+          "description": "Cyberspace would light what a step names instead of inferring it."
+        }
+      ]
     },
     {
       "id": "zizd-pipelines",
@@ -236,6 +270,23 @@
         {
           "path": "test/pipelines.test.js"
         }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#component/worker",
+          "description": "The site pipeline builds and deploys it."
+        },
+        {
+          "relation": "affects",
+          "ref": ".#component/crawler",
+          "description": "The crawler pipeline builds and deploys it."
+        },
+        {
+          "relation": "affects",
+          "ref": ".#component/crates",
+          "description": "The generator pipeline builds and releases it."
+        }
       ]
     },
     {
@@ -260,6 +311,11 @@
         {
           "path": "docs/standard/generators/README.md",
           "relation": "documents"
+        },
+        {
+          "relation": "affects",
+          "ref": ".#requirements/reference-generators",
+          "description": "The second reference generator."
         }
       ]
     },
@@ -269,7 +325,7 @@
       "type": "feature",
       "status": "done",
       "priority": "medium",
-      "summary": "A reference or a related entry that names another zspace in the same bundle should open it in the explorer, not leave for its repository.",
+      "summary": "A reference or a related entry that names another zspace in the same bundle should open it in zspace, not leave for its repository.",
       "details": "The bundle menu is the way between zspaces now. With the whole collection at hand, a zspace's related entries ({ \"zspace\": \"#api\" }) and its references to another place could be matched to a bundle id and opened as ?bundle=…&space=…, the place after # included. The page does not show related entries at all yet. Done 2026-12-02: the bundle menu marks each zspace that the current one names in `related` as `#id` or `.#id` with its relation; the page still shows no other related entries.",
       "acceptanceCriteria": [
         "A related entry whose zspace is a bundle id appears in the view, and opens that zspace",
@@ -288,6 +344,13 @@
         },
         {
           "path": "test/bundle.test.js"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#use-case/browse-bundle",
+          "description": "A link in a view becomes a way between the bundle's zspaces."
         }
       ]
     },
@@ -308,7 +371,14 @@
         "by": "agent",
         "date": "2026-12-01"
       },
-      "evidenceStatus": "proposed"
+      "evidenceStatus": "proposed",
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#operation/pick-zspace",
+          "description": "The switch would happen without a reload."
+        }
+      ]
     },
     {
       "id": "bundle-doc-comments-more-languages",
@@ -339,6 +409,13 @@
         },
         {
           "path": "test/doc-languages.test.js"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#feature/doc-comments",
+          "description": "More languages' doc comments shown beside the sources."
         }
       ]
     }

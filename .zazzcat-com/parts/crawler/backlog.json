@@ -35,6 +35,13 @@
         {
           "path": "crawler/test/sources.test.js"
         }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "crawler#component/web",
+          "description": "Two more sources for a website."
+        }
       ]
     },
     {
@@ -71,7 +78,19 @@
           "path": "crawler/test/ai.test.js"
         }
       ],
-      "evidenceStatus": "source-verified"
+      "evidenceStatus": "source-verified",
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "crawler#component/ai",
+          "description": "The AI step counts its spending and stops at the budget."
+        },
+        {
+          "relation": "affects",
+          "ref": "worker#feature/admin-page",
+          "description": "/admin sets the budget and shows the spend."
+        }
+      ]
     }
   ]
 }

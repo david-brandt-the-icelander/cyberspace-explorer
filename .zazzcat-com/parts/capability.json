@@ -47,7 +47,7 @@
           "symbol": "local"
         }
       ],
-      "responsibility": "Turns an address into the zspace's documents, by area: finds the entry document, checks it is zspace 1, draft 6, reads the documents it holds in whichever form, with the reader's token where one is needed, and says what it could not read or skipped.",
+      "responsibility": "Turns an address into the zspace's documents, by area: finds the entry document, checks it is zspace 1, draft 6 or 7, reads the documents it holds in whichever form, with the reader's token where one is needed, and says what it could not read or skipped.",
       "operations": [
         {
           "path": "index.html",
@@ -69,7 +69,7 @@
       "access": [
         "Anyone who can open the page; the repository's host decides what they may read.",
         "A signed-in reader reads GitHub with their own account, through the Worker; anyone else with their pasted token, or with none.",
-        "A website only on cyberspace-explorer.com, and only one the crawler explores.",
+        "A website only where the Worker serves the page (zazzcat.com/apps/zspace, cyberspace-explorer.com), and only one the crawler explores.",
         "A workspace: whoever runs the host page that hands it over, with no token."
       ],
       "evidenceStatus": "source-verified"

@@ -8,7 +8,7 @@
       "summary": "/admin is for readers signed in to icelander.net who hold the role explorer:admin or are admins of the tenant ADMIN_TENANT names (decisions admin-door and admin-tenant-key); the login service doesn't define the role yet and ADMIN_TENANT is not set, so nobody gets in, not even the owner.",
       "status": "open",
       "cause": "Roles are defined in icelander.net's login service (ROLES in accounts/src/config.js), in another repository, and a change to its sign-in is the owner's to approve.",
-      "unblockWhen": "Either icelander.net's ROLES has \"explorer:admin\" and its accounts Worker is deployed with the app explorer, or the owner sets ADMIN_TENANT to the explorer's tenant id and the login service reports tenants to the app explorer.",
+      "unblockWhen": "Either icelander.net's ROLES has \"explorer:admin\" and its accounts Worker is deployed with the app explorer, or the owner sets ADMIN_TENANT to zspace's tenant id and the login service reports tenants to the app explorer.",
       "canUnblock": "owner",
       "since": "2026-11-21",
       "blocked": [
@@ -43,7 +43,7 @@
       "summary": "REQUIRE_SIGN_IN is \"false\" in wrangler.jsonc, so the page, /api/space and the GitHub routes are open; it is to be set to \"true\" once icelander.net's accounts Worker is deployed with the app explorer.",
       "status": "open",
       "cause": "Every merge to main deploys this Worker, and with REQUIRE_SIGN_IN on and no login service to ask nobody could get in (the sign-in fails closed). The login service is in another repository, and deploying it is the owner's.",
-      "unblockWhen": "icelander.net's accounts Worker is deployed with the app explorer (callback https://cyberspace-explorer.com/identity/auth/callback, migrations 0002 and 0003); then REQUIRE_SIGN_IN is set to \"true\" in wrangler.jsonc and deployed (README.md, \"Setting it up once\", step 0).",
+      "unblockWhen": "icelander.net's accounts Worker is deployed with the app explorer (callbacks https://zazzcat.com/apps/zspace/identity/auth/callback and https://cyberspace-explorer.com/identity/auth/callback, migrations 0002 and 0003); then REQUIRE_SIGN_IN is set to \"true\" in wrangler.jsonc and deployed (README.md, \"Setting it up once\", step 0).",
       "canUnblock": "owner",
       "since": "2026-11-21",
       "blocked": [
@@ -61,6 +61,37 @@
         {
           "path": "wrangler.jsonc",
           "symbol": "REQUIRE_SIGN_IN"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Setting it up once (the owner)"
+        }
+      ]
+    },
+    {
+      "id": "zazzcat-setup",
+      "title": "zazzcat.com/apps/zspace waits for its sign-in callbacks and its GitHub OAuth App",
+      "summary": "The Worker serves zazzcat.com/apps/zspace once deployed, but sign-in to icelander.net there needs its callback registered, and \"connect your repositories\" there needs a second GitHub OAuth App.",
+      "status": "open",
+      "cause": "The callbacks and OAuth Apps are registered outside this repository: zeedentity's app explorer, GitHub's OAuth Apps, the Worker's secrets, the deploy token's zones and zeerah's OAuth client are the owner's.",
+      "unblockWhen": "zeedentity's app explorer has the callback https://zazzcat.com/apps/zspace/identity/auth/callback; a GitHub OAuth App with the callback https://zazzcat.com/apps/zspace/auth/github/callback has its client id and secret in the Worker's secrets ZSPACE_GITHUB_CLIENT_ID and ZSPACE_GITHUB_CLIENT_SECRET; the deploy's Cloudflare token may edit Workers Routes on zazzcat.com; and zeerah's GET /v1/oauth at zazzcat.com/apps/zeerah names a client registered for the redirect URI https://zazzcat.com/apps/zspace/ (README.md, \"Setting it up once\").",
+      "canUnblock": "owner",
+      "since": "2026-12-02",
+      "blocked": [
+        {
+          "ref": "worker#backlog/redirect-old-domain"
+        },
+        {
+          "ref": "worker#feature/oauth-sign-in",
+          "description": "Off at zazzcat.com until its OAuth App is set; the page falls back to pasted tokens there."
+        }
+      ],
+      "evidenceStatus": "documented",
+      "details": "What the Worker does with them is checked by test/base-path.test.js; whether they have been set can't be checked from this repository.",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "vars"
         },
         {
           "path": "README.md",

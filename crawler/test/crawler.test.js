@@ -105,10 +105,11 @@ test("fetcher: no-store bodies are not kept, and a network failure is status 0",
 });
 
 test("well-known: an entry document names files, related addresses and sections not for AI", () => {
-  const ok = { zspace: 1, draft: 6, name: "X", documents: [] };
+  const ok = { zspace: 1, draft: 7, name: "X", documents: [] };
   assert.equal(readDeclaration(null, "https://x.is").error, "not a JSON object");
   assert.equal(readDeclaration({ ...ok, zspace: 2 }, "https://x.is").error, "zspace must be 1");
   assert.match(readDeclaration({ ...ok, draft: 5 }, "https://x.is").error, /draft 5 is not a draft this crawler reads/);
+  assert.equal(readDeclaration({ ...ok, draft: 6 }, "https://x.is").error, undefined, "draft 6 is still read");
   assert.match(readDeclaration({ ...ok, documents: { directory: "d" } }, "https://x.is").error, /cannot be listed/);
   const none = readDeclaration({ ...ok, noAi: ["/x"] }, "https://x.is");
   assert.deepEqual(none.noAi, ["/x"], "no documents of its own: the site is inferred, minus /x");

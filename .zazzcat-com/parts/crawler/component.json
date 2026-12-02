@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "How the crawler is built",
-  "description": "A schedule and a queue consumer around one scan of one address. A scan reads a git repository through its host's API or a website through the polite fetcher, and writes the address's index, its zspace and the metadata it collected to the bucket the explorer reads. An AI step classifies what was collected, and a document writer turns that into a zspace.",
+  "description": "A schedule and a queue consumer around one scan of one address. A scan reads a git repository through its host's API or a website through the polite fetcher, and writes the address's index, its zspace and the metadata it collected to the bucket zspace reads. An AI step classifies what was collected, and a document writer turns that into a zspace.",
   "sources": [
     {
       "path": "crawler/src/index.js",

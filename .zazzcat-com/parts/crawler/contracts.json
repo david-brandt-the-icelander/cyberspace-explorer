@@ -11,7 +11,7 @@
         "websites (.#actor/website)"
       ],
       "guarantees": [
-        "zspace: 1 and the draft the crawler reads (6) are both required; an entry document that lacks either is ignored, with the reason kept as declarationError, and the site is read as if it had none.",
+        "zspace: 1 and a draft the crawler reads (6 or 7) are both required; an entry document that lacks either is ignored, with the reason kept as declarationError, and the site is read as if it had none.",
         "An entry document with no documents still counts: its noAi sections apply and its related addresses are added, all disabled, while the crawler infers the site's zspace.",
         "Documents are embedded or named by `file` (a path from the entry document, at most 500, never absolute or through `..`); a website cannot be listed, so a `directory` is refused. A named file that does not answer 200 with JSON is left out.",
         "Related addresses are read by their `location`, at most 50. When the entry document holds documents, the first with the relation `source` that is a repository on github.com or gitlab.com over https is added and crawled at once.",
@@ -42,7 +42,7 @@
     {
       "id": "address-index",
       "title": "space/<id>/index.json",
-      "summary": "What one scan of an address left, read first by the explorer's Worker.",
+      "summary": "What one scan of an address left, read first by zspace's Worker.",
       "contractType": "persistence",
       "consumers": [
         "worker/space.js",
@@ -54,7 +54,7 @@
         "web: continueFrom while a scan is unfinished; declarationError when an entry document was rejected; related and noAi; repository for a cooperating site.",
         "After the AI step: paths names the documents it wrote, needsAi is 0, and aiAt and aiModel say when and with which model."
       ],
-      "compatibility": "Fields are only added. Whatever the source, files/ holds a zspace: the entry document at its root and the documents at the paths it names, so the explorer reads it as it reads a repository.",
+      "compatibility": "Fields are only added. Whatever the source, files/ holds a zspace: the entry document at its root and the documents at the paths it names, so zspace reads it as it reads a repository.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

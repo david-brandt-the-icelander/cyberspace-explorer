@@ -1,0 +1,59 @@
+{
+  "kind": "operation",
+  "title": "How the API is reached",
+  "description": "Its routes.",
+  "sources": [
+    {
+      "path": "api/server.js",
+      "symbol": "default"
+    }
+  ],
+  "entities": [
+    {
+      "id": "post-login",
+      "name": "POST /login",
+      "description": "Signs a person in.",
+      "sources": [
+        {
+          "path": "api/server.js",
+          "symbol": "default"
+        }
+      ],
+      "entrypoint": {
+        "path": "api/login.js",
+        "symbol": "login"
+      },
+      "action": "command",
+      "authorization": "None",
+      "result": "A session cookie.",
+      "failures": [
+        "The passkey is wrong"
+      ]
+    },
+    {
+      "id": "post-logout",
+      "name": "POST /logout",
+      "description": "Signs a person out.",
+      "sources": [
+        {
+          "path": "api/server.js",
+          "symbol": "default"
+        }
+      ],
+      "entrypoint": {
+        "path": "api/logout.js",
+        "symbol": "logout"
+      },
+      "action": "command",
+      "authorization": "A session",
+      "result": "No session.",
+      "failures": []
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "api#component",
+      "relationship": "The parts that answer them."
+    }
+  ]
+}

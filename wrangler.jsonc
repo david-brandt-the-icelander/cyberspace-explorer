@@ -1,5 +1,8 @@
-// The zspace-explorer, a Worker on a domain of its own, cyberspace-explorer.com (README.md, "Deploying").
-// A custom domain: Cloudflare creates the DNS record and the certificate on deploy.
+// zspace, one Worker at two addresses (README.md, "The service" and "Deploying"): https://zazzcat.com/apps/zspace, where every
+// z* app is (zazzcat.com/apps/<name>, the Worker mounted under that path on the zazzcat.com zone, as zeerah and zizd are), and
+// https://cyberspace-explorer.com, its old domain of its own, a custom domain (Cloudflare creates the DNS record and the
+// certificate on deploy), served the same until it redirects (backlog redirect-old-domain).
+// The name stays cyberspace-explorer: the deploys, the crawler's shared database and the owner's tokens know it by it.
 // The CI/CD container deploys it when main is green (README.md, "Deploying"; .zazzcat-com/parts/pipeline.json).
 // No secrets belong in this file.
 {
@@ -9,16 +12,24 @@
   "compatibility_date": "2026-09-22",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "cyberspace-explorer.com", "custom_domain": true }],
-  // Who the reader is: icelander.net's login service (the same Cloudflare account), app "explorer", callback
-  // https://cyberspace-explorer.com/identity/auth/callback registered in its APPS. No secret is needed for it.
+  "routes": [
+    { "pattern": "cyberspace-explorer.com", "custom_domain": true },
+    { "pattern": "zazzcat.com/apps/zspace*", "zone_name": "zazzcat.com" }
+  ],
+  // Who the reader is: icelander.net's login service (the same Cloudflare account), app "explorer", with both callbacks
+  // registered in its APPS: https://zazzcat.com/apps/zspace/identity/auth/callback and
+  // https://cyberspace-explorer.com/identity/auth/callback (each address uses its own). No secret is needed for it.
   // /admin needs that sign-in and its role explorer:admin, which the owners hold (worker/space.js), whatever
   // REQUIRE_SIGN_IN says.
   // The owner may also set the var ADMIN_TENANT to the explorer's tenant id (t-…): its admins open /admin too.
   "services": [{ "binding": "ACCOUNTS", "service": "accounts", "entrypoint": "Internal" }],
   "vars": {
-    // The GitHub OAuth App's registered callback is ${PUBLIC_ORIGIN}/auth/github/callback (unchanged: it only reads repositories).
-    "PUBLIC_ORIGIN": "https://cyberspace-explorer.com",
+    // Where zspace is: its origin and base path. Every route is served under the base (/apps/zspace/auth/me, …) and the
+    // cookies there have Path=/apps/zspace. Its GitHub OAuth App's callback is ${PUBLIC_URL}/auth/github/callback.
+    "PUBLIC_URL": "https://zazzcat.com/apps/zspace",
+    // The old addresses, served the same, comma-separated. Its GitHub OAuth App's callback is
+    // https://cyberspace-explorer.com/auth/github/callback (unchanged).
+    "LEGACY_URLS": "https://cyberspace-explorer.com",
     // "true": the page, /api/space and the GitHub routes need a sign-in to icelander.net. It is "false" until
     // icelander.net's accounts Worker (with the app "explorer", migrations 0002 and 0003) is deployed, because every
     // merge to main deploys this Worker; then set it to "true" and deploy. "false" is how it always was.
@@ -31,8 +42,10 @@
   "d1_databases": [{ "binding": "DB", "database_name": "cyberspace", "database_id": "e1a30fa2-23bf-4ecc-9555-862455ca55c2" }],
   "r2_buckets": [{ "binding": "SPACE", "bucket_name": "cyberspace" }],
   "queues": { "producers": [{ "binding": "SCANS", "queue": "cyberspace-scans" }] },
-  // Secrets, set with `wrangler secret put … -c wrangler.jsonc`, never here:
-  //   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET   the GitHub OAuth App; sign-in is off without them
-  //   SESSION_SECRET                           a long random string that seals the cookies
+  // Secrets, set with `wrangler secret put … -c wrangler.jsonc`, never here. GitHub allows one callback per OAuth App, so
+  // each address has its own; "connect your repositories" is off at an address without its pair:
+  //   ZSPACE_GITHUB_CLIENT_ID, ZSPACE_GITHUB_CLIENT_SECRET   the OAuth App of PUBLIC_URL (zazzcat.com/apps/zspace)
+  //   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET                 the OAuth App of cyberspace-explorer.com
+  //   SESSION_SECRET                                         a long random string that seals the cookies
   "observability": { "enabled": true }
 }

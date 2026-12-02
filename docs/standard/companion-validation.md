@@ -1,6 +1,6 @@
 # Companion standard: validating a zspace
 
-**Draft 6.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. That standard says what is correct; this one says how to find out, and how to show that a validator does.
+**Draft 7.** Companion to the [zspace metadata standard](zspace-metadata-standard.md), version 1. That standard says what is correct; this one says how to find out, and how to show that a validator does.
 
 ## 1. Three kinds of check
 
@@ -24,6 +24,9 @@ A validator reports every rule that fails, each with where (the document and the
 6. **Edges resolve inside a document.** Every `from` and `to` is an id of the same document; `initialState` is a state; `deployedTo` is a node; `atStep` is a step of the same use case.
 7. **A step's actor matches its kind.** A step with `participantKind` `actor` has an `actorRef`; a step by the `system` has none (the schema also says this).
 8. **Components name their area.** A component that is not `external` has an `area`; a component with a `diagram` has the area that diagram is of.
+9. **Every item has an anchor** ([standard §8.5](zspace-metadata-standard.md#85-work)). Every `backlog` record has a relationship with `relation` `affects` whose `ref` names a record that is there, in a document of kind `capability`, `feature`, `user-journey`, `use-case`, `operation`, `component`, `requirements` or `quality-requirements`.
+10. **A task is part of work.** A task's `partOf.ref` names a record that is there in a `backlog` or a `tasks` document.
+11. **Teams are teams.** An assignee of kind `team`, and a team's `parent`, name a record that is there in a `teams` document.
 
 ## 3. Output
 
@@ -46,7 +49,9 @@ An implementation conforms when it gives the expected verdict on every case. A c
 | --- | --- |
 | The single and directory examples | They hold the same zspace; both are valid |
 | A website's entry document with `documents: []` and `related` | An empty zspace is valid |
-| One document of each of the 10 view kinds and each of the 25 knowledge kinds | Every kind is accepted |
+| One document of each of the 10 view kinds and each of the 26 knowledge kinds | Every kind is accepted |
+| Two backlog items, anchored to a use case and to a component; a task assigned to a team, a subtask assigned to an agent and one to a person, with `claimedUntil`, `rank` and `comments`; a team with a `parent` | The work kinds are accepted |
+| A backlog item anchored to a requirement | Allowed |
 | An `x-34141341-foobar` field on an entry, a document, a record, a source | Extensions are allowed |
 | A document of kind `x-34141341-sketch` with a `title` | An extension kind is allowed |
 | A relationship with `path` and no `ref` | A locator is allowed |
@@ -59,7 +64,7 @@ An implementation conforms when it gives the expected verdict on every case. A c
 
 | Case | Expect |
 | --- | --- |
-| `zspace` is `2` or missing; `draft` missing or not the current draft; `name` or `documents` missing | error |
+| `zspace` is `2` or missing; `draft` missing or not the current draft (`5`, `6`); `name` or `documents` missing | error |
 | A document of kind `sketch`, `actors` or `folder` | error (unknown kind) |
 | A field `x-foobar` (no id of its own), or a kind `x-sketch` | error |
 | A field the standard does not name, on an entry, a document or a record | error |
@@ -70,6 +75,11 @@ An implementation conforms when it gives the expected verdict on every case. A c
 | A `related` entry with neither `location` nor `zspace`; a malformed zspace reference | error |
 | `documents` as a list *and* a directory | error |
 | A state diagram with no `id` | error |
+| A backlog `type` of `bug`, or none; a `rank` that is not a number | error |
+| A comment with no `by`, a `by` that is not a user id (`Ann Baker`), or an `at` that is not UTC (`2026-12-02 10:00`) | error |
+| A task `state` of `done`; a task with no `partOf`, or a `partOf` with a `path` | error |
+| An assignee `{ "kind": "person", "name": … }`, a user id with a space, or a team with an `id`; a `claimedUntil` that is not UTC | error |
+| A team with no `members`; an `owns` of `../x` | error |
 
 **Invalid: integrity**
 
@@ -84,6 +94,9 @@ An implementation conforms when it gives the expected verdict on every case. A c
 | A relationship, transition, `initialState`, `deployedTo` or `atStep` that names nothing | 6 |
 | A step by an `actor` with no `actorRef`; by the `system` with one | 7 |
 | A component with no `area` that is not `external` | 8 |
+| A backlog item with no relationships; whose `affects` names a decision, a document rather than a record, or a locator; or whose only reference to a use case is `relates-to` | 9 |
+| A task `partOf` a decision, a document, or a record that is not there | 10 |
+| An assignee of kind `team`, or a team's `parent`, that names an actor | 11 |
 
 **Evidence (warnings only)**: a source whose file is missing from the system gives a warning and a valid verdict.
 

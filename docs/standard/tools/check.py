@@ -25,6 +25,8 @@ EMBEDDED_V = Draft202012Validator({"$ref": ENTRY["$id"] + "#/$defs/embeddedDocum
 RECORDS = ("entities", "components", "types", "states", "nodes")
 UNIQUE = RECORDS + ("artifacts", "flow", "stages")
 NODE_KINDS = {"process", "host", "database", "cache", "external-service", "client"}
+# The kinds of document whose records a backlog item may be anchored to (the anchor rule).
+ANCHOR_KINDS = {"capability", "feature", "user-journey", "use-case", "operation", "component", "requirements", "quality-requirements"}
 
 
 def where(error):
@@ -110,7 +112,7 @@ def check(entry_path):
             if isinstance(item, dict) and "file" in item:
                 problems += [f"documents/{index}: {where(e)}: {e.message[:200]}" for e in FILE_V.iter_errors(item)]
     documents = gather(entry_path, entry, problems)
-    keys, records = Counter(), {}
+    keys, records, kinds = Counter(), {}, {}
     for place, doc, is_file in documents:
         validator = DOCUMENT_V if is_file else EMBEDDED_V
         problems += [f"{place}: {where(e)}: {e.message[:200]}" for e in validator.iter_errors(doc)]
@@ -124,6 +126,7 @@ def check(entry_path):
         for collection in RECORDS:
             ids |= {r.get("id") for r in doc.get(collection, []) if isinstance(r, dict)}
         records[key] = ids
+        kinds[key] = doc.get("kind")
         for collection in UNIQUE:
             counts = Counter(r.get("id") for r in doc.get(collection, []) if isinstance(r, dict))
             problems += [f"{place}: {collection}: duplicate id {i!r}" for i, n in counts.items() if n > 1]
@@ -142,7 +145,45 @@ def check(entry_path):
                 problems.append(f"{here}: unresolved reference {value}")
             elif record and record not in records[(area, document)]:
                 problems.append(f"{here}: {area}#{document} has no record {record}")
+    for place, doc, _ in documents:
+        problems += work(place, doc, records, kinds)
     return problems
+
+
+def names(value, records, kinds, wanted):
+    """Whether a reference names a record that is there, in a document of one of the wanted kinds."""
+    if not isinstance(value, str):
+        return False
+    area, _, rest = value.partition("#")
+    document, _, record = rest.partition("/")
+    return bool(record) and kinds.get((area, document)) in wanted and record in records.get((area, document), ())
+
+
+def work(place, doc, records, kinds):
+    """The rules of the work kinds: the anchor rule, what a task is part of, and that teams are teams."""
+    out = []
+    kind = doc.get("kind")
+    for entity in doc.get("entities", []):
+        if not isinstance(entity, dict):
+            continue
+        name = entity.get("id")
+        if kind == "backlog":
+            anchors = [r.get("ref") for r in entity.get("relationships", []) if isinstance(r, dict) and r.get("relation") == "affects"]
+            if not any(names(ref, records, kinds, ANCHOR_KINDS) for ref in anchors):
+                out.append(f"{place}: {name}: no affects relationship names a capability, feature, user-journey, use-case, operation, component or requirement record (the anchor rule)")
+        if kind == "tasks":
+            part = entity.get("partOf")
+            ref = part.get("ref") if isinstance(part, dict) else None
+            if not names(ref, records, kinds, {"backlog", "tasks"}):
+                out.append(f"{place}: {name}: partOf {ref!r} is not a backlog or tasks record")
+            assignee = entity.get("assignee")
+            if isinstance(assignee, dict) and assignee.get("kind") == "team" and not names(assignee.get("ref"), records, kinds, {"teams"}):
+                out.append(f"{place}: {name}: assignee {assignee.get('ref')!r} is not a teams record")
+        if kind == "teams":
+            parent = entity.get("parent")
+            if isinstance(parent, dict) and not names(parent.get("ref"), records, kinds, {"teams"}):
+                out.append(f"{place}: {name}: parent {parent.get('ref')!r} is not a teams record")
+    return out
 
 
 def edges(place, doc):

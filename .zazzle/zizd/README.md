@@ -14,7 +14,7 @@ Registering them is the owner's: copy each file to the orchestrator's path above
 
 | Pipeline | Builds | Deploys | Steps |
 |---|---|---|---|
-| `site` | `main` | the explorer's Worker (`wrangler.jsonc`) to cyberspace-explorer.com | `test` → `build` → `deploy` |
+| `site` | `main` | zspace's Worker (`wrangler.jsonc`) to zazzcat.com/apps/zspace and cyberspace-explorer.com | `test` → `build` → `deploy` |
 | `crawler` | `main` | the cyberspace-crawler Worker (`crawler/wrangler.jsonc`) | `test` → `build` → `deploy` |
 | `generator` | `main`, and `release/generator` as the environment `release` | in `release` only: the tag `generator-v<version>` and the GitHub release with the Linux binaries | `check` → `build` → `release` |
 
@@ -24,7 +24,7 @@ Registering them is the owner's: copy each file to the orchestrator's path above
 |---|---|---|---|---|
 | `test` | build | `node:22.21.1-bookworm-slim`, python3 with jsonschema 4.26.0 | `npm test`: the Worker, the page's pure functions, the VS Code extension and the crawler (whose tests check its views against the skills' schemas with Python's jsonschema) | nothing |
 | `site/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `wrangler deploy --dry-run --outdir` of `wrangler.jsonc` | `worker/` (the bundle: `index.js` and the modules it imports as text), `wrangler.jsonc`, `BUILD` |
-| `site/deploy` | deploy (`deploys: true`) | the same, with curl | from the build's artifacts only: `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`/` says "zspace-explorer", `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
+| `site/deploy` | deploy (`deploys: true`) | the same, with curl | from the build's artifacts only: `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`https://zazzcat.com/apps/zspace/` and `https://cyberspace-explorer.com/` say `<title>zspace</title>` and their `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
 | `crawler/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `npm ci --prefix crawler`, then `wrangler deploy --dry-run --outdir` of `crawler/wrangler.jsonc` | `src/` (the bundle, with `@anthropic-ai/sdk` inside it), `wrangler.jsonc` (the crawler's), `BUILD` |
 | `crawler/deploy` | deploy (`deploys: true`) | the same | from the build's artifacts only: `wrangler deploy src/index.js --no-bundle` | nothing |
 | `generator/check` | build | `rust:1.100.0-slim-bookworm`, clippy, rustfmt, Python's jsonschema 4.26.0 | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cyberspace-generator validate` | nothing |
@@ -159,7 +159,7 @@ These are names only. The values are in the orchestrator's config files (later z
 
 | Key | Step | File | Where it goes |
 |---|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | `site` → `deploy` | `config/david-brandt-the-icelander/cyberspace-explorer/site.json` | `deploy_keys`. It needs Workers Scripts: Edit on the account, and Workers Routes: Edit and DNS: Edit on cyberspace-explorer.com (README.md, "Setting it up once", step 3). |
+| `CLOUDFLARE_API_TOKEN` | `site` → `deploy` | `config/david-brandt-the-icelander/cyberspace-explorer/site.json` | `deploy_keys`. It needs Workers Scripts: Edit on the account, and Workers Routes: Edit on cyberspace-explorer.com and zazzcat.com, and DNS: Edit on cyberspace-explorer.com (README.md, "Setting it up once", step 3). |
 | `CLOUDFLARE_API_TOKEN` | `crawler` → `deploy` | `config/david-brandt-the-icelander/cyberspace-explorer/crawler.json` | `deploy_keys`. It is the same token, which also needs D1: Edit, Workers R2 Storage: Edit and Queues: Edit (crawler/README.md, step 3). |
 | `GITHUB_RELEASE_TOKEN` | `generator` → `release`, in `release` | `config/david-brandt-the-icelander/cyberspace-explorer/generator@release.json` | `deploy_keys`. It needs Contents: write on this repository, to create the tag and the release. |
 

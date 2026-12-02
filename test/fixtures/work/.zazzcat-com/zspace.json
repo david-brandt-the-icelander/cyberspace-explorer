@@ -1,0 +1,10 @@
+{
+  "$schema": "https://zazzcat.com/pearls/zspace/1/draft/7/zspace.schema.json",
+  "zspace": 1,
+  "draft": 7,
+  "name": "Tally",
+  "description": "A fictional sign-in service with work in its zspace, for the explorer's work views; not a description of any real system.",
+  "documents": {
+    "directory": "parts"
+  }
+}

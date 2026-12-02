@@ -1,6 +1,6 @@
 [package]
 name = "cyberspace-generator"
-description = "Checks and lists a repository's zspace, the description the zspace-explorer shows."
+description = "Checks and lists a repository's zspace, the description the zspace app shows."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

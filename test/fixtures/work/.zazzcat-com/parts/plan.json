@@ -1,0 +1,31 @@
+{
+  "kind": "plan",
+  "title": "How it is delivered",
+  "entities": [
+    {
+      "id": "v1",
+      "title": "Version 1",
+      "summary": "The login first.",
+      "goal": "A faster login.",
+      "scope": [
+        {
+          "ref": "api#backlog/faster-login"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "title": "Version 2",
+      "summary": "Everything of v1 and the store.",
+      "goal": "A sturdier store.",
+      "scope": [
+        {
+          "ref": ".#plan/v1"
+        },
+        {
+          "ref": "api#backlog/store-cache"
+        }
+      ]
+    }
+  ]
+}

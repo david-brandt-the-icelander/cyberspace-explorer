@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://zazzcat.com/pearls/zspace/1/draft/6/zspace.schema.json",
+  "$id": "https://zazzcat.com/pearls/zspace/1/draft/7/zspace.schema.json",
   "title": "zspace",
   "description": "The entry document of a zspace: what a system is, how it is built and what is known about it. Version 1, under development.",
   "type": "object",
@@ -14,7 +14,7 @@
       "description": "The format version."
     },
     "draft": {
-      "const": 6,
+      "const": 7,
       "description": "While version 1 is under development: the draft this document follows. A draft may change without notice. Version 1 as released has no such field."
     },
     "name": {
@@ -388,6 +388,118 @@
         "title",
         "summary"
       ]
+    },
+    "userId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+      "description": "A user id: an opaque identifier issued by an identity service (zeedentity, for zazz), 1 to 128 letters, digits, '.', '_', ':' and '-'. Not a personal detail."
+    },
+    "utcTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "description": "A time in UTC: YYYY-MM-DDTHH:MM:SSZ."
+    },
+    "recordReference": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/entityRef"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      },
+      "description": "A reference to a record of this zspace: { \"ref\": \"<area>#<document>/<record>\" }."
+    },
+    "comment": {
+      "type": "object",
+      "properties": {
+        "by": {
+          "$ref": "#/$defs/userId"
+        },
+        "at": {
+          "$ref": "#/$defs/utcTime"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Markdown."
+        }
+      },
+      "required": [
+        "by",
+        "at",
+        "text"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/comment"
+      },
+      "description": "Comments on a backlog or tasks record, oldest first."
+    },
+    "rank": {
+      "type": "number",
+      "description": "Order among its siblings: lower comes first."
+    },
+    "assignee": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "person",
+                "agent"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/userId"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-[A-Za-z0-9._]+-.+$": true
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "team"
+            },
+            "ref": {
+              "$ref": "#/$defs/entityRef"
+            }
+          },
+          "required": [
+            "kind",
+            "ref"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-[A-Za-z0-9._]+-.+$": true
+          }
+        }
+      ],
+      "description": "Who has a task: a person or an agent by user id, or a team by a reference to a teams record."
     },
     "doc_component": {
       "type": "object",
@@ -2718,8 +2830,14 @@
             ],
             "properties": {
               "type": {
-                "type": "string",
-                "minLength": 1
+                "enum": [
+                  "feature",
+                  "defect",
+                  "debt",
+                  "chore",
+                  "spike",
+                  "enabler"
+                ]
               },
               "priority": {
                 "type": "string",
@@ -2754,6 +2872,12 @@
               "cost": {
                 "type": "string",
                 "minLength": 1
+              },
+              "rank": {
+                "$ref": "#/$defs/rank"
+              },
+              "comments": {
+                "$ref": "#/$defs/comments"
               }
             },
             "required": [
@@ -3026,29 +3150,23 @@
             ],
             "properties": {
               "state": {
-                "type": "string",
-                "minLength": 1
+                "enum": [
+                  "ready",
+                  "doing",
+                  "review",
+                  "blocked"
+                ]
               },
               "assignee": {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [],
-                "additionalProperties": false,
-                "patternProperties": {
-                  "^x-[A-Za-z0-9._]+-.+$": true
-                }
+                "$ref": "#/$defs/assignee"
+              },
+              "claimedUntil": {
+                "$ref": "#/$defs/utcTime",
+                "description": "Until when the assignee's claim holds, in UTC."
               },
               "partOf": {
-                "$ref": "#/$defs/reference"
+                "$ref": "#/$defs/recordReference",
+                "description": "The backlog record this task is part of, or another tasks record (a subtask)."
               },
               "dependsOn": {
                 "type": "array",
@@ -3065,10 +3183,17 @@
               "pullRequest": {
                 "type": "string",
                 "minLength": 1
+              },
+              "rank": {
+                "$ref": "#/$defs/rank"
+              },
+              "comments": {
+                "$ref": "#/$defs/comments"
               }
             },
             "required": [
-              "state"
+              "state",
+              "partOf"
             ],
             "unevaluatedProperties": false,
             "patternProperties": {
@@ -3267,6 +3392,84 @@
             "required": [
               "blocked",
               "unblockWhen"
+            ],
+            "unevaluatedProperties": false,
+            "patternProperties": {
+              "^x-[A-Za-z0-9._]+-.+$": true
+            }
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-[A-Za-z0-9._]+-.+$": true
+      }
+    },
+    "doc_teams": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "teams"
+        },
+        "area": {
+          "$ref": "#/$defs/areaId"
+        },
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "The document's id, unique in its area. Defaults to the kind."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the document is."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entityBase"
+              }
+            ],
+            "properties": {
+              "members": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/userId"
+                },
+                "description": "The team's members, by user id; possibly none."
+              },
+              "parent": {
+                "$ref": "#/$defs/recordReference",
+                "description": "The team this one is part of: a teams record."
+              },
+              "owns": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/areaId"
+                },
+                "description": "The areas the team owns."
+              }
+            },
+            "required": [
+              "members"
             ],
             "unevaluatedProperties": false,
             "patternProperties": {
@@ -4337,6 +4540,7 @@
                 "tasks",
                 "decisions",
                 "blockers",
+                "teams",
                 "area",
                 "contracts",
                 "verification",
@@ -4709,6 +4913,21 @@
           },
           "then": {
             "$ref": "#/$defs/doc_blockers"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "teams"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/doc_teams"
           }
         },
         {

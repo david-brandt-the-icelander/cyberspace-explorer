@@ -4,8 +4,8 @@
   "entities": [
     {
       "id": "github-client-id",
-      "title": "GitHub OAuth App client ID",
-      "summary": "Identifies the OAuth App to GitHub; one of the three settings sign-in needs.",
+      "title": "cyberspace-explorer.com's GitHub OAuth App client ID",
+      "summary": "Identifies the OAuth App to GitHub; one of the three settings sign-in at cyberspace-explorer.com (LEGACY_URLS) needs.",
       "key": "GITHUB_CLIENT_ID",
       "type": "string",
       "sensitive": false,
@@ -16,7 +16,7 @@
       "sources": [
         {
           "path": "worker/app.js",
-          "symbol": "configured"
+          "symbol": "githubApp"
         },
         {
           "path": "worker/app.js",
@@ -30,8 +30,8 @@
     },
     {
       "id": "github-client-secret",
-      "title": "GitHub OAuth App client secret",
-      "summary": "Proves the Worker is the OAuth App when it exchanges a code; one of the three settings sign-in needs.",
+      "title": "cyberspace-explorer.com's GitHub OAuth App client secret",
+      "summary": "Proves the Worker is the OAuth App when it exchanges a code; one of the three settings sign-in at cyberspace-explorer.com (LEGACY_URLS) needs.",
       "key": "GITHUB_CLIENT_SECRET",
       "type": "string",
       "sensitive": true,
@@ -42,7 +42,7 @@
       "sources": [
         {
           "path": "worker/app.js",
-          "symbol": "configured"
+          "symbol": "githubApp"
         },
         {
           "path": "worker/app.js",
@@ -77,33 +77,96 @@
       ]
     },
     {
-      "id": "public-origin",
-      "title": "Public origin",
-      "summary": "The app's address: the start of the GitHub OAuth callback address, and the Origin that sign-out, the admin API's changes and approaches must come from.",
-      "key": "PUBLIC_ORIGIN",
-      "type": "URL origin",
-      "default": "the origin of the request",
+      "id": "public-url",
+      "title": "Public URL",
+      "summary": "zspace's address, https://zazzcat.com/apps/zspace: its origin and base path; every route is served under the base there, its cookies have Path=/apps/zspace, and its GitHub OAuth App is the ZSPACE_ one.",
+      "key": "PUBLIC_URL",
+      "type": "URL (origin and path)",
+      "default": "unset: only LEGACY_URLS' addresses, and any other host at its root",
+      "sensitive": false,
+      "scope": "the Worker",
+      "takesEffect": "at-deploy",
+      "details": "Set in wrangler.jsonc under vars, beside the route zazzcat.com/apps/zspace*. Its GitHub OAuth App's registered callback is this URL followed by /auth/github/callback; icelander.net's callback is this URL followed by /identity/auth/callback, which zeedentity's app explorer must have registered.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "PUBLIC_URL"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "mountOf"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "githubApp"
+        }
+      ]
+    },
+    {
+      "id": "legacy-urls",
+      "title": "Old addresses",
+      "summary": "The addresses served the same as PUBLIC_URL during the move, comma-separated: https://cyberspace-explorer.com, at the root of its host.",
+      "key": "LEGACY_URLS",
+      "type": "comma-separated URLs",
+      "default": "unset",
+      "sensitive": false,
+      "scope": "the Worker",
+      "takesEffect": "at-deploy",
+      "details": "Their GitHub OAuth App is the one in GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, whose callback is https://cyberspace-explorer.com/auth/github/callback. The Origin that sign-out, the admin API's changes and approaches must come from is the address's own origin.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "LEGACY_URLS"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "mountOf"
+        }
+      ]
+    },
+    {
+      "id": "zspace-github-client-id",
+      "title": "zazzcat.com's GitHub OAuth App client ID",
+      "summary": "Identifies the OAuth App of zazzcat.com/apps/zspace to GitHub; with its secret and SESSION_SECRET, it turns on \"connect your repositories\" there.",
+      "key": "ZSPACE_GITHUB_CLIENT_ID",
+      "type": "string",
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "Set in wrangler.jsonc under vars. The OAuth App's registered callback must be this origin followed by /auth/github/callback. The icelander.net sign-in doesn't read it: its callback is the request's own origin followed by /identity/auth/callback.",
+      "details": "A Worker secret, though it is not secret: it is in the address the reader is sent to at GitHub. GitHub allows one callback URL per OAuth App, so zazzcat.com has its own, with the callback https://zazzcat.com/apps/zspace/auth/github/callback (README.md, \"Setting it up once (the owner)\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "worker/app.js",
-          "symbol": "origin"
-        },
-        {
-          "path": "worker/app.js",
-          "symbol": "signOut"
+          "symbol": "githubApp"
         },
         {
           "path": "wrangler.jsonc",
-          "symbol": "vars"
+          "symbol": "ZSPACE_GITHUB_CLIENT_ID"
+        }
+      ]
+    },
+    {
+      "id": "zspace-github-client-secret",
+      "title": "zazzcat.com's GitHub OAuth App client secret",
+      "summary": "Proves the Worker is zazzcat.com's OAuth App when it exchanges a code there.",
+      "key": "ZSPACE_GITHUB_CLIENT_SECRET",
+      "type": "string",
+      "sensitive": true,
+      "scope": "the Worker",
+      "takesEffect": "per-request",
+      "details": "A Worker secret, set with wrangler secret put. Sent only to GitHub's token endpoint, for a sign-in that started at zazzcat.com/apps/zspace.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "githubApp"
         },
         {
-          "path": "worker/space.js",
-          "symbol": "spaceRoutes"
+          "path": "worker/app.js",
+          "symbol": "callback"
         }
       ]
     },
@@ -136,7 +199,7 @@
     {
       "id": "admin-tenant",
       "title": "The tenant whose admins may use /admin",
-      "summary": "The id of the explorer's tenant (t-…); its admins and owners open /admin besides the holders of the role explorer:admin.",
+      "summary": "The id of zspace's tenant (t-…); its admins and owners open /admin besides the holders of the role explorer:admin.",
       "key": "ADMIN_TENANT",
       "type": "a tenant id (t-…)",
       "sensitive": false,
@@ -184,7 +247,7 @@
     },
     {
       "id": "require-sign-in",
-      "title": "Whether the explorer needs an icelander.net sign-in",
+      "title": "Whether zspace needs an icelander.net sign-in",
       "summary": "\"true\" makes the page, /api/space*, /auth/github/start, /auth/github/callback and /api/github/* need a sign-in to icelander.net; anything else, or unset, leaves them open. /admin needs it either way.",
       "key": "REQUIRE_SIGN_IN",
       "type": "string, \"true\" or anything else",
@@ -234,10 +297,10 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         }
       ],
-      "details": "The library is configured as `createAuth({ app: \"explorer\", cookie: \"explorer_identity\", basePath: \"/identity/auth\" })`. ACCOUNTS_JWKS holds only public keys, which check the tokens the login service signs; no secret is needed for the sign-in. Without either, sign-in answers 503 and nobody is signed in."
+      "details": "The library is configured as `createAuth({ app: \"explorer\", cookie: \"explorer_identity\", basePath: `${base}/identity/auth`, cookiePath: base || \"/\", home: `${base}/` })`, one per address (identityFor), so its callback is the address's own and its cookie is scoped to the base. ACCOUNTS_JWKS holds only public keys, which check the tokens the login service signs; no secret is needed for the sign-in. Without either, sign-in answers 503 and nobody is signed in."
     },
     {
       "id": "dev-sign-in",
@@ -249,7 +312,7 @@
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "Read by the vendored library: it is honoured only when the request's host is a local one, so it never signs anyone in at cyberspace-explorer.com.",
+      "details": "Read by the vendored library: it is honoured only when the request's host is a local one, so it never signs anyone in at zazzcat.com or cyberspace-explorer.com.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

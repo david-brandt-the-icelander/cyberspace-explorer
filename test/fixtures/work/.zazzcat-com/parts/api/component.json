@@ -1,0 +1,33 @@
+{
+  "kind": "component",
+  "title": "The API's parts",
+  "description": "A web front and a session store.",
+  "sources": [
+    {
+      "path": "api/server.js",
+      "symbol": "default"
+    }
+  ],
+  "components": [
+    {
+      "id": "web",
+      "name": "Web",
+      "responsibility": "Answers sign-in requests.",
+      "area": "api"
+    },
+    {
+      "id": "store",
+      "name": "Session store",
+      "responsibility": "Keeps sessions.",
+      "area": "api"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "web",
+      "to": "store",
+      "kind": "depends-on",
+      "description": "Reads and writes sessions."
+    }
+  ]
+}

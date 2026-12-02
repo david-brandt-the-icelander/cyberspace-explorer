@@ -1,0 +1,29 @@
+{
+  "kind": "teams",
+  "title": "Who takes the work",
+  "entities": [
+    {
+      "id": "core",
+      "title": "Core",
+      "summary": "Owns the service.",
+      "members": [
+        "u-ada",
+        "u-bo"
+      ],
+      "owns": [
+        "api"
+      ]
+    },
+    {
+      "id": "web",
+      "title": "Web",
+      "summary": "Owns the pages.",
+      "members": [
+        "u-cy"
+      ],
+      "parent": {
+        "ref": ".#teams/core"
+      }
+    }
+  ]
+}

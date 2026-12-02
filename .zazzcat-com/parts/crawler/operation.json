@@ -1,7 +1,7 @@
 {
   "kind": "operation",
   "title": "How the crawler is woken",
-  "description": "The crawler Worker's three handlers: its schedule, its queue consumer and a health check. It has no public route; /admin, /api/space and /crawler are the explorer's Worker's.",
+  "description": "The crawler Worker's three handlers: its schedule, its queue consumer and a health check. It has no public route; /admin, /api/space and /crawler are zspace's Worker's.",
   "sources": [
     {
       "path": "crawler/src/index.js",
@@ -69,7 +69,7 @@
       },
       "action": "command",
       "transport": "Messages on the queue cyberspace-scans, in batches of up to four (contract scan-message)",
-      "authorization": "Only producers bound to the queue: the crawler itself and the explorer's Worker (binding SCANS). The message is not otherwise checked.",
+      "authorization": "Only producers bound to the queue: the crawler itself and zspace's Worker (binding SCANS). The message is not otherwise checked.",
       "result": "The address's index.json, its zspace or collected metadata in R2, and its scan state in D1; a scan that ran out of requests queues { reason: \"continue\", from } a minute later, and one that collected something new queues { reason: \"ai\" } when the AI step is on and its key is set. Each message is acknowledged.",
       "failures": [
         "Unknown address: acknowledged and skipped.",

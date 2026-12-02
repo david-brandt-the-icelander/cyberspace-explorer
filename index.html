@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>zspace-explorer</title>
+<title>zspace</title>
+<!-- zspace, once called the zspace-explorer: the deploy smoke test of the CI/CD container (continuous_integration_and_delivery) still looks for that name in the page; keep this until it looks for "zspace". -->
 <meta name="description" content="Browse a system's architecture, behavior and knowledge from its zspace.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%232c6e8e%22/%3E%3Cg%20transform=%22translate%282%202%29%20scale%281.1%29%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222.5%22%20y=%222.5%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22%20fill=%22%23fff%22%20stroke=%22none%22/%3E%3Cpath%20d=%22M7%209v9.75h5.5M7%2012.25h5.5%22/%3E%3Crect%20x=%2212.5%22%20y=%229%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22%20fill=%22%23fff%22%20fill-opacity=%22.28%22/%3E%3Crect%20x=%2212.5%22%20y=%229%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22/%3E%3Crect%20x=%2212.5%22%20y=%2215.5%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -38,6 +39,7 @@
     --k-use-case: #bb5430; --k-capability: #4f58b0; --k-feature: #b0456f; --k-operation: #5b6a72;
     --k-user-journey: #1f7f74; --k-knowledge: #7a5f36; --k-actor: #8a5a2b;
     --error: #b3261e; --verified: #2c6e3a;
+    --w-ready: #4f58b0; --w-doing: #9a5f0c; --w-review: #8b4a8c; --w-blocked: #b3261e;
     --sans: "Barlow", "Avenir Next", system-ui, sans-serif;
     --semi: "Barlow Semi Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
     --cond: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
@@ -55,6 +57,7 @@
     --k-use-case: #ee8f66; --k-capability: #97a0ea; --k-feature: #e58aae; --k-operation: #a7b6bd;
     --k-user-journey: #5cc4b6; --k-knowledge: #d2b585; --k-actor: #d9a066;
     --error: #ff8a80; --verified: #8fd39d;
+    --w-ready: #97a0ea; --w-doing: #e0a54a; --w-review: #cb8cd3; --w-blocked: #ff8a80;
   }
   /* Cyberspace's own colours (the spec's Palette): the Gibson of Hackers, always dark, so they have no light value. */
   :root {
@@ -382,6 +385,112 @@
   .scroll .pill { white-space: nowrap; }
   @media (max-width: 560px) { .facts { grid-template-columns: 1fr; gap: 0; } .facts dt { margin-top: 8px; } }
 
+  /* ── Work (zeerah): badges and Work sections on records, the Board, the Milestones, the edit panel ── */
+  .s-ready { --w: var(--w-ready); } .s-doing { --w: var(--w-doing); } .s-review { --w: var(--w-review); } .s-blocked { --w: var(--w-blocked); }
+  .wbadge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 99px; font: 600 12.5px/1.45 var(--semi); color: var(--ink); border: 1px solid color-mix(in srgb, var(--k-knowledge) 45%, var(--rule)); background: color-mix(in srgb, var(--k-knowledge) 12%, var(--plate)); white-space: nowrap; vertical-align: .1em; }
+  .wbadge .ic { width: 13px; height: 13px; color: var(--k-knowledge); }
+  .wbadge.rel { color: var(--ink3); background: none; border-style: dashed; }
+  .wbadge .bl { color: var(--w-blocked); }
+  .wst { display: inline-block; padding: 0 7px; border-radius: 5px; font: 600 12px/1.6 var(--semi); letter-spacing: .02em; color: var(--w); background: color-mix(in srgb, var(--w) 13%, var(--plate)); border: 1px solid color-mix(in srgb, var(--w) 40%, var(--rule)); white-space: nowrap; }
+  .wtype { font: 600 12px/1.6 var(--semi); color: var(--ink3); text-transform: uppercase; letter-spacing: .05em; }
+  .work { max-width: 940px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+  .whead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .whead h4 { display: flex; align-items: center; gap: 6px; margin: 0; font: 600 14.5px/1.3 var(--semi); color: var(--ink2); }
+  .whead h4 .ic { width: 16px; height: 16px; color: var(--k-knowledge); }
+  .whead .faint { font-size: 13.5px; }
+  .work ul { list-style: none; margin: 6px 0 0; padding: 0; }
+  .work ul ul { margin: 2px 0 0 18px; padding-left: 10px; border-left: 1px solid var(--rule); }
+  .witem { padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); }
+  .witem:last-child { border-bottom: 0; }
+  .wline { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 14.5px; line-height: 1.45; }
+  .wline > a { font: 600 15px/1.3 var(--semi); }
+  .wtask .wline > a { font-weight: 500; }
+  .wtask { padding: 3px 0; }
+  .wmeta { font-size: 13px; color: var(--ink3); }
+  .wmeta.lapsed { text-decoration: line-through; }
+  .who { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink2); }
+  .who .ic { width: 14px; height: 14px; color: var(--ink3); }
+  .who code { font-size: 12.5px; }
+  .wvia { font-size: 13px; color: var(--ink3); }
+  .wcoms { margin: 2px 0 0; font-size: 13.5px; }
+  .wcoms summary { cursor: pointer; width: fit-content; color: var(--ink3); font: 500 13px/1.4 var(--semi); }
+  .wcoms ol { list-style: none; margin: 4px 0 2px; padding: 0 0 0 10px; border-left: 2px solid var(--rule); }
+  .wcoms li { padding: 3px 0; }
+  .wcoms .md { margin: 2px 0 0; font-size: 14px; }
+  .wblk { margin: 6px 0 0; padding: 6px 9px; border-radius: 8px; font-size: 14px; background: color-mix(in srgb, var(--w-blocked) 8%, var(--plate)); border: 1px solid color-mix(in srgb, var(--w-blocked) 30%, var(--rule)); }
+  .wblk .ic { width: 14px; height: 14px; color: var(--w-blocked); vertical-align: -.15em; margin-right: 4px; }
+  .wmore { margin-top: 6px; }
+  .wmore > summary { cursor: pointer; width: fit-content; font: 500 13.5px/1.4 var(--semi); color: var(--ink3); }
+  .wbtn { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--plate); color: var(--ink2); font: 600 12.5px/1.6 var(--semi); cursor: pointer; }
+  .wbtn:hover { color: var(--ink); border-color: var(--ink3); }
+  .wbtn .ic { width: 13px; height: 13px; }
+  .work-link { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; text-decoration: none; font: 600 15px/1.2 var(--semi); color: var(--ink2); border: 1px solid var(--rule); background: var(--plate); }
+  .work-link .ic { color: var(--k-knowledge); width: 17px; height: 17px; }
+  .work-link:hover { color: var(--ink); }
+  .work-link.current { color: var(--ink); box-shadow: inset 0 0 0 1px var(--k-knowledge); }
+  .work-link .n { margin-left: auto; font: 600 13px/1 var(--semi); color: var(--ink3); }
+  .wait-link + .work-link, .work-link + .work-link { margin-top: -4px; }
+  #side .work-link:last-of-type { margin-bottom: 12px; }
+  .bfilters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-top: 18px; }
+  .bfilters label, .wform label { display: grid; gap: 3px; font: 600 13px/1.2 var(--semi); color: var(--ink3); }
+  .bfilters select, .wform select, .wform input, .wform textarea { min-width: 150px; max-width: 260px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; background: var(--plate); color: var(--ink); font: 500 14px/1.3 var(--sans); }
+  .wform textarea { width: 100%; max-width: none; min-height: 64px; resize: vertical; }
+  .wform input[type="url"], .wform input[type="text"] { width: 100%; max-width: none; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; align-items: start; }
+  .bcol { padding: 10px; border: 1px solid var(--rule); border-top: 3px solid var(--w); border-radius: 10px; background: var(--sheet); min-height: 110px; }
+  .bcol > h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 700 14px/1.2 var(--semi); letter-spacing: .06em; text-transform: uppercase; color: var(--w); }
+  .bcol > h2 .n { margin-left: auto; color: var(--ink3); letter-spacing: 0; }
+  .bcol > p { margin: 8px 2px; font-size: 14px; color: var(--ink3); }
+  .bcard { margin-top: 8px; padding: 9px 11px; border: 1px solid var(--rule); border-left: 3px solid var(--w); border-radius: 8px; background: var(--plate); }
+  .bcard > a { display: block; font: 600 15.5px/1.3 var(--semi); text-decoration: none; overflow-wrap: anywhere; }
+  .bcard > a:hover { text-decoration: underline; }
+  .bcard .of { display: block; margin-top: 2px; font-size: 13px; color: var(--ink3); overflow-wrap: anywhere; }
+  .bcard .wline { margin-top: 6px; }
+  @media (max-width: 1180px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .board { grid-template-columns: 1fr; } }
+  .mstone { max-width: 940px; margin-top: 18px; padding: 16px 18px; border: 1px solid var(--rule); border-left: 3px solid var(--k-knowledge); border-radius: 12px; background: var(--plate); }
+  .mstone .hrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .mstone h2 { margin: 0; font: 600 21px/1.2 var(--semi); }
+  .mstone .ord { font: 700 15px/1 var(--cond); color: var(--k-knowledge); }
+  .mstone > p { margin: 6px 0 0; color: var(--ink2); }
+  .mbar { display: flex; height: 10px; margin: 12px 0 6px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .mbar span { background: var(--w); }
+  .mkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13.5px; color: var(--ink2); }
+  .mkey i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; background: var(--w); }
+  .mstone table { margin-top: 10px; }
+  .wsettings { max-width: 940px; margin-top: 34px; padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 12px; }
+  .wsettings h2 { margin: 0 0 6px; font: 600 16px/1.2 var(--semi); }
+  .wsettings p { margin: 0 0 10px; font-size: 14px; color: var(--ink2); max-width: 76ch; }
+  .wform .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
+  .wpasskey:empty { display: none; }
+  .wpasskey { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .wpasskey h3 { margin: 0 0 6px; font: 600 14px/1.2 var(--semi); color: var(--ink3); }
+  .wpasskey .wsay { margin: 10px 0 0; }
+  .wpasskey .wsay.error { color: var(--error); }
+  .wpasskey .wsay.done { color: var(--ink2); }
+  .wentry { margin: 8px 0 0; padding: 10px 12px; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--rule); border-radius: 8px; background: var(--plate); color: var(--ink); font: 400 12.5px/1.45 var(--mono); }
+  .wform .row label { flex: 1 1 220px; }
+  #work-panel { position: fixed; z-index: 45; top: 62px; right: 20px; width: min(460px, calc(100vw - 40px)); max-height: calc(100vh - 80px); overflow: auto; padding: 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); box-shadow: 0 18px 50px rgb(0 0 0 / .3); }
+  #work-panel h2 { margin: 0 0 2px; font: 600 19px/1.25 var(--semi); overflow-wrap: anywhere; }
+  #work-panel .rid { margin: 0 0 6px; font: 400 12.5px/1.3 var(--mono); color: var(--ink3); overflow-wrap: anywhere; }
+  #work-panel h3 { margin: 16px 0 6px; font: 600 14px/1.2 var(--semi); color: var(--ink3); }
+  #work-panel .states { display: flex; flex-wrap: wrap; gap: 6px; }
+  #work-panel .states button { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--w) 45%, var(--rule)); border-radius: 7px; background: var(--plate); color: var(--w); font: 600 14px/1.2 var(--semi); cursor: pointer; }
+  #work-panel .states button[aria-pressed="true"] { background: color-mix(in srgb, var(--w) 18%, var(--plate)); cursor: default; }
+  #work-panel .wsay { min-height: 1.4em; margin: 14px 0 0; font-size: 14px; color: var(--ink2); }
+  #work-panel .wsay.error { color: var(--error); }
+  #work-panel .wsay.done { color: var(--verified); }
+  #work-panel .foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink3); }
+  #work-panel .foot .spacer { flex: 1; }
+  #work-panel .foot .primary, #w-auth .primary { padding: 7px 14px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+  #w-auth > span { align-self: center; font-size: 14px; color: var(--ink2); }
+  .wform ::placeholder { color: var(--ink3); opacity: 1; }
+  #inspector .whead h4 { margin: 0; }
+  #inspector .work ul ul { margin: 2px 0 0 12px; padding-left: 10px; border-left: 1px solid var(--rule); }
+  #inspector .work li { padding: 3px 0; }
+  #inspector .work .witem { padding: 6px 0; }
+  #work-panel[aria-busy="true"] button:not(.x) { opacity: .5; pointer-events: none; }
+
   /* ── Inspector ───────────────────────────────────────────────────────── */
   #inspector { position: fixed; top: 66px; right: 14px; bottom: 14px; width: min(380px, calc(100vw - 28px)); z-index: 30; background: var(--plate); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 18px 50px -18px color-mix(in srgb, #0a1418 45%, transparent); display: flex; flex-direction: column; overflow: hidden; }
   #inspector .ihead { display: flex; gap: 12px; align-items: flex-start; padding: 16px 16px 12px; border-bottom: 1px solid var(--rule); }
@@ -692,7 +801,7 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="./"><svg class="ic"><use href="#i-mark"/></svg><span>zspace-explorer</span></a>
+  <a class="brand" href="./"><svg class="ic"><use href="#i-mark"/></svg><span>zspace</span></a>
   <div class="repo" id="repo" hidden></div>
   <span class="spacer"></span>
   <div class="modes" id="modes" role="group" aria-label="View mode" hidden><button type="button" data-mode="flat" aria-pressed="true">Flat</button><button type="button" data-mode="space" aria-pressed="false">Cyberspace</button></div>
@@ -702,6 +811,7 @@
 </header>
 
 <div id="token-panel" role="dialog" aria-labelledby="token-title" hidden></div>
+<div id="work-panel" role="dialog" aria-labelledby="work-title" hidden></div>
 
 <section id="landing" hidden>
   <h1>See how a repository is put together</h1>
@@ -739,6 +849,8 @@
   <nav id="side" aria-label="Folders with diagrams">
     <label class="filter"><svg class="ic"><use href="#i-search"/></svg><input id="filter" type="search" placeholder="Filter folders and parts" aria-label="Filter folders and parts"></label>
     <a class="wait-link" id="waiting" href="#~waiting" hidden></a>
+    <a class="work-link" id="board-link" href="#~board" hidden></a>
+    <a class="work-link" id="milestones-link" href="#~milestones" hidden></a>
     <ul id="tree"></ul>
   </nav>
   <main id="view"></main>
@@ -768,7 +880,7 @@ const KIND_NAME = { component: "Component diagram", deployment: "Deployment diag
 const KNOWLEDGE_GROUPS = [
   ["Direction", "g-direction", [["vision", "Vision"], ["stakeholders", "Stakeholders"], ["risks", "Risks"], ["roadmap", "Roadmap"]]],
   ["Requirements", "g-requirements", [["requirements", "Requirements"], ["quality-requirements", "Quality requirements"], ["glossary", "Glossary"]]],
-  ["Work", "g-work", [["backlog", "Backlog"], ["plan", "Plan"], ["estimation", "Estimation"], ["tasks", "Tasks"], ["decisions", "Decisions"], ["blockers", "Blockers"]]],
+  ["Work", "g-work", [["backlog", "Backlog"], ["plan", "Plan"], ["estimation", "Estimation"], ["tasks", "Tasks"], ["decisions", "Decisions"], ["blockers", "Blockers"], ["teams", "Teams"]]],
   ["Structure", "folder", [["area", "Area"], ["contracts", "Contracts"]]],
   ["Verification", "g-verification", [["verification", "Verification"]]],
   ["Delivery", "package", [["pipeline", "Pipeline"], ["delivery", "Delivery"], ["versions", "Versions"]]],
@@ -849,6 +961,7 @@ const ICONS = {
   "g-verification": `<path d="M12 3 19 6v5.5c0 4.3-3 7.7-7 9.5-4-1.8-7-5.2-7-9.5V6z" ${F}/><path d="M12 3 19 6v5.5c0 4.3-3 7.7-7 9.5-4-1.8-7-5.2-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/>`,
   "g-operation": `<path d="M4 16.5a8 8 0 0 1 16 0z" ${F}/><path d="M4 16.5a8 8 0 0 1 16 0"/><path d="M12 16.5 15.5 10.5"/><circle cx="12" cy="16.5" r="1.5" ${S}/><path d="M6.6 11.6l1 .8M17.4 11.6l-1 .8M12 8.5v1.3"/>`,
   "g-reference": `<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" ${F}/><path d="M5 19.5v-15A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/>`,
+  flag: `<path d="M5.5 21V3.5"/><path d="M5.5 4.5h11.5l-2.6 4 2.6 4H5.5" ${F}/><path d="M5.5 4.5h11.5l-2.6 4 2.6 4H5.5"/>`,
   hourglass: `<path d="M7 3.5h10M7 20.5h10"/><path d="M8 3.5c0 4 4 5.5 4 8.5s-4 4.5-4 8.5h8c0-4-4-5.5-4-8.5s4-4.5 4-8.5z"/><path d="M9.6 19h4.8c-.4-1.8-2.4-2.6-2.4-4c0 1.4-2 2.2-2.4 4z" ${S}/>`,
   // The theme switch: the system's setting, light, dark
   "theme-system": `<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M12 4.5v12" /><path d="M12 4.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7z" ${S}/><path d="M8.5 20h7M12 16.5V20"/>`,
@@ -1070,7 +1183,7 @@ function parseAddress(raw) {
   }
   // A bare website (no project path) is one the crawler explores, read through the server; without a server there is nothing to read it with.
   if (parts.length < 2 && url.hostname !== "gitlab.com") {
-    if (!service) throw new Error("A website can only be explored on cyberspace-explorer.com, where the crawler reads it.");
+    if (!server) throw new Error("A website can only be explored where zspace is served (zazzcat.com/apps/zspace), where the crawler reads it.");
     return { host: crawled, url: url.origin, rest: [] };
   }
   // Anything else is tried as GitLab (gitlab.com or a self-hosted GitLab with CORS).
@@ -1130,12 +1243,14 @@ function saveToken(scope, value, keep) {
 const auth = (r) => { if (viaService(r) || r.host === bundled) return {}; const t = tokenFor(r); return t ? r.host.authHeader(t) : {}; };
 
 // ── The server ───────────────────────────────────────────────────────────
-// On cyberspace-explorer.com a Worker serves this page and signs readers in with GitHub (OAuth). Their token stays
+// At zazzcat.com/apps/zspace (and cyberspace-explorer.com) a Worker serves this page and signs readers in with GitHub (OAuth). Their token stays
 // on the server, in a cookie the page can't read, and GitHub is asked through the Worker. Served as a
 // plain file (or from a disk) there is no such server, and the access tokens above are the way in.
 
-/** { base, user } when a server answers; user is { login, avatar } once signed in. Null without a server. */
+/** { base, user } when a server answers with GitHub's sign-in set up; user is { login, avatar } once signed in. Null without. */
 let service = null;
+/** { base } when the Worker answers at all, GitHub's sign-in set up or not: the crawler's routes are there. Null without a server. */
+let server = null;
 const viaService = (r) => !!service?.user && r?.host === github;
 /* signin-world:start */
 /** What the page says about the `signin` value the Worker puts beside the address when a sign-in comes back unfinished; "" for anything else. */
@@ -1152,6 +1267,7 @@ async function detectService() {
   try {
     const res = await fetch(`${base}/auth/me`, { headers: { Accept: "application/json" } });
     const d = res.ok && /json/.test(res.headers.get("content-type") ?? "") ? await res.json() : null;
+    if (d) server = { base };
     if (d?.configured) service = { base, user: d.user };
   } catch { /* no server: a plain file */ }
 }
@@ -1248,7 +1364,11 @@ const github = {
     const tree = (ref) => getJson(`${api}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
     let found;
     if (r.rest.length) found = await resolveRef(r.rest, tree);
-    else { const ref = (await getJson(api)).default_branch; found = { ref, path: "", data: await tree(ref) }; }
+    else {
+      // Just after an edit here, the commit it made: a branch's files can be served from a cache for minutes.
+      const ref = freshCommit(r) ?? (await getJson(api)).default_branch;
+      found = { ref, path: "", data: await tree(ref) };
+    }
     r.ref = found.ref; r.path = found.path;
     r.truncated = !!found.data.truncated;
     return found.data.tree.filter((e) => e.type === "blob").map((e) => e.path);
@@ -1297,14 +1417,14 @@ const crawled = {
   tokenHelp: "",
   async list(r) {
     let d;
-    try { d = await getJson(new URL(`${service.base}/api/space?url=${encodeURIComponent(r.url)}`, location.origin).href); }
+    try { d = await getJson(new URL(`${server.base}/api/space?url=${encodeURIComponent(r.url)}`, location.origin).href); }
     catch (e) { if (e.status === 404) e.message = `${new URL(r.url).host} is not one of the addresses this server explores.`; throw e; }
     Object.assign(r, { id: d.id, space: d, path: "", ref: d.scannedAt ? `scanned ${d.scannedAt.slice(0, 10)}` : "not scanned yet" });
     await approach(r);
     return d.paths;
   },
   entry: () => ENTRY,
-  read: (r, path) => [`${service.base}/api/space/${r.id}/files/${path.split("/").map(encodeURIComponent).join("/")}`, {}],
+  read: (r, path) => [`${server.base}/api/space/${r.id}/files/${path.split("/").map(encodeURIComponent).join("/")}`, {}],
   blob: (r) => r.url,
   home: (r) => r.url,
   label: (r) => r.space?.label ?? new URL(r.url).host,
@@ -1312,7 +1432,7 @@ const crawled = {
 /** Tells the server a player is at an address, which rescans it if its data is older than allowed; says so in the status line. */
 async function approach(r) {
   try {
-    const res = await fetch(`${service.base}/api/space/${r.id}/approach`, { method: "POST", headers: { Accept: "application/json" } });
+    const res = await fetch(`${server.base}/api/space/${r.id}/approach`, { method: "POST", headers: { Accept: "application/json" } });
     const d = res.ok ? await res.json() : null;
     if (d?.rescanning) r.rescanning = true;
   } catch { /* the views already shown stay */ }
@@ -1410,8 +1530,8 @@ const byFolder = new Map();
 const byPath = new Map();
 let dagre = null;
 
-/** The zspace this page reads (docs/standard): version 1, draft 6. Its entry document is found at a default place. */
-const ZSPACE = 1, ZSPACE_DRAFT = 6, ENTRY = "zspace.json", DEFAULT_ENTRY = ".zazzcat-com/zspace.json";
+/** The zspace this page reads (docs/standard): version 1, drafts 6 and 7. Its entry document is found at a default place. */
+const ZSPACE = 1, ZSPACE_DRAFTS = [6, 7], ENTRY = "zspace.json", DEFAULT_ENTRY = ".zazzcat-com/zspace.json";
 /** The key of the document with this area ("." is the root) and id: foo/x.json, or x.json at the root. */
 const docKey = (area, id) => (area && area !== "." ? area.replace(/\/$/, "") + "/" : "") + id + ".json";
 /** What a reference names: "api#decisions/one-file" is the record one-file of the document api/decisions.json. Not a reference: null. */
@@ -1452,8 +1572,8 @@ async function load(address) {
   };
   let head;
   try { head = await fetchJson(entry); } catch (e) { status(`Couldn't read ${entry} (${e.message}).`, "error", tokenOffer(e.status)); return; }
-  if (!head || head.zspace !== ZSPACE || head.draft !== ZSPACE_DRAFT) {
-    status(`${entry} is zspace ${head?.zspace ?? "?"}${head?.draft != null ? `, draft ${head.draft}` : ""}; this page reads version ${ZSPACE}, draft ${ZSPACE_DRAFT}.`, "error");
+  if (!head || head.zspace !== ZSPACE || !ZSPACE_DRAFTS.includes(head.draft)) {
+    status(`${entry} is zspace ${head?.zspace ?? "?"}${head?.draft != null ? `, draft ${head.draft}` : ""}; this page reads version ${ZSPACE}, drafts ${ZSPACE_DRAFTS.join(" and ")}.`, "error");
     return;
   }
   // A bundled zspace's `related` entries that name zspaces of the bundle become links in the bundle menu.
@@ -1505,7 +1625,9 @@ async function load(address) {
   $("layout").hidden = false;
   showTree();
   showWaitingLink();
+  showWorkLinks();
   route();
+  offerZeerah();
   // A web font that arrives after the first drawing changes the text widths: draw again.
   document.fonts.addEventListener("loadingdone", () => { current = null; route(); }, { once: true });
 }
@@ -1566,9 +1688,13 @@ function route() {
   if (leaveSpace(at.mode === "space")) current = null;
   const [rawFolder, rawFocus] = location.hash.slice(1).split("|").slice(0, at.mode === "space" ? -1 : undefined);
   $("waiting").classList.toggle("current", rawFolder === WAITING);
-  if (rawFolder === WAITING) {
+  $("board-link").classList.toggle("current", rawFolder === BOARD);
+  $("milestones-link").classList.toggle("current", rawFolder === MILESTONES);
+  if (Object.hasOwn(PAGES, rawFolder)) {
+    // Waiting, the Board and the Milestones are the whole zspace's; the Board's filters follow the |.
     for (const a of $("tree").querySelectorAll("a")) a.classList.remove("current");
-    if (current !== WAITING) { closeInspector(); current = WAITING; showWaiting(); window.scrollTo({ top: 0 }); }
+    const page = rawFolder + (rawFocus ? "|" + rawFocus : "");
+    if (current !== page) { const was = current; closeInspector(); closeWorkPanel(); current = page; PAGES[rawFolder](rawFocus ?? ""); if (!was?.startsWith(rawFolder)) window.scrollTo({ top: 0 }); }
     return;
   }
   const want = decodeURI(rawFolder ?? "");
@@ -1577,6 +1703,7 @@ function route() {
   for (const a of $("tree").querySelectorAll("a")) a.classList.toggle("current", a.dataset.folder === folder);
   if (folder !== current) {
     closeInspector();
+    closeWorkPanel();
     current = folder;
     showFolder(folder);
     if (!focus) window.scrollTo({ top: 0 });
@@ -1693,6 +1820,7 @@ function componentModel(d, folder) {
       + relList("Depends on", out.map((r) => `${sel(r.to, comps.get(r.to).name)}<span class="d">${esc(r.description)}</span>`))
       + relList("Used by", inc.map((r) => `${sel(r.from, comps.get(r.from).name)}<span class="d">${esc(r.description)}</span>`))
       + relList("Contains", contains.filter((r) => r.from === c.id).map((r) => sel(r.to, comps.get(r.to).name))));
+    info.workRef = recRef(d, c.id);
     const tip = `<b>${esc(c.name)}</b>${esc(c.responsibility)}${navTip(nav)}`;
     const glyph = c.external ? "external" : parents.has(c.id) ? "group" : glyphFor(name, file, c.folder && c.folder !== folder ? c.folder.split("/").pop() : "");
     const n = parents.has(c.id)
@@ -2582,7 +2710,7 @@ function select(entry, key, pulse = false) {
 function showInfo(info, onSel) {
   const ins = $("inspector");
   ins.className = `kind-${info.kind}`;
-  ins.innerHTML = `<div class="ihead"><span class="tile sm">${ic("kind-" + info.kind)}</span><div><h3>${esc(info.title)}</h3><div class="isub">${esc(info.sub)}</div></div><button class="x" aria-label="Close">${ic("close")}</button></div><div class="ibody">${info.body}</div>`;
+  ins.innerHTML = `<div class="ihead"><span class="tile sm">${ic("kind-" + info.kind)}</span><div><h3>${esc(info.title)}</h3><div class="isub">${esc(info.sub)}</div></div><button class="x" aria-label="Close">${ic("close")}</button></div><div class="ibody">${info.body}${info.workRef ? workSection(info.workRef) : ""}</div>`;
   ins.hidden = false;
   ins.querySelector(".x").addEventListener("click", closeInspector);
   for (const b of ins.querySelectorAll("[data-sel]")) b.addEventListener("click", () => onSel(b.dataset.sel));
@@ -2640,7 +2768,11 @@ const table = (head, rows) => rows.length ? `<table><thead><tr>${head.map((h) =>
 /** Labelled facts; a fact with no value is left out. */
 const facts = (pairs) => { const rows = pairs.filter(([, v]) => v); return rows.length ? `<dl class="facts">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>` : ""; };
 const bullets = (list) => list?.length ? `<ul>${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
-const card = (e, body) => `<article class="entity"><h3>${esc(e.name)}</h3>${e.description ? `<p>${esc(e.description)}</p>` : ""}${e.details ? `<div class="md">${md(e.details)}</div>` : ""}${body}</article>`;
+/** A view's record as a card; a record of a view items may be anchored to carries its work: a badge, and the Work section. */
+const card = (e, body, d = null) => {
+  const ref = d && ANCHOR_KINDS.includes(d.kind) ? recRef(d, e.id) : null;
+  return `<article class="entity"><h3>${esc(e.name)}${ref ? workBadge(ref) : ""}</h3>${e.description ? `<p>${esc(e.description)}</p>` : ""}${e.details ? `<div class="md">${md(e.details)}</div>` : ""}${body}${ref ? workSection(ref) : ""}</article>`;
+};
 /** A list of Markdown lines, each a bullet: an actor's goals link the views that serve them. */
 const mdBullets = (list) => list?.length ? `<ul>${list.map((x) => `<li class="mdli">${md(x)}</li>`).join("")}</ul>` : "";
 
@@ -2650,14 +2782,18 @@ const supporting = (e) => (e.supportingActors ?? []).map((a) => `<span class="sr
 /** The views that are written rather than drawn; a use case shows its framing here, above its flow. */
 function cards(d) {
   const all = d.entities ?? [];
-  if (d.kind === "feature") return all.map((e) => card(e, facts([["Behavior", esc(e.behavior)], ["Outcome", esc(e.outcome)], ["Constraints", bullets(e.constraints)], ["Implemented in", symRefs(e.implementation)]]))).join("");
-  if (d.kind === "capability") return all.map((e) => card(e, facts([["Responsibility", esc(e.responsibility)], ["Access", bullets(e.access)], ["Operations", symRefs(e.operations)]]))).join("");
-  if (d.kind === "use-case") return all.map((e) => card(e, facts([["Actor", esc(e.actor) + (e.actorRef ? `<span class="src">${refLink(e.actorRef)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)], ["Before", bullets(e.preconditions)], ["After", bullets(e.postconditions)]]))).join("");
-  if (d.kind === "user-journey") return all.map((e) => card(e, facts([["Persona", esc(e.persona) + (e.actorRef ? `<span class="src">${refLink(e.actorRef)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)]]))).join("");
-  if (d.kind === "actor") return all.map((e) => card(e, facts([["Kind", esc(e.actorKind)], ["Wants", mdBullets(e.goals)], ["Reaches it by", mdBullets(e.reach)], ["Not to be confused with", mdBullets(e.notToBeConfusedWith)], ["Read from", symRefs(e.sources)]]))).join("");
+  if (d.kind === "feature") return all.map((e) => card(e, facts([["Behavior", esc(e.behavior)], ["Outcome", esc(e.outcome)], ["Constraints", bullets(e.constraints)], ["Implemented in", symRefs(e.implementation)]]), d)).join("");
+  if (d.kind === "capability") return all.map((e) => card(e, facts([["Responsibility", esc(e.responsibility)], ["Access", bullets(e.access)], ["Operations", symRefs(e.operations)]]), d)).join("");
+  if (d.kind === "use-case") return all.map((e) => card(e, facts([["Actor", esc(e.actor) + (e.actorRef ? `<span class="src">${refLink(e.actorRef)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)], ["Before", bullets(e.preconditions)], ["After", bullets(e.postconditions)]]), d)).join("");
+  if (d.kind === "user-journey") return all.map((e) => card(e, facts([["Persona", esc(e.persona) + (e.actorRef ? `<span class="src">${refLink(e.actorRef)}</span>` : "")], ["Also involved", supporting(e)], ["Goal", esc(e.goal)]]), d)).join("");
+  if (d.kind === "actor") return all.map((e) => card(e, facts([["Kind", esc(e.actorKind)], ["Wants", mdBullets(e.goals)], ["Reaches it by", mdBullets(e.reach)], ["Not to be confused with", mdBullets(e.notToBeConfusedWith)], ["Read from", symRefs(e.sources)]]), d)).join("");
   if (d.kind === "operation") {
+    // Operations are a table: each row carries its badge (and New item, when edits can be sent), and the work follows the table.
+    const add = (e) => (workConfig() ? ` <button type="button" class="wbtn" data-wedit="add" data-ref="${esc(recRef(d, e.id))}" title="New item anchored to this operation">${ic("plus")}</button>` : "");
+    const worked = all.filter((e) => workAt(recRef(d, e.id)).items.length);
     return `<div class="scroll">${table(["Operation", "Action", "Entrypoint", "Authorization", "Result", "Can fail when"], all.map((e) => [
-      esc(e.name), `<span class="pill">${esc(e.action)}</span>`, e.entrypoint ? symRefs([e.entrypoint]) : "", esc(e.authorization), esc(e.result), bullets(e.failures)]))}</div>`;
+      esc(e.name) + workBadge(recRef(d, e.id)) + add(e), `<span class="pill">${esc(e.action)}</span>`, e.entrypoint ? symRefs([e.entrypoint]) : "", esc(e.authorization), esc(e.result), bullets(e.failures)]))}</div>`
+      + worked.map((e) => `<article class="entity"><h3>${esc(e.name)}</h3>${workSection(recRef(d, e.id), { anchor: false })}</article>`).join("");
   }
   return "";
 }
@@ -2672,7 +2808,7 @@ function details(d, i) {
     return [`<span class="faint">${esc(t ? KIND_NAME[t.kind] ?? t.kind : "")}</span>`, (h ? `<a href="${esc(h)}">${esc(t.title)}</a>` : refLink(v.ref)) + `<br><code>${esc(at?.area ?? "")}</code>`, esc(v.relationship)];
   });
   let main = "", what = "Relationships";
-  if (d.kind === "component") { what = "Components"; main = table(["Component", "Responsibility", "Folder"], d.components.map((c) => [pick(c.id, c.name), esc(c.responsibility), c.external ? `<span class="faint">outside the repository</span>` : folderLink(c.folder)])); }
+  if (d.kind === "component") { what = "Components"; main = table(["Component", "Responsibility", "Folder"], d.components.map((c) => [pick(c.id, c.name) + workBadge(recRef(d, c.id)), esc(c.responsibility), c.external ? `<span class="faint">outside the repository</span>` : folderLink(c.folder)])); }
   if (d.kind === "class") { what = "Types"; main = table(["Type", "Kind", "Members", "Sources"], d.types.map((t) => [pick(t.id, t.name) + (t.external ? ` <span class="faint">(elsewhere)</span>` : ""), esc(t.kind), t.members.map((m) => `<code>${esc(m)}</code>`).join("<br>"), t.sources.map(fileLink).join("<br>")])); }
   if (d.kind === "state") {
     what = "States";
@@ -2747,7 +2883,7 @@ function showSignIn(error = "") {
   if (service) {
     if (service.user) {
       el.innerHTML = `<span>Signed in to GitHub as <b>${esc(service.user.login)}</b>. Your repositories are in the list, oldest update first.</span><button class="quiet" type="button" id="signout">Sign out</button>`;
-      $("signout").addEventListener("click", async () => { await fetch(`${service.base}/auth/sign-out`, { method: "POST" }); location.href = service.base || "/"; });
+      $("signout").addEventListener("click", async () => { await fetch(`${service.base}/auth/sign-out`, { method: "POST" }); location.href = `${service.base}/`; });
     } else {
       el.innerHTML = `${error ? `<span class="err">${esc(error)}</span>` : ""}<a class="quiet" id="signin-open" href="${esc(signInUrl())}">${ic("key")}Sign in with GitHub (optional)</a>
         <label class="keep" style="margin:0"><input id="signin-private" type="checkbox"> include my private repositories</label>`;
@@ -2848,7 +2984,7 @@ function pathLink(path, entityId, text) {
   const p = String(path).replace(/^\.\//, "").replace(/\/$/, "");
   const t = byPath.get(p);
   if (t) {
-    const e = entityId ? (t.entities ?? []).find((x) => x.id === entityId) : null;
+    const e = entityId ? [...(t.entities ?? []), ...(t.components ?? [])].find((x) => x.id === entityId) : null;
     const name = text ?? (e ? e.title ?? e.name ?? entityId : t.title ?? p);
     const h = Object.hasOwn(KNOWLEDGE, t.kind) ? recordHash(t, e ? entityId : null) : folderHash(t._folder, "view:" + fileName(p));
     return `<a href="${esc(h)}">${esc(name)}</a>${entityId && !e ? ` <code>#${esc(entityId)}</code>` : ""}`;
@@ -2929,16 +3065,19 @@ function originText(o) {
 function recordCard(d, e) {
   const st = e.status ? `<span class="badge st" title="Status">${esc(e.status)}</span>` : "";
   const ev = e.evidenceStatus ? `<span class="badge ev-${esc(e.evidenceStatus)}" title="${esc(EVIDENCE[e.evidenceStatus] ?? "Evidence")}">${esc(e.evidenceStatus)}</span>` : "";
-  const own = Object.entries(e).filter(([k]) => !COMMON.has(k)).map(([k, v]) => [label(k), value(v)]);
+  // A work record's assignee is a user id or a team, and its comments are Markdown (draft 7 §8.5).
+  const own = Object.entries(e).filter(([k]) => !COMMON.has(k)).map(([k, v]) => [label(k), k === "assignee" && v && typeof v === "object" ? whoHtml(v) : k === "comments" && Array.isArray(v) ? commentsHtml(v, true) : value(v)]);
   const rels = (e.relationships ?? []).map((r) => `<span class="src"><span class="rel">${esc(label(r.relation ?? r.kind ?? "relates-to"))}</span>${r.ref ? refLink(r.ref) : r.path ? pathLink(r.path, r.entityId) : esc(r.entityId)}${r.description ? ` <span class="d">${esc(r.description)}</span>` : ""}</span>`).join("");
   const srcs = (e.sources ?? []).map((x) => `<span class="src">${value(x)}</span>`).join("");
   const links = (e.links ?? []).map((x) => `<span class="src">${value(x)}</span>`).join("");
   const summary = e.summary ?? e.description;
+  const anchor = ANCHOR_KINDS.includes(d.kind) && typeof e.id === "string" ? recRef(d, e.id) : null;
   return `<article class="entity" data-rec="${esc(e.id)}">
-      <div class="hrow"><h3>${esc(e.title ?? e.name ?? e.id)}</h3><span class="badges">${st}${ev}</span><span class="rid">${esc(e.id)}</span></div>
+      <div class="hrow"><h3>${esc(e.title ?? e.name ?? e.id)}</h3><span class="badges">${st}${ev}${anchor ? workBadge(anchor) : ""}</span><span class="rid">${esc(e.id)}</span></div>
       ${summary ? `<p>${esc(summary)}</p>` : ""}
       ${e.details ? `<div class="md">${md(e.details)}</div>` : ""}
       ${facts([...own, ["Origin", e.origin ? originText(e.origin) : ""], ["Relationships", rels], ["Read from", srcs], ["Links", links]])}
+      ${anchor ? workSection(anchor) : typeof e.id === "string" ? workOfRecord(d, e) : ""}
     </article>`;
 }
 
@@ -2981,40 +3120,1078 @@ function selectGroup(g, focusTab = false) {
   for (const p of view.querySelectorAll(".kgroup")) p.hidden = p.dataset.group !== g;
 }
 
+// ── Work (zeerah, draft 7 §8.5): the work on each record, the Board, the Milestones, Waiting, and the edits a zeerah service takes ──
+// Items (backlog records) hang off what they change through `affects`; tasks hang off items through `partOf`; blockers name what
+// they block. Everything here is read from the zspace alone. Editing needs a zeerah service and a GitHub repository: each edit is
+// prepared by the service, signed by the reader's passkey and committed by the service (zeerah's SPEC.md, sections 2 and 4).
+
+/* work-world:start */
+// Functions of their arguments only: test/work.test.js runs this block in Node.
+
+/** A task's states, in the Board's order. */
+const WORK_STATES = ["ready", "doing", "review", "blocked"];
+/** An item's types. */
+const ITEM_TYPES = ["feature", "defect", "debt", "chore", "spike", "enabler"];
+/** The kinds of document whose records an item may be anchored to (the anchor rule): only their records show work. */
+const ANCHOR_KINDS = ["capability", "feature", "user-journey", "use-case", "operation", "component", "requirements", "quality-requirements"];
+/** A blocker's (or decision's) status that means it no longer waits. */
+const SETTLED = /^(resolved|done|closed|removed|unblocked|cancell?ed)$/i;
+/** A user id (draft 7 §8.5). */
+const USER_ID = /^[A-Za-z0-9._:-]{1,128}$/;
+
+/** A reference written one way: "<area>#<document>[/<record>]", the root's area ".", no trailing slash on the area; null if none. */
+function workRef(ref) {
+  const m = /^([^#]+)#([^/#]+)(?:\/([^/#]+))?$/.exec(String(ref ?? "").trim());
+  if (!m) return null;
+  return `${m[1].replace(/\/+$/, "") || "."}#${m[2]}${m[3] ? "/" + m[3] : ""}`;
+}
+/** The document a reference names, or the document of the record it names. */
+function docOfRef(ref) {
+  const i = ref.indexOf("#"), j = ref.indexOf("/", i);
+  return j < 0 ? ref : ref.slice(0, j);
+}
+/** The order work is listed in: rank (lower first, unranked last), then id, then reference. */
+function byRank(a, b) {
+  const ra = Number.isFinite(a.rec.rank) ? a.rec.rank : Infinity, rb = Number.isFinite(b.rec.rank) ? b.rec.rank : Infinity;
+  if (ra !== rb) return ra < rb ? -1 : 1;
+  const ia = String(a.rec.id), ib = String(b.rec.id);
+  if (ia !== ib) return ia < ib ? -1 : 1;
+  return a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0;
+}
+const arr = (v) => (Array.isArray(v) ? v : []);
+const pushTo = (map, key, v) => { if (!map.has(key)) map.set(key, []); map.get(key).push(v); };
+/** The records an item is anchored to. */
+const anchorsOf = (item) => arr(item.rec.relationships).filter((r) => r?.relation === "affects").map((r) => workRef(r.ref)).filter(Boolean);
+/** The references a blocker blocks. */
+const blockedBy = (b) => arr(b.rec.blocked).map((x) => workRef(x?.ref)).filter(Boolean);
+const isOpen = (b) => !SETTLED.test(String(b.rec.status ?? ""));
+
+/** Every record of a zspace by reference, and its work. `docs` are { area, id, kind, entities, components, relatedViews, src }:
+ *  `src` comes back with each of the document's records (the page passes the document). An entry is { ref, doc, area, kind, rec, src }. */
+function workIndex(docs) {
+  const ix = { records: new Map(), items: [], tasks: [], blockers: [], plans: [], milestones: [], teams: [], decisions: [], namedBy: new Map(), anchored: new Map(), anchoredIn: new Map(), children: new Map() };
+  const lists = { backlog: ix.items, tasks: ix.tasks, blockers: ix.blockers, plan: ix.plans, roadmap: ix.milestones, teams: ix.teams, decisions: ix.decisions };
+  const placed = docs.map((d) => ({ d, area: String(d.area ?? ".").replace(/\/+$/, "") || "." })).map((x) => ({ ...x, dref: `${x.area}#${x.d.id}` }));
+  placed.sort((a, b) => (a.dref < b.dref ? -1 : a.dref > b.dref ? 1 : 0));
+  for (const { d, area, dref } of placed) {
+    for (const rec of [...arr(d.entities), ...arr(d.components)]) {
+      if (!rec || typeof rec !== "object" || typeof rec.id !== "string") continue;
+      const entry = { ref: `${dref}/${rec.id}`, doc: dref, area, kind: d.kind, rec, src: d.src };
+      ix.records.set(entry.ref, entry);
+      lists[d.kind]?.push(entry);
+    }
+    for (const v of arr(d.relatedViews)) {
+      const named = workRef(v?.ref);
+      if (!named) continue;
+      if (!ix.namedBy.has(docOfRef(named))) ix.namedBy.set(docOfRef(named), new Set());
+      ix.namedBy.get(docOfRef(named)).add(dref);
+    }
+  }
+  for (const it of ix.items) for (const a of new Set(anchorsOf(it))) { pushTo(ix.anchored, a, it); pushTo(ix.anchoredIn, docOfRef(a), it); }
+  for (const t of ix.tasks) { const p = workRef(t.rec.partOf?.ref); if (p) pushTo(ix.children, p, t); }
+  for (const list of ix.children.values()) list.sort(byRank);
+  return ix;
+}
+
+/** The tasks under a record (an item or a task), through partOf, transitively: a tree in rank order, each with `children`. */
+function taskTree(ix, ref, seen = new Set([ref])) {
+  const out = [];
+  for (const t of ix.children.get(ref) ?? []) {
+    if (seen.has(t.ref)) continue;
+    seen.add(t.ref);
+    out.push({ ...t, children: taskTree(ix, t.ref, seen) });
+  }
+  return out;
+}
+/** A tree of tasks, flat, each before its subtasks. */
+const flatTasks = (tree) => tree.flatMap((t) => [t, ...flatTasks(t.children)]);
+
+/** The item a task is part of, through its parent tasks; an item is its own; null when the chain ends elsewhere. */
+function itemOf(ix, entry) {
+  let at = entry;
+  for (let n = 0; at && n < 64; n++) {
+    if (at.kind === "backlog") return at;
+    if (at.kind !== "tasks") return null;
+    at = ix.records.get(workRef(at.rec.partOf?.ref));
+  }
+  return null;
+}
+
+/** The open blockers that block any of the references. */
+function blockersOf(ix, refs) {
+  const want = new Set(refs);
+  return ix.blockers.filter((b) => isOpen(b) && blockedBy(b).some((r) => want.has(r)));
+}
+
+/** The work on a record: the items anchored to it (`via` null), then the items anchored to a record of a document whose relatedViews
+ *  name its document (`via` that document); each with its tasks as a tree; and the open blockers on any of them. */
+function workOn(ix, ref) {
+  const at = workRef(ref);
+  const found = new Map();
+  for (const it of (at && ix.anchored.get(at)) ?? []) found.set(it.ref, { ...it, via: null });
+  for (const other of at ? [...(ix.namedBy.get(docOfRef(at)) ?? [])].sort() : []) {
+    for (const it of ix.anchoredIn.get(other) ?? []) if (!found.has(it.ref)) found.set(it.ref, { ...it, via: other });
+  }
+  const all = [...found.values()].map((it) => ({ ...it, tasks: taskTree(ix, it.ref) }));
+  const items = [...all.filter((it) => !it.via).sort(byRank), ...all.filter((it) => it.via).sort(byRank)];
+  const tasks = items.flatMap((it) => flatTasks(it.tasks));
+  return { ref: at, items, tasks, blockers: blockersOf(ix, [...items, ...tasks].map((x) => x.ref)) };
+}
+
+/** What a badge says of the work on a record: its own items (`direct`), those through related views (`related`), and the tasks by
+ *  state and the open blockers of its own items. */
+function workCount(ix, w) {
+  const own = w.items.filter((it) => !it.via), tasks = own.flatMap((it) => flatTasks(it.tasks));
+  const states = Object.fromEntries(WORK_STATES.map((s) => [s, 0]));
+  for (const t of tasks) if (Object.hasOwn(states, t.rec.state)) states[t.rec.state]++;
+  return { direct: own.length, related: w.items.length - own.length, tasks: tasks.length, states, blockers: blockersOf(ix, [...own, ...tasks].map((x) => x.ref)).length };
+}
+
+/** Who has a task, as one key: the user id, or the team's reference. */
+function assigneeKey(a) {
+  if (!a || typeof a !== "object") return null;
+  return a.kind === "team" ? workRef(a.ref) : typeof a.id === "string" ? a.id : null;
+}
+/** Whether a claim (claimedUntil, UTC) holds at `now` (an ISO time): "live", "lapsed", or null without one. */
+const claimState = (until, now) => (typeof until !== "string" ? null : until > now ? "live" : "lapsed");
+/** Whether an area is the one given or inside it. */
+const inArea = (area, within) => within === "." || area === within || area.startsWith(within + "/");
+
+/** The items a plan scopes, through the plans in its scope. */
+function planItems(ix, planRef) {
+  const out = new Set(), seen = new Set(), todo = [workRef(planRef)];
+  while (todo.length) {
+    const p = todo.pop();
+    if (!p || seen.has(p)) continue;
+    seen.add(p);
+    for (const r of arr(ix.records.get(p)?.rec.scope).map((x) => workRef(x?.ref)).filter(Boolean)) {
+      if (ix.records.get(r)?.kind === "plan") todo.push(r); else out.add(r);
+    }
+  }
+  return out;
+}
+/** The items a milestone lists. */
+const milestoneItems = (ix, ref) => new Set(arr(ix.records.get(workRef(ref))?.rec.items).map((x) => workRef(x?.ref)).filter(Boolean));
+
+/** The Board: the tasks a filter lets through, by state, each column in rank order, each task with its `item`. The filter is
+ *  { area, plan, milestone, team, assignee }: the task's area or one inside it; its item in the plan's scope (plans within plans
+ *  included) or the milestone's items; assigned to the team or a member of it; assigned to that user id or team reference. */
+function boardColumns(ix, f = {}) {
+  const plan = f.plan ? planItems(ix, f.plan) : null, ms = f.milestone ? milestoneItems(ix, f.milestone) : null;
+  const team = f.team ? workRef(f.team) : null, members = new Set(arr(ix.records.get(team)?.rec.members));
+  const who = f.assignee ? (f.assignee.includes("#") ? workRef(f.assignee) : f.assignee) : null;
+  const cols = Object.fromEntries(WORK_STATES.map((s) => [s, []]));
+  for (const t of ix.tasks) {
+    if (!Object.hasOwn(cols, t.rec.state)) continue;
+    const item = itemOf(ix, t), key = assigneeKey(t.rec.assignee);
+    if (f.area && !inArea(t.area, f.area)) continue;
+    if (plan && !(item && plan.has(item.ref))) continue;
+    if (ms && !(item && ms.has(item.ref))) continue;
+    if (team && !(key === team || (t.rec.assignee?.kind !== "team" && members.has(key)))) continue;
+    if (who && key !== who) continue;
+    cols[t.rec.state].push({ ...t, item });
+  }
+  for (const c of Object.values(cols)) c.sort(byRank);
+  return cols;
+}
+/** What the Board's filters offer: the areas that have tasks, the plans, milestones and teams, and the user ids tasks are assigned to. */
+function boardChoices(ix) {
+  const named = (list) => list.map((e) => ({ ref: e.ref, title: e.rec.title ?? e.rec.id }));
+  const people = new Set(ix.tasks.map((t) => t.rec.assignee).filter((a) => a && a.kind !== "team").map(assigneeKey).filter(Boolean));
+  return { areas: [...new Set(ix.tasks.map((t) => t.area))].sort(), plans: named(ix.plans), milestones: named(ix.milestones), teams: named(ix.teams), assignees: [...people].sort() };
+}
+/** A Board filter as the part of the address after #~board|, and back. Only the five filters are kept. */
+const BOARD_FILTERS = ["area", "plan", "milestone", "team", "assignee"];
+function boardQuery(f) {
+  return BOARD_FILTERS.filter((k) => f[k]).map((k) => `${k}=${encodeURIComponent(f[k])}`).join("&");
+}
+function parseBoardQuery(s) {
+  const f = {};
+  for (const part of String(s ?? "").split("&")) {
+    const at = part.indexOf("="), k = part.slice(0, at);
+    if (at > 0 && BOARD_FILTERS.includes(k)) { try { f[k] = decodeURIComponent(part.slice(at + 1)); } catch { f[k] = part.slice(at + 1); } }
+  }
+  return f;
+}
+
+/** The milestones in order (the roadmap documents by reference, each record in its document's order), each with its items (a
+ *  reference that names nothing is kept, with `rec` null) and how many of their tasks are in each state, per item and in all. */
+function milestoneRows(ix) {
+  const zero = () => Object.fromEntries(WORK_STATES.map((s) => [s, 0]));
+  return ix.milestones.map((m) => {
+    const counts = zero();
+    const items = arr(m.rec.items).map((x) => workRef(x?.ref)).filter(Boolean).map((r) => {
+      const it = ix.records.get(r), own = zero(), tasks = it ? flatTasks(taskTree(ix, r)) : [];
+      for (const t of tasks) if (Object.hasOwn(own, t.rec.state)) { own[t.rec.state]++; counts[t.rec.state]++; }
+      return it ? { ...it, counts: own, tasks: tasks.length } : { ref: r, rec: null, counts: own, tasks: 0 };
+    });
+    return { ...m, items, counts, tasks: Object.values(counts).reduce((a, b) => a + b, 0) };
+  });
+}
+
+/** What waits on someone: the open decisions; the open blockers, each with what it `holds` (the record each reference names, or
+ *  `rec` null); and the tasks marked blocked that no open blocker names. */
+function waitingList(ix) {
+  const blockers = ix.blockers.filter(isOpen);
+  const named = new Set(blockers.flatMap(blockedBy));
+  return {
+    decisions: ix.decisions.filter((d) => String(d.rec.status ?? "").toLowerCase() === "open"),
+    blockers: blockers.map((b) => ({ ...b, holds: blockedBy(b).map((r) => ix.records.get(r) ?? { ref: r, rec: null }) })),
+    strays: ix.tasks.filter((t) => t.rec.state === "blocked" && !named.has(t.ref)).sort(byRank),
+  };
+}
+
+// The edits, as zeerah's service takes them (SPEC.md §4): POST prepare { op, args } → { parent, changes, signedText, challenge };
+// a passkey signs the challenge; POST commit { parent, changes, summary, signer, signature }.
+
+/** The service's address, given or saved: https, or http on this machine, without a trailing slash; null otherwise. */
+function workServiceUrl(raw) {
+  try {
+    const u = new URL(String(raw ?? "").trim());
+    if (u.protocol === "https:" || (u.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname))) return u.origin + u.pathname.replace(/\/+$/, "");
+  } catch { /* not a URL */ }
+  return null;
+}
+/** A call of the service on a repository: {service}/v1/repos/{owner}/{repo}/{call}. */
+const workCall = (service, owner, repo, call) => `${String(service).replace(/\/+$/, "")}/v1/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${call}`;
+
+/** An edit the page makes, as the body of prepare: a task's state; assign to { person | agent | team }; unassign (release); a
+ *  rank; a comment; a new item (add) anchored to the record. Anything else, or a bad value, is refused. */
+function workEdit(kind, ref, value) {
+  const r = workRef(ref);
+  if (!r) throw new Error(`${ref} is not a reference`);
+  if (kind === "state") {
+    if (!WORK_STATES.includes(value)) throw new Error(`${value} is not one of ${WORK_STATES.join(", ")}`);
+    return { op: "state", args: { ref: r, state: value } };
+  }
+  if (kind === "assign") {
+    const keys = Object.keys(value ?? {}).filter((k) => value[k]);
+    if (keys.length !== 1 || !["person", "agent", "team"].includes(keys[0])) throw new Error("Assign to one person, agent or team.");
+    const k = keys[0], who = k === "team" ? workRef(value.team) : String(value[k]);
+    if (k === "team" ? !who : !USER_ID.test(who)) throw new Error(`${value[k]} is not a ${k === "team" ? "team" : "user id"}`);
+    return { op: "assign", args: { ref: r, [k]: who } };
+  }
+  if (kind === "unassign") return { op: "release", args: { ref: r } };
+  if (kind === "rank") {
+    const n = typeof value === "string" && value.trim() === "" ? NaN : Number(value);
+    if (value === null || !Number.isFinite(n)) throw new Error("A rank is a number.");
+    return { op: "rank", args: { ref: r, rank: n } };
+  }
+  if (kind === "comment") {
+    const text = String(value ?? "").trim();
+    if (!text) throw new Error("A comment needs some text.");
+    return { op: "comment", args: { ref: r, text } };
+  }
+  if (kind === "add") {
+    const title = String(value?.title ?? "").trim(), summary = String(value?.summary ?? "").trim(), area = String(value?.area ?? "").trim() || ".";
+    if (!r.includes("/")) throw new Error("An item is anchored to a record, not a document.");
+    if (!title) throw new Error("An item needs a title.");
+    if (!ITEM_TYPES.includes(value?.type)) throw new Error(`An item's type is one of ${ITEM_TYPES.join(", ")}.`);
+    return { op: "add", args: { area, title, type: value.type, affects: [r], ...(summary ? { summary } : {}) } };
+  }
+  throw new Error(`${kind} is not an edit this page makes`);
+}
+/** The one line a work commit says it changed. */
+function workSummary({ op, args }) {
+  if (op === "state") return `state ${args.ref} ${args.state}`;
+  if (op === "assign") { const k = ["person", "agent", "team"].find((x) => args[x]); return `assign ${args.ref} to ${k} ${args[k]}`; }
+  if (op === "release") return `release ${args.ref}`;
+  if (op === "rank") return `rank ${args.ref} ${args.rank}`;
+  if (op === "comment") return `comment on ${args.ref}`;
+  if (op === "add") return `add ${args.type} "${args.title}" in ${args.area}, affecting ${args.affects.join(", ")}`;
+  return op;
+}
+/** The signed text of a prepared change (SPEC.md §2), read back: its parent, signer and files ({ path, sha256 }, sha256 null when
+ *  deleted); null when it is not one. */
+function signedParts(text) {
+  const lines = String(text ?? "").split("\n");
+  if (lines[0] !== "zeerah-work-v1" || !/^[0-9a-f]{40}$/.test(lines[1] ?? "") || !USER_ID.test(lines[2] ?? "")) return null;
+  const files = [];
+  for (const l of lines.slice(3)) {
+    const m = /^([^\t]+)\t([0-9a-f]{64}|-)$/.exec(l);
+    if (!m) return null;
+    files.push({ path: m[1], sha256: m[2] === "-" ? null : m[2] });
+  }
+  return { parent: lines[1], signer: lines[2], files };
+}
+/** Why a prepared change must not be signed, or null: its signed text must be one, for the parent it gives and for this signer, and
+ *  name work documents under the zspace's directory alone. */
+function preparedProblem(p, signer, dir = ".zazzcat-com/") {
+  const s = signedParts(p?.signedText);
+  if (!s) return "The service's change has no signed text this page can read.";
+  if (s.parent !== p.parent) return "The service's signed text is for another commit than the one it names.";
+  if (s.signer !== signer) return `The service prepared the change for ${s.signer}, not for ${signer}.`;
+  if (!s.files.length) return "The service's change changes nothing.";
+  const bad = s.files.find((f) => !f.path.startsWith(dir) || !f.path.endsWith(".json") || f.path.includes(".."));
+  return bad ? `The service's change touches ${bad.path}, which is not a work document.` : null;
+}
+
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+/** Bytes (an ArrayBuffer, a typed array or a list of numbers) as base64url, without padding. */
+function b64url(bytes) {
+  const b = Object.prototype.toString.call(bytes) === "[object ArrayBuffer]" ? new Uint8Array(bytes)
+    : ArrayBuffer.isView(bytes) ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : Uint8Array.from(bytes);
+  let out = "";
+  for (let i = 0; i < b.length; i += 3) {
+    const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
+    out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63] + (i + 1 < b.length ? B64[(n >> 6) & 63] : "") + (i + 2 < b.length ? B64[n & 63] : "");
+  }
+  return out;
+}
+/** base64url (or base64, padded or not) as bytes; throws on anything else. */
+function b64urlDecode(text) {
+  const t = String(text ?? "").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  if (/[^A-Za-z0-9_-]/.test(t) || t.length % 4 === 1) throw new Error("not base64url");
+  const out = new Uint8Array(Math.floor((t.length * 3) / 4));
+  let o = 0;
+  for (let i = 0; i < t.length; i += 4) {
+    let n = 0;
+    for (let k = 0; k < 4; k++) n = (n << 6) | (i + k < t.length ? B64.indexOf(t[i + k]) : 0);
+    out[o++] = (n >> 16) & 255;
+    if (i + 2 < t.length) out[o++] = (n >> 8) & 255;
+    if (i + 3 < t.length) out[o++] = n & 255;
+  }
+  return out;
+}
+/** The site whose passkeys zeerah takes: a passkey is registered for it, and signs for it, on zazzcat.com (decision zazzcat-home). */
+const ZAZZCAT = "zazzcat.com";
+/** The relying party a page on this host registers and signs with: zazzcat.com on zazzcat.com (or a host under it); null elsewhere. */
+function pagePasskeyRp(hostname) {
+  const h = String(hostname ?? "").toLowerCase();
+  return h === ZAZZCAT || h.endsWith(`.${ZAZZCAT}`) ? ZAZZCAT : null;
+}
+/** The zeerah service a page at this address edits through when none is set: zazzcat.com's own, https://zazzcat.com/apps/zeerah,
+ *  on zazzcat.com; null elsewhere. */
+function defaultZeerahService(loc) {
+  return loc?.protocol === "https:" && String(loc.hostname ?? "").toLowerCase() === ZAZZCAT ? `https://${ZAZZCAT}/apps/zeerah` : null;
+}
+/** What navigator.credentials.get is asked for a prepared change: its challenge as bytes, user verification, the relying party (zazzcat.com
+ *  on zazzcat.com, else the one the service names, rpId or rp_id) and the passkeys the service names (allowCredentials as ids or
+ *  { id, transports }). */
+function passkeyRequest(p, hostname = "") {
+  const req = { challenge: b64urlDecode(p.challenge), userVerification: "required", timeout: 120000 };
+  const rp = pagePasskeyRp(hostname) ?? p.rpId ?? p.rp_id;
+  if (typeof rp === "string" && rp) req.rpId = rp;
+  if (Array.isArray(p.allowCredentials)) {
+    req.allowCredentials = p.allowCredentials.map((c) => ({ type: "public-key", id: b64urlDecode(typeof c === "string" ? c : c.id), ...(Array.isArray(c?.transports) ? { transports: c.transports } : {}) }));
+  }
+  return { publicKey: req };
+}
+
+// Registering a passkey for signing (zizd's contributors.json, one entry per person keyed by their zeedentity user id): the page asks
+// the browser for a new ES256 passkey, reads its public key out of the attestation, and shows the entry for the reader to add.
+
+/** What navigator.credentials.create is asked for a signing passkey: for the user id (its UTF-8 bytes, at most 64) at the relying
+ *  party `rpId` (zazzcat.com, named "zazzcat", or the page's host), ES256 (-7) alone, user verification required, a discoverable
+ *  passkey preferred, no attestation. */
+function passkeyCreation(userId, rpId, challenge) {
+  const id = new TextEncoder().encode(String(userId ?? ""));
+  if (!USER_ID.test(String(userId ?? "")) || id.length > 64) throw new Error(`${userId} is not a user id a passkey can carry (at most 64 bytes).`);
+  return { publicKey: {
+    rp: { id: rpId, name: rpId === ZAZZCAT ? "zazzcat" : "zspace" },
+    user: { id, name: userId, displayName: userId },
+    challenge, pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+    authenticatorSelection: { userVerification: "required", residentKey: "preferred", requireResidentKey: false },
+    attestation: "none", timeout: 120000,
+  } };
+}
+/** One CBOR item (RFC 8949) at `at` in bytes: { value, end }. Enough for an attestation object and a COSE key: whole numbers,
+ *  byte and text strings, arrays, maps (as Map, numeric keys kept), true, false and null; throws on anything else or on bytes that
+ *  end early. */
+function cborItem(b, at = 0) {
+  if (at >= b.length) throw new Error("The CBOR ends early.");
+  const major = b[at] >> 5, info = b[at] & 31;
+  let i = at + 1, n = info;
+  if (info === 24) n = b[i++];
+  else if (info === 25) { n = (b[i] << 8) | b[i + 1]; i += 2; }
+  else if (info === 26) { n = b[i] * 2 ** 24 + ((b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]); i += 4; }
+  else if (info > 24) throw new Error("The CBOR holds an item this page doesn't read.");
+  if (i > b.length) throw new Error("The CBOR ends early.");
+  if (major === 0) return { value: n, end: i };
+  if (major === 1) return { value: -1 - n, end: i };
+  if (major === 2 || major === 3) {
+    if (i + n > b.length) throw new Error("The CBOR ends early.");
+    const bytes = Uint8Array.prototype.slice.call(b, i, i + n);
+    return { value: major === 2 ? bytes : new TextDecoder().decode(bytes), end: i + n };
+  }
+  if (major === 4 || major === 5) {
+    const out = major === 4 ? [] : new Map();
+    for (let k = 0; k < n; k++) {
+      const a = cborItem(b, i);
+      if (major === 4) { out.push(a.value); i = a.end; continue; }
+      const v = cborItem(b, a.end);
+      out.set(a.value, v.value); i = v.end;
+    }
+    return { value: out, end: i };
+  }
+  if (major === 7 && info >= 20 && info <= 22) return { value: [false, true, null][info - 20], end: i };
+  throw new Error("The CBOR holds an item this page doesn't read.");
+}
+/** The credential a registration's authenticator data attests (WebAuthn §6.1): the relying party's hash, the flags, the credential
+ *  id and its COSE public key; throws when it holds none. */
+function attestedCredential(auth) {
+  if (auth.length < 55) throw new Error("The authenticator data is too short.");
+  const flags = auth[32];
+  if (!(flags & 0x40)) throw new Error("The authenticator data holds no credential.");
+  const idEnd = 55 + ((auth[53] << 8) | auth[54]);
+  if (idEnd > auth.length) throw new Error("The authenticator data is too short.");
+  return { rpIdHash: Uint8Array.prototype.slice.call(auth, 0, 32), flags, credentialId: Uint8Array.prototype.slice.call(auth, 55, idEnd), coseKey: cborItem(auth, idEnd).value };
+}
+/** A COSE key that is ES256 on P-256 (kty 2, alg -7, crv 1, x and y of 32 bytes each) as an uncompressed SEC1 point: 0x04, x, y. */
+function coseP256Point(k) {
+  if (typeof k?.get !== "function" || k.get(1) !== 2 || k.get(3) !== -7 || k.get(-1) !== 1) throw new Error("The passkey's key is not an ES256 (P-256) key.");
+  const x = k.get(-2), y = k.get(-3);
+  if (!ArrayBuffer.isView(x) || !ArrayBuffer.isView(y) || x.length !== 32 || y.length !== 32) throw new Error("The passkey's key is not an ES256 (P-256) key.");
+  const point = new Uint8Array(65);
+  point[0] = 4; point.set(x, 1); point.set(y, 33);
+  return point;
+}
+/** A new passkey's attestation object read: { credentialId, publicKey } as base64url (the key as its SEC1 point), with the relying
+ *  party's hash and the flags. It must hold an ES256 key, and the passkey must have confirmed presence and user verification. */
+function passkeyRegistration(attestationObject) {
+  const bytes = ArrayBuffer.isView(attestationObject) ? new Uint8Array(attestationObject.buffer, attestationObject.byteOffset, attestationObject.byteLength) : new Uint8Array(attestationObject);
+  const o = cborItem(bytes).value, auth = typeof o?.get === "function" ? o.get("authData") : null;
+  if (!ArrayBuffer.isView(auth)) throw new Error("The passkey's answer holds no authenticator data.");
+  const c = attestedCredential(auth);
+  if ((c.flags & 0x05) !== 0x05) throw new Error("The passkey did not confirm presence and user verification.");
+  return { credentialId: b64url(c.credentialId), publicKey: b64url(coseP256Point(c.coseKey)), rpIdHash: c.rpIdHash, flags: c.flags };
+}
+/** The origins a passkey registered here signs from: https://zazzcat.com for zazzcat.com's, else the page's own origin. */
+const passkeyOrigins = (rpId, origin) => (rpId === ZAZZCAT ? [`https://${ZAZZCAT}`] : [origin]);
+/** A person's entry in zizd's `.zazzle/zizd/contributors.json` (core/src/contributors.rs, webauthn.rs): their zeedentity user id,
+ *  kind person, no roles (a repository's owners grant those), and the passkey as a webauthn-es256 key with its site, origins and
+ *  credential id. Their agents' Ed25519 keys go in the same `keys`. */
+function contributorEntry(userId, { publicKey, credentialId, rpId, origins }) {
+  return { id: userId, kind: "person", roles: [], keys: [{ alg: "webauthn-es256", public_key: publicKey, rp_id: rpId, origins, credential_id: credentialId }] };
+}
+
+/** The signature JSON of a passkey's assertion (SPEC.md §2): each part base64url, without padding. */
+const signatureOf = (a) => ({ alg: "webauthn-es256", authenticator_data: b64url(a.authenticatorData), client_data_json: b64url(a.clientDataJSON), signature: b64url(a.signature) });
+/** The body of commit for a prepared change: its parent and changes as prepared, what it does, who signs it and the signature. */
+const commitBody = (p, summary, signer, signature) => ({ parent: p.parent, changes: p.changes, summary, signer, signature });
+
+// Signing in to the service (zeerah's decision explorer-sign-in): an OAuth 2.1 access token from zeedentity's identity app, which
+// the page gets as a public client with PKCE and sends as Authorization: Bearer. The settings come from GET {service}/v1/oauth.
+
+/** The scopes the page asks for: reading work, and preparing changes the reader then signs. */
+const WORK_SCOPES = ["work:read", "work:write"];
+/** The service's sign-in settings (GET {service}/v1/oauth), checked: the endpoints https (or http on this machine), a client and a
+ *  resource; null when it gives none. */
+function oauthSettings(d) {
+  const ok = (u) => typeof u === "string" && workServiceUrl(u) !== null;
+  if (!d || typeof d !== "object" || !["authorization_endpoint", "token_endpoint", "revocation_endpoint", "resource"].every((k) => ok(d[k]))) return null;
+  if (typeof d.client_id !== "string" || !d.client_id.trim()) return null;
+  return { issuer: typeof d.issuer === "string" ? d.issuer : null, authorize: d.authorization_endpoint, token: d.token_endpoint, revoke: d.revocation_endpoint, clientId: d.client_id.trim(), resource: d.resource, scope: WORK_SCOPES.join(" ") };
+}
+/** Where the identity app sends the reader back: this page's origin and path, when it is https (or http on this machine); null for a
+ *  plain file or a VS Code webview, which have no such address. */
+function oauthRedirectUri(loc) {
+  const p = String(loc?.protocol ?? "");
+  return p === "https:" || (p === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(String(loc.hostname))) ? `${loc.origin}${loc.pathname}` : null;
+}
+/** PKCE's S256 challenge of a code verifier: the base64url SHA-256 of its text. */
+async function pkceChallenge(verifier, subtle = crypto.subtle) {
+  return b64url(await subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+}
+/** The authorization request: a code, with PKCE (S256), the state, the resource and the scopes. */
+function authorizeUrl(s, { redirectUri, state, challenge }) {
+  const u = new URL(s.authorize);
+  const q = { response_type: "code", client_id: s.clientId, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: "S256", state, resource: s.resource, scope: s.scope };
+  for (const [k, v] of Object.entries(q)) u.searchParams.set(k, v);
+  return u.toString();
+}
+/** The parameters the identity app adds to this page's address when it sends the reader back. */
+const CALLBACK_PARAMS = ["code", "state", "iss", "error", "error_description", "error_uri"];
+/** What came back in this page's query for the sign-in that waits (`pending`: its state and issuer): { kind: "none" } when nothing;
+ *  { kind: "code", code }; or { kind: "error", message }. The state must be the one sent, and iss, when given, the issuer. */
+function oauthCallback(search, pending) {
+  const q = new URLSearchParams(search);
+  if (!q.has("code") && !q.has("error")) return { kind: "none" };
+  if (!pending?.state || q.get("state") !== pending.state) return { kind: "error", message: "A sign-in answer came back that this tab didn't ask for, so it was ignored." };
+  if (q.has("iss") && pending.settings?.issuer && q.get("iss") !== pending.settings.issuer) return { kind: "error", message: "The sign-in answer came from another issuer, so it was ignored." };
+  if (q.has("error")) return { kind: "error", message: q.get("error") === "access_denied" ? "Signing in to the zeerah service was cancelled." : `Signing in to the zeerah service didn't work: ${q.get("error_description") || q.get("error")}.` };
+  return q.get("code") ? { kind: "code", code: q.get("code") } : { kind: "error", message: "The sign-in answer had no code." };
+}
+/** A query without what the identity app added to it ("" when nothing is left). */
+function withoutCallback(search) {
+  const q = new URLSearchParams(search);
+  for (const k of CALLBACK_PARAMS) q.delete(k);
+  const rest = q.toString();
+  return rest ? `?${rest}` : "";
+}
+/** The token request's form: the code with its verifier and redirect URI, or the refresh token. */
+function tokenForm(s, grant) {
+  const f = new URLSearchParams({ client_id: s.clientId });
+  if (grant.code) for (const [k, v] of [["grant_type", "authorization_code"], ["code", grant.code], ["redirect_uri", grant.redirectUri], ["code_verifier", grant.verifier], ["resource", s.resource]]) f.set(k, v);
+  else { f.set("grant_type", "refresh_token"); f.set("refresh_token", grant.refresh); }
+  return f;
+}
+/** The token endpoint's answer as kept: the access token, the refresh token (the one before when none is given), when the access
+ *  token ends (milliseconds) and its scope; null when it holds no bearer token. */
+function tokenOf(d, now, previous = null) {
+  if (typeof d?.access_token !== "string" || !d.access_token || String(d.token_type ?? "").toLowerCase() !== "bearer") return null;
+  const life = Number.isFinite(d.expires_in) && d.expires_in > 0 ? d.expires_in : 600;
+  return { access: d.access_token, refresh: typeof d.refresh_token === "string" && d.refresh_token ? d.refresh_token : previous?.refresh ?? null, expiresAt: now + life * 1000, scope: typeof d.scope === "string" ? d.scope : "" };
+}
+/** What to do with a kept token at `now`: "use" it while more than `margin` (milliseconds) is left, else "refresh" it with its
+ *  refresh token, else "sign-in". */
+function tokenAction(t, now, margin = 30_000) {
+  if (!t?.access) return "sign-in";
+  if (Number.isFinite(t.expiresAt) && t.expiresAt - margin > now) return "use";
+  return t.refresh ? "refresh" : "sign-in";
+}
+/** The headers of a call to the service: JSON, and the access token as a bearer when there is one. No cookie is needed. */
+const workHeaders = (access, body = false) => ({ Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(access ? { Authorization: `Bearer ${access}` } : {}) });
+/* work-world:end */
+
+/** The work index of the zspace this page read, made the first time it is asked for. */
+let workIx = null;
+const workMemo = new Map();
+function work() {
+  workIx ??= workIndex([...byPath.values()].map((d) => ({ area: d._folder || ".", id: fileName(d._path).replace(/\.json$/, ""), kind: d.kind, entities: d.entities, components: d.components, relatedViews: d.relatedViews, src: d })));
+  return workIx;
+}
+/** The work on a record, worked out once. */
+const workAt = (ref) => { if (!workMemo.has(ref)) workMemo.set(ref, workOn(work(), ref)); return workMemo.get(ref); };
+/** The reference of a record of a document this page read. */
+const recRef = (d, id) => `${docRef(d)}/${id}`;
+/** Where an entry of the index is shown: a knowledge record at its card, a view's record in its view. */
+const entryHash = (x) => (x?.src ? (Object.hasOwn(KNOWLEDGE, x.kind) ? recordHash(x.src, x.rec.id) : folderHash(x.src._folder, "view:" + fileName(x.src._path))) : null);
+const entryLink = (x, text) => { const h = x?.rec ? entryHash(x) : null; return h ? `<a href="${esc(h)}">${esc(text ?? x.rec.title ?? x.rec.name ?? x.rec.id)}</a>` : `<code>${esc(x?.ref ?? "")}</code>`; };
+const nOf = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const stateTag = (s) => `<span class="wst s-${esc(s)}">${esc(s)}</span>`;
+const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+/** Who has a task: a person or an agent by user id (names are not shown, decision human-view), or a team by its title. */
+function whoHtml(a) {
+  if (!a || typeof a !== "object") return "";
+  if (a.kind === "team") return `<span class="who" title="Team">${ic("group")}${entryLink(work().records.get(workRef(a.ref)) ?? { ref: a.ref })}</span>`;
+  return `<span class="who" title="${esc(a.kind === "agent" ? "Agent" : "Person")}, by user id">${ic(a.kind === "agent" ? "chip" : "person")}<code>${esc(a.id)}</code></span>`;
+}
+/** A claim: until when, struck through once it has lapsed. */
+function claimHtml(until) {
+  const st = claimState(until, nowIso());
+  return st ? `<span class="wmeta${st === "lapsed" ? " lapsed" : ""}" title="${st === "live" ? "Claimed until" : "The claim lapsed at"} ${esc(until)}">claimed until ${esc(until.replace("T", " ").replace(/:\d\dZ$/, " UTC"))}</span>` : "";
+}
+const rankHtml = (r) => (Number.isFinite(r?.rank) ? `<span class="wmeta" title="Rank: lower comes first">rank ${esc(r.rank)}</span>` : "");
+/** A record's comments, oldest first, folded. */
+function commentsHtml(list, open = false) {
+  const cs = arr(list).filter((c) => c && typeof c === "object");
+  if (!cs.length) return "";
+  return `<details class="wcoms"${open ? " open" : ""}><summary>${nOf(cs.length, "comment")}</summary><ol>${cs.map((c) => `<li><code>${esc(c.by)}</code> <span class="faint">${esc(String(c.at ?? "").replace("T", " ").replace(/Z$/, " UTC"))}</span><div class="md">${md(c.text ?? "")}</div></li>`).join("")}</ol></details>`;
+}
+/** The Edit button of an item or a task, when edits can be sent. */
+const editButton = (kind, ref) => (workConfig() ? `<button type="button" class="wbtn" data-wedit="${kind}" data-ref="${esc(ref)}">Edit</button>` : "");
+/** A task, with its subtasks. */
+function taskHtml(t) {
+  const r = t.rec, kids = t.children ?? [];
+  return `<li class="wtask"><div class="wline">${stateTag(r.state)}${entryLink(t)}${whoHtml(r.assignee)}${claimHtml(r.claimedUntil)}${rankHtml(r)}${editButton("task", t.ref)}</div>${commentsHtml(r.comments)}${kids.length ? `<ul>${kids.map(taskHtml).join("")}</ul>` : ""}</li>`;
+}
+/** An item, with its tasks and what blocks it or them. */
+function itemHtml(it, blockers) {
+  const r = it.rec, mine = new Set([it.ref, ...flatTasks(it.tasks ?? []).map((t) => t.ref)]);
+  const viaDoc = it.via ? byPath.get(refTarget(it.via)?.path ?? "") : null;
+  return `<li class="witem"><div class="wline"><span class="wtype">${esc(r.type ?? "item")}</span>${entryLink(it)}${r.status ? `<span class="badge st">${esc(r.status)}</span>` : ""}${rankHtml(r)}${it.via ? `<span class="wvia">through ${viaDoc ? `<a href="${esc(folderHash(viaDoc._folder, "view:" + fileName(viaDoc._path)))}">${esc(viaDoc.title ?? it.via)}</a>` : esc(it.via)}</span>` : ""}${editButton("item", it.ref)}</div>`
+    + commentsHtml(r.comments)
+    + blockers.filter((b) => blockedBy(b).some((x) => mine.has(x))).map(blockerHtml).join("")
+    + (it.tasks?.length ? `<ul>${it.tasks.map(taskHtml).join("")}</ul>` : "") + `</li>`;
+}
+/** A blocker, as a line: what it is and when it is lifted. */
+const blockerHtml = (b) => `<div class="wblk">${ic("hourglass")}Blocked: ${entryLink(b)}${b.rec.unblockWhen ? ` <span class="faint">until ${esc(b.rec.unblockWhen)}</span>` : ""}</div>`;
+
+/** The badge beside a record that has work: its own items and what blocks them, or the items through related views, dashed. */
+function workBadge(ref) {
+  const w = workAt(ref);
+  if (!w.items.length) return "";
+  const c = workCount(work(), w);
+  const title = `${nOf(c.direct, "item")} on this record, ${c.related} through related views; ${nOf(c.tasks, "task")} (${WORK_STATES.map((s) => `${c.states[s]} ${s}`).join(", ")}); ${nOf(c.blockers, "open blocker")}`;
+  const text = c.direct ? `${nOf(c.direct, "item")}${c.tasks ? ` · ${nOf(c.tasks, "task")}` : ""}${c.blockers ? ` · <span class="bl">${c.blockers} blocked</span>` : ""}` : `${c.related} related`;
+  return ` <span class="wbadge${c.direct ? "" : " rel"}" title="${esc(title)}">${ic("g-work")}${text}</span>`;
+}
+/** The Work section of a record: its items with their tasks and blockers, those through related views folded under them; with
+ *  New item when edits can be sent. Empty when there is no work and nothing to add. */
+function workSection(ref, { anchor = true } = {}) {
+  const w = workAt(ref), add = anchor && workConfig();
+  if (!w.items.length && !add) return "";
+  const own = w.items.filter((it) => !it.via), rel = w.items.filter((it) => it.via);
+  const c = workCount(work(), w);
+  return `<div class="work"><div class="whead"><h4>${ic("g-work")}Work</h4><span class="faint">${own.length ? `${nOf(c.direct, "item")}, ${nOf(c.tasks, "task")}${c.blockers ? `, ${c.blockers} blocked` : ""}` : "None on this record"}</span>${add ? `<button type="button" class="wbtn" data-wedit="add" data-ref="${esc(ref)}">${ic("plus")}New item</button>` : ""}</div>`
+    + (own.length ? `<ul>${own.map((it) => itemHtml(it, w.blockers)).join("")}</ul>` : "")
+    + (rel.length ? `<details class="wmore"><summary>${nOf(rel.length, own.length ? "more item" : "item")} through related views</summary><ul>${rel.map((it) => itemHtml(it, w.blockers)).join("")}</ul></details>` : "")
+    + `</div>`;
+}
+/** What hangs off a backlog or tasks record, on its own card: its tasks, what blocks them, and Edit. */
+function workOfRecord(d, e) {
+  if (d.kind !== "backlog" && d.kind !== "tasks") return "";
+  const ref = recRef(d, e.id), tree = taskTree(work(), ref), tasks = flatTasks(tree);
+  const blockers = blockersOf(work(), [ref, ...tasks.map((t) => t.ref)]);
+  const edit = editButton(d.kind === "tasks" ? "task" : "item", ref);
+  if (!tree.length && !blockers.length && !edit) return "";
+  return `<div class="work"><div class="whead"><h4>${ic("g-work")}${tree.length ? (d.kind === "tasks" ? "Subtasks" : "Tasks") : "Work"}</h4>${d.kind === "tasks" && e.state ? stateTag(e.state) : ""}${edit}</div>`
+    + blockers.map(blockerHtml).join("") + (tree.length ? `<ul>${tree.map(taskHtml).join("")}</ul>` : "") + `</div>`;
+}
+
 // ── Waiting: open decisions and blockers, across the repository ──────────
 
 const WAITING = "~waiting";
-const DONE = /^(resolved|done|closed|removed|unblocked|cancell?ed)$/i;
-function waitingRecords() {
-  const decisions = [], blockers = [];
-  for (const f of folders()) for (const d of byFolder.get(f)) {
-    for (const e of Array.isArray(d.entities) ? d.entities : []) {
-      if (d.kind === "decisions" && String(e.status ?? "").toLowerCase() === "open") decisions.push([d, e]);
-      if (d.kind === "blockers" && !DONE.test(String(e.status ?? ""))) blockers.push([d, e]);
-    }
-  }
-  return { decisions, blockers };
-}
-
 function showWaitingLink() {
-  const { decisions, blockers } = waitingRecords(), n = decisions.length + blockers.length;
+  const { decisions, blockers, strays } = waitingList(work()), n = decisions.length + blockers.length + strays.length;
   const a = $("waiting");
   a.hidden = !n;
-  a.innerHTML = `${ic("hourglass")}Waiting<span class="n" title="${decisions.length} open decisions, ${blockers.length} blockers">${n}</span>`;
+  a.innerHTML = `${ic("hourglass")}Waiting<span class="n" title="${decisions.length} open decisions, ${blockers.length} blockers${strays.length ? `, ${strays.length} tasks marked blocked` : ""}">${n}</span>`;
 }
 
 function showWaiting() {
-  const { decisions, blockers } = waitingRecords();
-  const rec = (d, e) => `<a href="${esc(recordHash(d, e.id))}">${esc(e.title ?? e.id)}</a>${e.summary ? `<br><span class="faint">${esc(e.summary)}</span>` : ""}`;
-  const where = (d) => folderLink(d._folder);
+  const { decisions, blockers, strays } = waitingList(work());
+  const rec = (x) => `${entryLink(x, x.rec.title ?? x.rec.id)}${x.rec.summary ? `<br><span class="faint">${esc(x.rec.summary)}</span>` : ""}`;
+  const where = (x) => folderLink(x.area);
+  // What a blocker holds: a task with its state and its item, another record by its title, a locator as it is.
+  const holds = (b) => arr(b.rec.blocked).map((x) => {
+    const at = b.holds.find((h) => h.ref === workRef(x?.ref));
+    if (!at?.rec) return value(x);
+    const item = at.kind === "tasks" ? itemOf(work(), at) : null;
+    return `${at.kind === "tasks" ? stateTag(at.rec.state) + " " : ""}${entryLink(at)}${item ? ` <span class="faint">of ${esc(item.rec.title ?? item.rec.id)}</span>` : ""}`;
+  }).map((h) => `<span class="src">${h}</span>`).join("");
   $("view").innerHTML = `<div class="folder-head"><h1>Waiting</h1>
-      <p class="purpose">Decisions that are still open and work that is blocked, everywhere in ${esc(repo.host.label(repo))}, from its <code>decisions.json</code> and <code>blockers.json</code> files.</p></div>
+      <p class="purpose">Decisions that are still open and work that is blocked, everywhere in ${esc(repo.host.label(repo))}, from its <code>decisions</code>, <code>blockers</code> and <code>tasks</code> documents.</p></div>
     <div class="kgroup kind-knowledge"><h2>${ic("g-work")}Open decisions</h2>
-      ${decisions.length ? `<div class="scroll waiting">${table(["Decision", "Folder", "Waits on", "Blocks", "Context"], decisions.map(([d, e]) => [rec(d, e), where(d), value(e.waitingOn), value(e.blocks), esc(e.context)]))}</div>` : `<p class="ddesc">No decision is open.</p>`}
+      ${decisions.length ? `<div class="scroll waiting">${table(["Decision", "Folder", "Waits on", "Blocks", "Context"], decisions.map((x) => [rec(x), where(x), value(x.rec.waitingOn), value(x.rec.blocks), esc(x.rec.context)]))}</div>` : `<p class="ddesc">No decision is open.</p>`}
     </div>
     <div class="kgroup kind-knowledge"><h2>${ic("hourglass")}Blockers</h2>
-      ${blockers.length ? `<div class="scroll waiting">${table(["Blocker", "Folder", "Who can unblock it", "Blocks", "Unblocked when"], blockers.map(([d, e]) => [rec(d, e), where(d), value(e.canUnblock), value(e.blocked), esc(e.unblockWhen)]))}</div>` : `<p class="ddesc">Nothing is blocked.</p>`}
-    </div>`;
+      ${blockers.length ? `<div class="scroll waiting">${table(["Blocker", "Folder", "Who can unblock it", "Blocks", "Unblocked when"], blockers.map((x) => [rec(x), where(x), value(x.rec.canUnblock), holds(x), esc(x.rec.unblockWhen)]))}</div>` : `<p class="ddesc">Nothing is blocked.</p>`}
+    </div>
+    ${strays.length ? `<div class="kgroup kind-knowledge"><h2>${ic("g-work")}Tasks marked blocked</h2><p class="ddesc">Tasks whose state is blocked though no open blocker names them.</p>
+      <div class="scroll waiting">${table(["Task", "Folder", "Assignee", "Item"], strays.map((t) => { const item = itemOf(work(), t); return [rec(t), where(t), whoHtml(t.rec.assignee), item ? entryLink(item) : ""]; }))}</div></div>` : ""}`;
+}
+
+// ── The Board and the Milestones ─────────────────────────────────────────
+
+const BOARD = "~board", MILESTONES = "~milestones";
+/** The pages of the whole zspace that are not a folder: #~waiting, #~board and #~milestones. */
+const PAGES = { [WAITING]: () => showWaiting(), [BOARD]: (q) => showBoard(parseBoardQuery(q)), [MILESTONES]: () => showMilestones() };
+
+function showWorkLinks() {
+  const ix = work(), b = $("board-link"), m = $("milestones-link");
+  b.hidden = !ix.tasks.length && !workConfig();
+  b.innerHTML = `${ic("g-work")}Board<span class="n" title="${nOf(ix.tasks.length, "task")}">${ix.tasks.length}</span>`;
+  m.hidden = !ix.milestones.length;
+  m.innerHTML = `${ic("flag")}Milestones<span class="n" title="${nOf(ix.milestones.length, "milestone")}">${ix.milestones.length}</span>`;
+}
+
+/** The Board: tasks by state, in rank order, with the filters in the address (#~board|area=…&team=…). */
+function showBoard(f) {
+  const ix = work(), ch = boardChoices(ix), cols = boardColumns(ix, f), n = Object.values(cols).reduce((a, c) => a + c.length, 0);
+  const select = (key, label, opts) => `<label>${esc(label)}<select data-filter="${key}"><option value="">Any</option>${opts.map(([v, t]) => `<option value="${esc(v)}"${f[key] === v ? " selected" : ""}>${esc(t)}</option>`).join("")}${f[key] && !opts.some(([v]) => v === f[key]) ? `<option value="${esc(f[key])}" selected>${esc(f[key])}</option>` : ""}</select></label>`;
+  const card = (t) => `<div class="bcard s-${esc(t.rec.state)}">${entryLink(t)}${t.item ? `<span class="of">${esc(t.item.rec.type ?? "item")} · ${entryLink(t.item)}</span>` : ""}<div class="wline">${whoHtml(t.rec.assignee)}${claimHtml(t.rec.claimedUntil)}${rankHtml(t.rec)}${editButton("task", t.ref)}</div>${commentsHtml(t.rec.comments)}${blockersOf(ix, [t.ref]).map(blockerHtml).join("")}</div>`;
+  $("view").innerHTML = `<div class="folder-head"><h1>Board</h1>
+      <p class="purpose">Every task in ${esc(repo.host.label(repo))} by its state, lowest rank first. ${nOf(n, "task")}${n !== ix.tasks.length ? ` of ${ix.tasks.length}` : ""} shown.</p></div>
+    <div class="bfilters">${select("area", "Area", ch.areas.map((a) => [a, a === "." ? "/" : a]))}${select("plan", "Plan", ch.plans.map((p) => [p.ref, p.title]))}${select("milestone", "Milestone", ch.milestones.map((p) => [p.ref, p.title]))}${select("team", "Team", ch.teams.map((p) => [p.ref, p.title]))}${select("assignee", "Assignee", ch.assignees.map((a) => [a, a]))}${BOARD_FILTERS.some((k) => f[k]) ? `<a class="quiet" href="#${BOARD}">Clear</a>` : ""}</div>
+    <div class="board">${WORK_STATES.map((s) => `<section class="bcol s-${s}" aria-label="${s}"><h2>${esc(s)}<span class="n">${cols[s].length}</span></h2>${cols[s].length ? cols[s].map(card).join("") : `<p>None.</p>`}</section>`).join("")}</div>
+    ${workSettings()}`;
+  for (const el of $("view").querySelectorAll("[data-filter]")) el.addEventListener("change", () => {
+    const next = { ...f, [el.dataset.filter]: el.value };
+    const q = boardQuery(next);
+    location.hash = BOARD + (q ? "|" + q : "");
+  });
+  wireWorkSettings();
+}
+
+/** The Milestones: the roadmap records in order, each with its items and how many of their tasks are in each state. */
+function showMilestones() {
+  const rows = milestoneRows(work());
+  const bar = (counts, total) => total ? `<div class="mbar" role="img" aria-label="${esc(WORK_STATES.map((s) => `${counts[s]} ${s}`).join(", "))}">${WORK_STATES.filter((s) => counts[s]).map((s) => `<span class="s-${s}" style="width:${(100 * counts[s]) / total}%"></span>`).join("")}</div>
+    <div class="mkey">${WORK_STATES.map((s) => `<span class="s-${s}"><i></i>${counts[s]} ${s}</span>`).join("")}</div>` : `<p class="faint">No open tasks.</p>`;
+  const states = (c) => WORK_STATES.filter((s) => c[s]).map((s) => `${stateTag(s)} ${c[s]}`).join(" ");
+  $("view").innerHTML = `<div class="folder-head"><h1>Milestones</h1>
+      <p class="purpose">The roadmap of ${esc(repo.host.label(repo))} in order, each milestone with its items and how far their tasks have come. A task that is done is deleted, so only open tasks are counted.</p></div>`
+    + rows.map((m, i) => `<section class="mstone">
+        <div class="hrow"><span class="ord">${i + 1}</span><h2>${entryLink(m)}</h2>${m.rec.status ? `<span class="badge st">${esc(m.rec.status)}</span>` : ""}${m.rec.target ? `<span class="faint">${esc(m.rec.target)}</span>` : ""}</div>
+        ${m.rec.summary ? `<p>${esc(m.rec.summary)}</p>` : ""}
+        ${arr(m.rec.goals).length ? `<div class="md"><ul>${m.rec.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}
+        ${bar(m.counts, m.tasks)}
+        ${m.items.length ? `<div class="scroll">${table(["Item", "Type", "Status", "Tasks"], m.items.map((it) => [it.rec ? entryLink(it) : `<code>${esc(it.ref)}</code> <span class="faint">(done, or not in the zspace)</span>`, esc(it.rec?.type), esc(it.rec?.status), states(it.counts) || `<span class="faint">none</span>`]))}</div>` : `<p class="faint">No items.</p>`}
+      </section>`).join("");
+}
+
+// ── Editing work through a zeerah service ───────────────────────────────
+// Only when a service is configured (?zeerah=, confirmed once, then kept in this browser) and the zspace was read from GitHub, so
+// that owner and repository are known. The reader signs in to the service with an access token from zeedentity (OAuth 2.1 with
+// PKCE, kept in this tab only) and signs every change with their passkey; the service never signs (decisions explorer-sign-in and
+// service-commit-author in zeerah).
+
+const ZEERAH_KEY = "cyberspace-explorer:zeerah", ZEERAH_USER_KEY = "cyberspace-explorer:zeerah-user", ZEERAH_FRESH = "cyberspace-explorer:zeerah-fresh";
+const prefGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const prefSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* not kept: holds for this page */ } };
+/** The service this browser sends edits to: the one set here, else zazzcat.com's own on zazzcat.com; null otherwise. */
+const zeerahService = () => workServiceUrl(prefGet(ZEERAH_KEY)) ?? (workspace ? null : defaultZeerahService(location));
+/** Where edits go: { service, owner, repo }; null when they can't be made. */
+function workConfig() {
+  const service = zeerahService();
+  return service && repo?.host === github && repo.owner && repo.repo ? { service, owner: repo.owner, repo: repo.repo } : null;
+}
+/** A ?zeerah= link names a service: the reader says whether to use it, once; a link alone never sends their passkey anywhere. */
+function offerZeerah() {
+  zeerahArrival?.then((m) => { if (m) { const before = $("status").textContent; status(`${before ? before + " " : ""}${m.text}`, m.kind); } });
+  const asked = query.get("zeerah");
+  if (asked === null) return;
+  const url = workServiceUrl(asked);
+  if (!url) { status(`${asked} is not a zeerah service address (https, or http on this machine).`, "error"); return; }
+  if (url === zeerahService()) return;
+  const before = $("status").textContent;
+  status(`${before ? before + " " : ""}This link names a zeerah service, ${url}, for editing work.`, "", { label: "Use it for editing", run: () => { prefSet(ZEERAH_KEY, url); location.reload(); } });
+}
+
+const ZEERAH_SIGNIN = "cyberspace-explorer:zeerah-sign-in", ZEERAH_PENDING = "cyberspace-explorer:zeerah-sign-in-pending";
+/** What this tab keeps (sessionStorage, never localStorage), as JSON; null when nothing is or the browser keeps nothing. */
+const tabGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) ?? "null"); } catch { return null; } };
+const tabSet = (k, v) => { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch { /* held in memory only */ } };
+const HTTPS_NEEDED = "Editing needs this page served over https (as at zazzcat.com/apps/zspace): opened as a file or in VS Code, it has no address the sign-in to the zeerah service can come back to.";
+
+/** The sign-in to the service, in memory and in this tab: { service, settings, token, user }, or null. */
+let zeerahSession;
+/** The sign-in kept for this service, or null. */
+function zeerahKept(service) {
+  if (zeerahSession === undefined) zeerahSession = tabGet(ZEERAH_SIGNIN);
+  return zeerahSession && zeerahSession.service === service && zeerahSession.token ? zeerahSession : null;
+}
+/** Keeps (or, with null, forgets) the sign-in in memory and in this tab. */
+function keepZeerah(v) { zeerahSession = v; tabSet(ZEERAH_SIGNIN, v); }
+
+const zeerahSettingsOf = new Map();
+/** The service's sign-in settings (GET {service}/v1/oauth), asked once per page; null when it has none or can't be reached. */
+function zeerahSettings(service) {
+  if (!zeerahSettingsOf.has(service)) {
+    zeerahSettingsOf.set(service, fetch(`${service}/v1/oauth`, { headers: { Accept: "application/json" } }).then(async (r) => (r.ok ? oauthSettings(await r.json()) : null)).catch(() => null));
+  }
+  return zeerahSettingsOf.get(service);
+}
+
+/** Sends the reader to the identity app to sign in, with a new code verifier and state kept in this tab and the place to come
+ *  back to. */
+async function startZeerahSignIn(service, settings) {
+  const redirectUri = workspace ? null : oauthRedirectUri(location);
+  if (!redirectUri) throw new Error(HTTPS_NEEDED);
+  const random = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+  const verifier = random(32), state = random(16);
+  tabSet(ZEERAH_PENDING, { service, settings, state, verifier, redirectUri, back: location.search + location.hash, at: Date.now() });
+  location.assign(authorizeUrl(settings, { redirectUri, state, challenge: await pkceChallenge(verifier) }));
+}
+
+/** POSTs a form to one of the identity app's endpoints; its JSON answer and status. */
+async function postForm(url, form) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: form.toString() });
+  return { ok: res.ok, status: res.status, d: await res.json().catch(() => null) };
+}
+
+/** On load, before the address is read: the identity app's answer to a sign-in this tab started. The address is put back at once
+ *  to where the reader was, without code and state; the code is exchanged for tokens meanwhile. Resolves to what to tell the
+ *  reader; null when nothing came back. */
+function takeZeerahCallback() {
+  const pending = tabGet(ZEERAH_PENDING), got = oauthCallback(location.search, pending);
+  if (got.kind === "none") return null;
+  const ours = pending && new URLSearchParams(location.search).get("state") === pending.state;
+  if (ours) tabSet(ZEERAH_PENDING, null);
+  history.replaceState(history.state, "", location.pathname + (ours ? pending.back : withoutCallback(location.search) + location.hash));
+  if (got.kind === "error") return Promise.resolve({ text: got.message, kind: "error" });
+  return (async () => {
+    const r = await postForm(pending.settings.token, tokenForm(pending.settings, { code: got.code, verifier: pending.verifier, redirectUri: pending.redirectUri }));
+    const token = r.ok ? tokenOf(r.d, Date.now()) : null;
+    if (!token) return { text: `Signing in to the zeerah service didn't work: ${r.d?.error_description ?? r.d?.error ?? r.status}.`, kind: "error" };
+    keepZeerah({ service: pending.service, settings: pending.settings, token, user: null });
+    const user = await zeerahMe(pending.service);
+    return user ? { text: `Signed in to the zeerah service as ${user}.`, kind: "" } : { text: "Signed in, but the zeerah service didn't say who you are.", kind: "error" };
+  })().catch((e) => ({ text: `Couldn't sign in to the zeerah service: ${e?.message ?? e}.`, kind: "error" }));
+}
+
+let refreshing = null;
+/** An access token for the service that is good for a while yet, refreshed with the refresh token when it has run out (one refresh
+ *  at a time: zeedentity ends a grant whose old refresh token comes back); null when the reader must sign in. */
+async function zeerahAccess(service) {
+  const s = zeerahKept(service), act = tokenAction(s?.token, Date.now());
+  if (act === "use") return s.token.access;
+  if (act === "sign-in") { if (s) keepZeerah(null); return null; }
+  refreshing ??= (async () => {
+    try {
+      const r = await postForm(s.settings.token, tokenForm(s.settings, { refresh: s.token.refresh }));
+      const token = r.ok ? tokenOf(r.d, Date.now(), s.token) : null;
+      if (!token) { keepZeerah(null); return null; }
+      keepZeerah({ ...zeerahKept(service), token });
+      return token.access;
+    } catch { return null; } finally { refreshing = null; }
+  })();
+  return refreshing;
+}
+
+/** Who the access token is for (GET {service}/v1/me): the user id, kept with the sign-in; null when there is none. */
+async function zeerahMe(service) {
+  const access = await zeerahAccess(service);
+  if (!access) return null;
+  try {
+    const res = await fetch(`${service}/v1/me`, { headers: workHeaders(access) });
+    if (res.status === 401) { keepZeerah(null); return null; }
+    const d = res.ok ? await res.json() : null;
+    if (!USER_ID.test(String(d?.user ?? ""))) return null;
+    const s = zeerahKept(service);
+    if (s) keepZeerah({ ...s, user: d.user });
+    return d.user;
+  } catch { return null; }
+}
+
+/** Signs out of the service: forgets the tokens here and revokes the refresh token (RFC 7009), which ends the grant. */
+async function signOutZeerah(service) {
+  const s = zeerahKept(service);
+  keepZeerah(null);
+  if (s?.token?.refresh && s.settings?.revoke) await postForm(s.settings.revoke, new URLSearchParams({ token: s.token.refresh, token_type_hint: "refresh_token", client_id: s.settings.clientId })).catch(() => null);
+}
+
+let workUser;
+/** Without the service's sign-in settings only: the reader's user id, from the Worker's sign-in (icelander.net's
+ *  /identity/auth/me), else the one given here before. */
+async function workSigner() {
+  if (workUser !== undefined) return workUser;
+  workUser = null;
+  if (/^https?:$/.test(location.protocol) && !workspace) {
+    try {
+      const base = location.pathname.replace(/\/(index\.html)?$/, "");
+      const res = await fetch(`${base}/identity/auth/me`, { headers: { Accept: "application/json" }, credentials: "same-origin" });
+      const d = res.ok && /json/.test(res.headers.get("content-type") ?? "") ? await res.json() : null;
+      if (USER_ID.test(String(d?.user?.id ?? ""))) workUser = { id: d.user.id, from: "sign-in" };
+    } catch { /* no Worker */ }
+  }
+  const saved = prefGet(ZEERAH_USER_KEY);
+  if (!workUser && saved && USER_ID.test(saved)) workUser = { id: saved, from: "given" };
+  return workUser;
+}
+
+/** How edits to the service are signed in: { mode: "https" } where the page can't sign in (a plain file or a VS Code webview);
+ *  { mode: "oauth", settings, me } with the token's user as `me`, null until the reader signs in; { mode: "given", me } when the
+ *  service gives no sign-in settings (the Worker's sign-in or a user id given here). Null without a service. */
+async function workAuth(service = zeerahService()) {
+  if (!service) return null;
+  if (workspace || !oauthRedirectUri(location)) return { mode: "https" };
+  await zeerahArrival;
+  const settings = await zeerahSettings(service);
+  if (!settings) return { mode: "given", me: await workSigner() };
+  const kept = zeerahKept(service);
+  const user = kept ? kept.user ?? (await zeerahMe(service)) : null;
+  return { mode: "oauth", settings, me: user && zeerahKept(service) ? { id: user, from: "zeerah" } : null };
+}
+
+/** POST to the service, as the reader: their access token as a bearer when the service signs people in, no cookie; its JSON
+ *  answer, or an Error with `status`. */
+async function workPost(cfg, call, body) {
+  const oauth = await zeerahSettings(cfg.service), access = oauth ? await zeerahAccess(cfg.service) : null;
+  if (oauth && !access) throw Object.assign(new Error("Your sign-in to the zeerah service has ended: sign in again."), { status: 401, signIn: true });
+  let res;
+  try {
+    res = await fetch(workCall(cfg.service, cfg.owner, cfg.repo, call), { method: "POST", headers: workHeaders(access, true), body: JSON.stringify(body) });
+  } catch { throw new Error(`Couldn't reach the zeerah service at ${new URL(cfg.service).host}: it must be up and allow this page (CORS).`); }
+  const d = await res.json().catch(() => null);
+  if (res.ok) return d ?? {};
+  if (res.status === 401 && access) keepZeerah(null);
+  throw Object.assign(new Error(res.status === 401 ? (access ? "The zeerah service no longer takes your sign-in: sign in again." : `The zeerah service doesn't know who you are: sign in at ${cfg.service} first.`) : res.status === 403 ? `The zeerah service refused: ${d?.error ?? "not allowed"}.` : `${d?.error ?? `${res.status} ${res.statusText}`}`), { status: res.status, signIn: res.status === 401 && !!access });
+}
+const sha256 = async (text) => b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+
+/** One edit, from prepare to commit: the service prepares it, the reader's passkey signs its challenge, the service commits it.
+ *  When the branch moved meanwhile (409) it is prepared and signed once more. `say` reports each step. */
+async function sendWorkEdit(edit, signer, say) {
+  const cfg = workConfig();
+  if (!cfg) throw new Error("Edits need a zeerah service and a repository on GitHub.");
+  if (!navigator.credentials?.get || !window.PublicKeyCredential) throw new Error("This browser can't use a passkey here, so it can't sign the change.");
+  const summary = workSummary(edit);
+  for (let attempt = 0; ; attempt++) {
+    say(attempt ? "The branch moved meanwhile: preparing the change again…" : "Preparing the change…");
+    const p = await workPost(cfg, "prepare", edit);
+    const problem = preparedProblem(p, signer);
+    if (problem) throw new Error(`${problem} Nothing was signed.`);
+    if (crypto.subtle && (await sha256(p.signedText)) !== p.challenge) throw new Error("The service's challenge is not the hash of its signed text. Nothing was signed.");
+    say(`Sign “${summary}” with your passkey: it changes ${signedParts(p.signedText).files.map((x) => x.path.split("/").pop()).join(", ")}.`);
+    let cred;
+    try { cred = await navigator.credentials.get(passkeyRequest(p, location.hostname)); } catch (e) { throw new Error(e?.name === "NotAllowedError" ? "No passkey was given, so nothing was changed." : `The passkey couldn't sign: ${e?.message ?? e}`); }
+    if (!cred?.response?.signature) throw new Error("The passkey gave no signature, so nothing was changed.");
+    say("Committing…");
+    try { return await workPost(cfg, "commit", commitBody(p, summary, signer, signatureOf(cred.response))); }
+    catch (e) { if (e.status === 409 && attempt === 0) continue; throw e; }
+  }
+}
+
+/** After a commit: read the zspace again, at the new commit when the service names it (GitHub's raw files are cached for minutes). */
+function reloadAfterCommit(answer) {
+  const sha = [answer?.commit, answer?.sha, answer?.commit?.sha].find((x) => typeof x === "string" && /^[0-9a-f]{40}$/.test(x));
+  try { if (sha) sessionStorage.setItem(ZEERAH_FRESH, JSON.stringify({ repo: `${repo.owner}/${repo.repo}`, sha, at: Date.now() })); } catch { /* reads the branch */ }
+  location.reload();
+}
+/** The commit just made here, if it is recent and of this repository: reading it avoids a stale copy of the branch. */
+function freshCommit(r) {
+  try {
+    const f = JSON.parse(sessionStorage.getItem(ZEERAH_FRESH) ?? "null");
+    return f && f.repo === `${r.owner}/${r.repo}` && Date.now() - f.at < 10 * 60_000 && /^[0-9a-f]{40}$/.test(f.sha) ? f.sha : null;
+  } catch { return null; }
+}
+
+const closeWorkPanel = () => { $("work-panel").hidden = true; };
+/** Who signs, as the edit panel's foot says it: the https notice, Sign in to edit, the signed-in user with Sign out, or (without
+ *  the service's sign-in settings) the user id of the Worker's sign-in or one to give. */
+function workAuthFoot(auth) {
+  if (auth?.mode === "https") return `<span class="faint">${esc(HTTPS_NEEDED)}</span>`;
+  if (auth?.mode === "oauth") {
+    return auth.me ? `<span>Signing as <code>${esc(auth.me.id)}</code> (signed in to zeerah)</span><button type="button" class="quiet" data-go="signout">Sign out</button>`
+      : `<button type="button" class="primary" data-go="signin">Sign in to edit</button><span class="faint">with your zeedentity account; then each change is signed with your passkey</span>`;
+  }
+  const me = auth?.me;
+  return me ? `<span>Signing as <code>${esc(me.id)}</code>${me.from === "given" ? "" : " (signed in)"}</span>` : `<label class="wform" style="flex:1">Your user id, which signs<input type="text" id="w-user" spellcheck="false" placeholder="zeedentity user id"></label>`;
+}
+/** The edit panel of a task (state, assignee, rank, comment), an item (rank, comment), or a record a new item is anchored to. */
+async function openWorkPanel(kind, ref) {
+  const p = $("work-panel"), ix = work(), at = ix.records.get(ref);
+  const cfg = workConfig();
+  if (!cfg || !at) return;
+  const auth = await workAuth(cfg.service), me = auth?.me ?? null;
+  const r = at.rec, task = kind === "task";
+  const teams = ix.teams.map((t) => [t.ref, t.rec.title ?? t.rec.id]);
+  const areas = [...new Set([at.area, ...folders().map((f) => f || ".")])];
+  const section = (title, body) => `<h3>${esc(title)}</h3>${body}`;
+  const forms = kind === "add"
+    ? section("New item, anchored here", `<div class="wform"><label>Title<input type="text" id="w-title" required></label><div class="row"><label>Type<select id="w-type">${ITEM_TYPES.map((t) => `<option>${t}</option>`).join("")}</select></label><label>Area<select id="w-area">${areas.map((a) => `<option value="${esc(a)}"${a === at.area ? " selected" : ""}>${esc(a === "." ? "/" : a)}</option>`).join("")}</select></label></div><label style="margin-top:10px">Summary<textarea id="w-summary"></textarea></label><div class="row"><button type="button" class="primary" data-go="add">Create the item</button></div></div>`)
+    : (task ? section("State", `<div class="states">${WORK_STATES.map((s) => `<button type="button" class="s-${s}" data-go="state" data-v="${s}" aria-pressed="${r.state === s}"${r.state === s ? " disabled" : ""}>${s}</button>`).join("")}</div>`)
+      + section("Assignee", `<p class="faint" style="margin:0 0 6px">Now: ${whoHtml(r.assignee) || "nobody"}</p><div class="wform"><div class="row"><button type="button" class="quiet" data-go="me"${me ? "" : " disabled"}>Assign to me</button>${teams.length ? `<label>Team<select id="w-team">${teams.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label><button type="button" class="quiet" data-go="team">Assign to the team</button>` : ""}${r.assignee && r.assignee.kind !== "team" ? `<button type="button" class="quiet" data-go="unassign" title="Gives the task back: no assignee, no claim, and doing becomes ready">Unassign</button>` : ""}</div></div>`) : "")
+      + section("Rank", `<div class="wform"><div class="row"><label>Lower comes first<input type="number" step="any" id="w-rank" value="${Number.isFinite(r.rank) ? esc(r.rank) : ""}"></label><button type="button" class="quiet" data-go="rank">Set the rank</button></div></div>`)
+      + section("Comment", `<div class="wform"><textarea id="w-comment" placeholder="Markdown"></textarea><div class="row"><button type="button" class="quiet" data-go="comment">Add the comment</button></div></div>`);
+  p.innerHTML = `<h2 id="work-title">${esc(kind === "add" ? r.name ?? r.title ?? r.id : r.title ?? r.id)}</h2><p class="rid">${esc(ref)}</p>${forms}
+    <p class="wsay" role="status"></p>
+    <div class="foot">${workAuthFoot(auth)}<span class="spacer"></span><button type="button" class="quiet x" data-go="close">Close</button></div>`;
+  p.hidden = false;
+  p.removeAttribute("aria-busy");
+  const say = (text, cls = "") => { const s = p.querySelector(".wsay"); s.textContent = text; s.className = `wsay ${cls}`; };
+  const val = (id) => p.querySelector("#" + id)?.value ?? "";
+  p.onclick = async (e) => {
+    const b = e.target.closest("[data-go]");
+    if (!b) return;
+    const go = b.dataset.go;
+    if (go === "close") { closeWorkPanel(); return; }
+    if (go === "signin") { try { await startZeerahSignIn(cfg.service, auth.settings); } catch (err) { say(err.message, "error"); } return; }
+    if (go === "signout") { await signOutZeerah(cfg.service); void openWorkPanel(kind, ref); return; }
+    if (auth?.mode === "https") { say(HTTPS_NEEDED, "error"); return; }
+    if (auth?.mode === "oauth" && !me) { say("Sign in to edit first: the zeerah service must know who you are.", "error"); p.querySelector('[data-go="signin"]')?.focus(); return; }
+    let signer = me?.id;
+    if (!signer) {
+      signer = val("w-user").trim();
+      if (!USER_ID.test(signer)) { say("Give your user id first: letters, digits, '.', '_', ':' and '-'.", "error"); p.querySelector("#w-user")?.focus(); return; }
+    }
+    let edit;
+    try {
+      edit = go === "state" ? workEdit("state", ref, b.dataset.v)
+        : go === "me" ? workEdit("assign", ref, { person: signer })
+        : go === "team" ? workEdit("assign", ref, { team: val("w-team") })
+        : go === "unassign" ? workEdit("unassign", ref)
+        : go === "rank" ? workEdit("rank", ref, val("w-rank"))
+        : go === "comment" ? workEdit("comment", ref, val("w-comment"))
+        : workEdit("add", ref, { title: val("w-title"), type: val("w-type"), summary: val("w-summary"), area: val("w-area") });
+    } catch (err) { say(err.message, "error"); return; }
+    p.setAttribute("aria-busy", "true");
+    try {
+      const answer = await sendWorkEdit(edit, signer, say);
+      if (!me && auth?.mode === "given") { prefSet(ZEERAH_USER_KEY, signer); workUser = { id: signer, from: "given" }; }
+      say("Committed. Reading the zspace again…", "done");
+      reloadAfterCommit(answer);
+    } catch (err) {
+      if (err.signIn) { await openWorkPanel(kind, ref); p.querySelector(".wsay").textContent = err.message; p.querySelector(".wsay").className = "wsay error"; return; }
+      say(err.message, "error"); p.removeAttribute("aria-busy");
+    }
+  };
+  p.onkeydown = (e) => { if (e.key === "Escape") closeWorkPanel(); };
+  (p.querySelector('[data-go="signin"]') ?? p.querySelector("#w-title") ?? p.querySelector("button:not([disabled])"))?.focus();
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-wedit]");
+  if (b) { e.preventDefault(); e.stopPropagation(); void openWorkPanel(b.dataset.wedit, b.dataset.ref); return; }
+  if (!$("work-panel").hidden && !e.composedPath().some((n) => n.id === "work-panel")) closeWorkPanel();
+});
+
+/** The Board's foot: where edits go, and who signs them. */
+function workSettings() {
+  const svc = zeerahService(), set = !!workServiceUrl(prefGet(ZEERAH_KEY)), gh = repo?.host === github;
+  return `<section class="wsettings"><h2>Editing</h2>
+    <p>With a <a href="https://github.com/david-brandt-the-icelander/zeerah" target="_blank" rel="noopener">zeerah</a> service, a task's state, assignee and rank, comments, and a new item from a view can be changed here. You sign in to the service with your zeedentity account (in this tab only), and each change is a commit you sign with your passkey; the service prepares and pushes it, and never signs for you. ${gh ? "" : "Only a zspace read from a GitHub repository can be edited."}</p>
+    <div class="wform"><div class="row"><label>zeerah service<input type="url" id="w-service" value="${esc(svc ?? "")}" placeholder="https://zeerah.example.com" spellcheck="false"></label><button type="button" class="quiet" id="w-service-save">Save</button>${set ? `<button type="button" class="quiet" id="w-service-forget">Forget</button>` : ""}</div>
+    ${svc && !set ? `<p class="faint" style="margin:6px 0 0">zazzcat.com's own zeerah service, used here unless you give another.</p>` : ""}
+    <div class="row" id="w-auth"></div></div>
+    <div class="wpasskey" id="w-passkey"></div>
+    <p class="wsay" id="w-settings-say" role="status"></p></section>`;
+}
+function wireWorkSettings() {
+  const say = (t) => { $("w-settings-say").textContent = t; };
+  $("w-service-save").addEventListener("click", () => {
+    const url = workServiceUrl($("w-service").value);
+    if (!url) { say("Give the service's https address (or http on this machine)."); return; }
+    prefSet(ZEERAH_KEY, url); location.reload();
+  });
+  $("w-service-forget")?.addEventListener("click", () => { prefSet(ZEERAH_KEY, null); location.reload(); });
+  void showWorkAuth();
+}
+/** The Editing box's sign-in row: Sign in to edit, or who is signed in with Sign out; the https notice; or, without the service's
+ *  sign-in settings, the user id to sign as. */
+async function showWorkAuth() {
+  const row = $("w-auth"), service = zeerahService();
+  if (!row) return;
+  const say = (t) => { $("w-settings-say").textContent = t; };
+  const auth = await workAuth(service);
+  if (!row.isConnected) return;
+  if (!auth) { row.innerHTML = ""; return; }
+  if (auth.mode === "https") { row.innerHTML = `<p class="faint" style="margin:0">${esc(HTTPS_NEEDED)}</p>`; return; }
+  if (auth.mode === "oauth") {
+    row.innerHTML = auth.me ? `<span>Signed in to the zeerah service as <code>${esc(auth.me.id)}</code>, in this tab.</span><button type="button" class="quiet" id="w-signout">Sign out</button>`
+      : `<button type="button" class="primary" id="w-signin">Sign in to edit</button><span class="faint">with your zeedentity account, for this tab</span>`;
+    $("w-signin")?.addEventListener("click", async () => { try { await startZeerahSignIn(service, auth.settings); } catch (e) { say(e.message); } });
+    $("w-signout")?.addEventListener("click", async () => { await signOutZeerah(service); say("Signed out of the zeerah service."); void showWorkAuth(); });
+    showPasskeyRegistration(auth.me?.id ?? null);
+    return;
+  }
+  row.innerHTML = `<label>Your user id, if you aren't signed in here<input type="text" id="w-user-id" value="${esc(prefGet(ZEERAH_USER_KEY) ?? "")}" spellcheck="false" placeholder="zeedentity user id"></label><button type="button" class="quiet" id="w-user-save">Save</button>`;
+  $("w-user-save").addEventListener("click", () => {
+    const v = $("w-user-id").value.trim();
+    if (v && !USER_ID.test(v)) { say("A user id is 1 to 128 letters, digits, '.', '_', ':' and '-'."); return; }
+    prefSet(ZEERAH_USER_KEY, v || null); workUser = undefined; say(v ? "Kept in this browser." : "Forgotten.");
+  });
+}
+
+/** The Editing box's passkey registration: for the user id zeerah signed in (GET {service}/v1/me), a new passkey for signing, at
+ *  zazzcat.com when the page is there, and the contributors.json entry that lets it sign. */
+function showPasskeyRegistration(userId) {
+  const box = $("w-passkey");
+  if (!box) return;
+  const rpId = pagePasskeyRp(location.hostname) ?? location.hostname;
+  const elsewhere = rpId !== ZAZZCAT ? `<p class="faint">Here the passkey would be for ${esc(location.host)}: zeerah accepts only passkeys registered at zazzcat.com, so register yours at <a href="https://zazzcat.com/apps/zspace/">zazzcat.com/apps/zspace</a>.</p>` : "";
+  box.innerHTML = `<h3>A passkey for signing</h3>
+    <p>Each change is signed with a passkey that the repository knows you by: your entry in its <code>.zazzle/zizd/contributors.json</code>. Register one here, for ${esc(rpId)}, then add the entry it gives.</p>${elsewhere}
+    <div class="wform"><div class="row">${userId ? `<button type="button" class="quiet" id="w-passkey-new">Register a passkey for signing</button><span class="faint">as <code>${esc(userId)}</code></span>` : `<span class="faint">Sign in to edit first: the passkey carries your zeedentity user id.</span>`}</div></div>
+    <div id="w-passkey-out"></div>`;
+  $("w-passkey-new")?.addEventListener("click", () => { void registerPasskey(userId, rpId); });
+}
+/** Asks the browser for a new signing passkey for the user at `rpId` and shows its contributors.json entry, with a copy button. */
+async function registerPasskey(userId, rpId) {
+  const out = $("w-passkey-out"), say = (t, cls = "") => { out.innerHTML = `<p class="wsay ${cls}">${esc(t)}</p>`; };
+  if (!navigator.credentials?.create || !window.PublicKeyCredential) { say("This browser can't make a passkey here.", "error"); return; }
+  let entry;
+  try {
+    say("Make the passkey in your browser's prompt…");
+    const cred = await navigator.credentials.create(passkeyCreation(userId, rpId, crypto.getRandomValues(new Uint8Array(32))));
+    if (!cred?.response?.attestationObject) throw new Error("The browser gave no passkey.");
+    const reg = passkeyRegistration(cred.response.attestationObject);
+    const want = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rpId)));
+    if (want.some((x, i) => reg.rpIdHash[i] !== x)) throw new Error(`The passkey is not for ${rpId}.`);
+    if (reg.credentialId !== b64url(cred.rawId)) throw new Error("The passkey's id is not the one its answer attests.");
+    entry = contributorEntry(userId, { ...reg, rpId, origins: passkeyOrigins(rpId, location.origin) });
+  } catch (e) { say(e?.name === "NotAllowedError" ? "No passkey was made." : `The passkey couldn't be made: ${e?.message ?? e}`, "error"); return; }
+  const text = JSON.stringify(entry, null, 2);
+  out.innerHTML = `<p class="wsay done">Passkey made. Add this entry to the <code>contributors</code> list of <code>.zazzle/zizd/contributors.json</code> in each repository zeerah serves for you, by a pull request its owners merge; they give you your roles. Already listed? Add the key to your entry's <code>keys</code> instead, beside the Ed25519 keys of the agents that work for you.</p>
+    <pre class="wentry" id="w-passkey-entry" tabindex="0">${esc(text)}</pre>
+    <div class="wform"><div class="row"><button type="button" class="quiet" id="w-passkey-copy">Copy the entry</button><span class="faint" id="w-passkey-copied" role="status"></span></div></div>`;
+  $("w-passkey-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); $("w-passkey-copied").textContent = "Copied."; }
+    catch { getSelection()?.selectAllChildren($("w-passkey-entry")); $("w-passkey-copied").textContent = "Selected: copy it with your keyboard."; }
+  });
 }
 
 // ── Cyberspace ───────────────────────────────────────────────────────────
@@ -3036,14 +4213,15 @@ const flatHash = (folder, focus) => "#" + encodeURI(folder) + (focus ? "|" + enc
 const spaceHash = ({ folder = "", focus = null, scene = "tower" }) => flatHash(folder, focus) + "|~space" + (scene === "tower" ? "" : ":" + scene);
 
 /** Reads an address: #<folder>[|<focus>] is Flat, and a last segment starting with ~space makes it Cyberspace. No focus starts
- *  with ~, so #|~space is the root's tower. Waiting has no 3D form: #~waiting|~space is the root's tower too. */
+ *  with ~, so #|~space is the root's tower. Waiting, the Board and the Milestones have no 3D form: #~waiting|~space is the root's
+ *  tower too. */
 function parseSpaceHash(hash) {
   const segs = String(hash ?? "").replace(/^#/, "").split("|");
   const mark = segs.length > 1 && segs[segs.length - 1].startsWith("~space") ? segs.pop() : null;
   const folder = decoded(decodeURI, segs[0]), focus = segs[1] ? decoded(decodeURIComponent, segs[1]) : null;
   if (mark === null) return { mode: "flat", folder, focus, scene: null };
   const scene = mark.slice("~space:".length);
-  return { mode: "space", folder: folder === "~waiting" ? "" : folder, focus, scene: SPACE_SCENES.includes(scene) ? scene : "tower" };
+  return { mode: "space", folder: /^~(waiting|board|milestones)$/.test(folder) ? "" : folder, focus, scene: SPACE_SCENES.includes(scene) ? scene : "tower" };
 }
 
 /** Where the mode switch goes: the same place in the other mode. `at` is where the reader is: a folder or Waiting; the kind and
@@ -7977,7 +9155,7 @@ function leaveSpace(asked) {
 
 /** Where the reader is in Flat, from what it shows: the open tab and the part pinned in it are not in the address. */
 function flatPlace() {
-  if (current === WAITING) return { waiting: true };
+  if (/^~(waiting|board|milestones)(\||$)/.test(current ?? "")) return { waiting: true };
   const pinned = drawn.flat().find((e) => e?.pinned);
   const first = MODELS[shownKind] ? (byFolder.get(current) ?? []).find((d) => d.kind === shownKind) : null;
   return { folder: current ?? "", kind: pinned?.d.kind ?? null, part: pinned?.pinned ?? null, view: first?._path.split("/").pop() ?? null };
@@ -8333,6 +9511,8 @@ function warpStreaks(ms) {
 
 // ── Start: the address comes from ?url= (a repository) or ?bundle= (zspaces served together); the form is only for choosing one ──
 
+// The identity app's answer to a sign-in to the zeerah service: the address goes back to where the reader was before it is read.
+const zeerahArrival = workspace ? null : takeZeerahCallback();
 const query = new URLSearchParams(location.search);
 const bundleParam = workspace ? null : query.get("bundle");
 const address = workspace ? LOCAL_ADDRESS : query.get("url");

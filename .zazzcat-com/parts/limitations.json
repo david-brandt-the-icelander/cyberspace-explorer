@@ -6,7 +6,7 @@
       "id": "hosts",
       "title": "GitHub and GitLab only",
       "summary": "Other git hosts can't be read.",
-      "impact": "A repository on another host can't be opened; a self-hosted GitLab works only if it allows the page's origin. A website is shown only on cyberspace-explorer.com, and only if the crawler explores it.",
+      "impact": "A repository on another host can't be opened; a self-hosted GitLab works only if it allows the page's origin. A website is shown only where the Worker serves the page, and only if the crawler explores it.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -281,14 +281,18 @@
     },
     {
       "id": "no-edit",
-      "title": "Read only",
-      "summary": "The browser can't change a zspace.",
-      "impact": "A reader who finds a mistake has to ask an agent, or edit the repository, elsewhere.",
+      "title": "Read only, but for a little work",
+      "summary": "The browser can't change a zspace, except a task's state, assignee and rank, comments, and a new item, through a zeerah service.",
+      "impact": "A reader who finds a mistake in anything else has to ask an agent, or edit the repository, elsewhere; and work can be edited only in a zspace read from GitHub, with a zeerah service and a passkey.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "README.md",
           "symbol": "How it works"
+        },
+        {
+          "path": "index.html",
+          "symbol": "workEdit"
         }
       ]
     },

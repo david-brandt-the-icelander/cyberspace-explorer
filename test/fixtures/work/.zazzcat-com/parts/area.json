@@ -1,0 +1,12 @@
+{
+  "kind": "area",
+  "title": "Tally",
+  "entities": [
+    {
+      "id": "tally",
+      "title": "Tally",
+      "summary": "A fictional sign-in service.",
+      "purpose": "Lets people sign in to Tally's shops."
+    }
+  ]
+}

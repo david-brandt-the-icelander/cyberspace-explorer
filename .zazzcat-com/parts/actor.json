@@ -103,7 +103,7 @@
       ],
       "details": "Evidence: `worker/space.js` (`isAdmin` lets in a user signed in to icelander.net who holds the role `explorer:admin`; `spaceRoutes` serves `/admin` and the admin API only to them), `worker/app.js` (`createHandler` asks the vendored login library, `identity.currentUser`, who is signed in), `worker/admin.html` (the page they use).",
       "reach": [
-        "`https://cyberspace-explorer.com/admin` in a browser, after signing in to icelander.net (its login service, app `explorer`). The Worker knows them by that sign-in, never by the explorer's GitHub OAuth App, which only reads repositories. Who holds `explorer:admin` is set in the login service (its owners hold every role; anyone else is granted it on its admin page), not something the explorer's admin page can change."
+        "`https://zazzcat.com/apps/zspace/admin` (or `https://cyberspace-explorer.com/admin`) in a browser, after signing in to icelander.net (its login service, app `explorer`). The Worker knows them by that sign-in, never by zspace's GitHub OAuth App, which only reads repositories. Who holds `explorer:admin` is set in the login service (its owners hold every role; anyone else is granted it on its admin page), not something zspace's admin page can change."
       ],
       "notToBeConfusedWith": [
         "The [reader](.#actor/reader). An admin is also a reader, with the same sign-in. What makes them an admin is the role `explorer:admin`, and the Worker asks the login service for it on every admin request. A reader approaching an address in Cyberspace can trigger a rescan, but only within the staleness limits the admin set."
@@ -143,7 +143,7 @@
     {
       "id": "reader",
       "name": "Reader",
-      "description": "A person who reads a system's zspace in the page: on cyberspace-explorer.com, opened as a plain file, or in VS Code.",
+      "description": "A person who reads a system's zspace in the page: at zazzcat.com/apps/zspace (or its old address, cyberspace-explorer.com), opened as a plain file, or in VS Code.",
       "sources": [
         {
           "path": "index.html",
@@ -178,7 +178,7 @@
       ],
       "details": "Evidence: `index.html` (`load` reads whatever `?url=` names, with no sign-in; `openTokenPanel` and `saveToken` take the reader's own access token, kept in their browser; `showSignIn` offers an optional GitHub sign-in; `walkTo` takes them down into a Cyberspace street), `worker/app.js` (`callback`: a reader connected to GitHub is known by the login and avatar in the sealed session; with `REQUIRE_SIGN_IN` on, by their icelander.net sign-in), `vscode/src/extension.js` (`activate`: the commands that open the page on the workspace).",
       "reach": [
-        "The page at cyberspace-explorer.com in a current browser: by giving an address on its landing page, by picking one of their repositories once connected to GitHub, or by opening a link that carries `?url=` and often a `#` naming an area, a view or a record. The same page works opened as a plain file, without sign-in, and in VS Code through the extension's commands. With `REQUIRE_SIGN_IN` on, cyberspace-explorer.com first sends them to sign in to icelander.net."
+        "The page at zazzcat.com/apps/zspace (or cyberspace-explorer.com) in a current browser: by giving an address on its landing page, by picking one of their repositories once connected to GitHub, or by opening a link that carries `?url=` and often a `#` naming an area, a view or a record. The same page works opened as a plain file, without sign-in, and in VS Code through the extension's commands. With `REQUIRE_SIGN_IN` on, the Worker first sends them to sign in to icelander.net."
       ],
       "notToBeConfusedWith": [
         "The [agent](.#actor/agent) that writes and checks a zspace. It works in the repository with `cyberspace-generator`, not through this page. The page cannot tell an owner, a developer, a reviewer or a designer apart: all are readers, signed in or not. An [admin](.#actor/admin) is a reader too, with a role."

@@ -1,0 +1,65 @@
+{
+  "kind": "feature",
+  "title": "What the API offers",
+  "description": "Signing in and signing up.",
+  "sources": [
+    {
+      "path": "api/server.js",
+      "symbol": "default"
+    }
+  ],
+  "entities": [
+    {
+      "id": "login",
+      "name": "Log in",
+      "description": "A person signs in with a passkey.",
+      "sources": [
+        {
+          "path": "api/server.js",
+          "symbol": "default"
+        }
+      ],
+      "behavior": "Checks the passkey and opens a session.",
+      "outcome": "The person is signed in.",
+      "constraints": [
+        "One session per device"
+      ],
+      "implementation": [
+        {
+          "path": "api/login.js",
+          "symbol": "login"
+        }
+      ]
+    },
+    {
+      "id": "signup",
+      "name": "Sign up",
+      "description": "A person makes an account.",
+      "sources": [
+        {
+          "path": "api/server.js",
+          "symbol": "default"
+        }
+      ],
+      "behavior": "Registers a passkey.",
+      "outcome": "An account exists.",
+      "constraints": [],
+      "implementation": [
+        {
+          "path": "api/signup.js",
+          "symbol": "signup"
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "api#capability",
+      "relationship": "The capability these features make up."
+    },
+    {
+      "ref": "api#operation",
+      "relationship": "The entrypoints that reach them."
+    }
+  ]
+}

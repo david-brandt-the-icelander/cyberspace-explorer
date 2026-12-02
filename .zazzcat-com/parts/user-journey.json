@@ -264,7 +264,7 @@
     {
       "id": "signed-in-on-github",
       "name": "Reading private GitHub repositories, signed in",
-      "description": "On cyberspace-explorer.com a reader signs in with GitHub instead of making a token, and comes back within the week and after it.",
+      "description": "Where the Worker serves the page, a reader signs in with GitHub instead of making a token, and comes back within the week and after it.",
       "sources": [
         {
           "path": "index.html",
@@ -302,7 +302,7 @@
         },
         {
           "id": "authorize",
-          "context": "GitHub asks them to authorize the explorer's OAuth app.",
+          "context": "GitHub asks them to authorize zspace's OAuth app.",
           "touchpoint": "GitHub's authorize page, outside the page",
           "action": "Authorizes it.",
           "outcome": "They are back where they started, signed in.",

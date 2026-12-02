@@ -15,7 +15,7 @@
   "entities": [
     {
       "id": "open",
-      "name": "zspace-explorer: Open",
+      "name": "zspace: Open",
       "description": "Opens the zspace of a workspace folder in a panel.",
       "sources": [
         {
@@ -46,7 +46,7 @@
     },
     {
       "id": "open-space",
-      "name": "zspace-explorer: Open in Cyberspace (3D)",
+      "name": "zspace: Open in Cyberspace (3D)",
       "description": "Opens the same, in Cyberspace at the root folder's tower.",
       "sources": [
         {
@@ -72,8 +72,8 @@
     },
     {
       "id": "open-folder",
-      "name": "Open in zspace-explorer",
-      "description": "Opens the explorer at a folder chosen in VS Code's Explorer.",
+      "name": "Open in zspace",
+      "description": "Opens zspace at a folder chosen in VS Code's Explorer.",
       "sources": [
         {
           "path": "vscode/src/extension.js",
@@ -96,7 +96,7 @@
     },
     {
       "id": "reload",
-      "name": "zspace-explorer: Reload",
+      "name": "zspace: Reload",
       "description": "Reloads every open panel by hand.",
       "sources": [
         {

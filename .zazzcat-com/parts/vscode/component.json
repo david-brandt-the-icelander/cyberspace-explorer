@@ -1,6 +1,6 @@
 {
   "kind": "component",
-  "title": "zspace-explorer for VS Code",
+  "title": "zspace for VS Code",
   "description": "The extension's parts: its commands, the panel per workspace folder, the page builder that turns index.html into a webview page, and what they use in VS Code and on disk.",
   "sources": [
     {
@@ -40,7 +40,7 @@
     {
       "id": "commands",
       "name": "Commands",
-      "responsibility": "Open, Open in Cyberspace (3D), Open in zspace-explorer on a folder, Reload, and the openFile command the page's links run.",
+      "responsibility": "Open, Open in Cyberspace (3D), Open in zspace on a folder, Reload, and the openFile command the page's links run.",
       "area": "vscode"
     },
     {
@@ -57,8 +57,8 @@
     },
     {
       "id": "page",
-      "name": "zspace-explorer page",
-      "responsibility": "The explorer itself, reading the workspace's zspace through window.cyberspaceWorkspace.",
+      "name": "zspace page",
+      "responsibility": "zspace itself, reading the workspace's zspace through window.cyberspaceWorkspace.",
       "area": ".",
       "diagram": ".#component"
     },

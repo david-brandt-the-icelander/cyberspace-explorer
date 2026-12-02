@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-semi-condensed@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
 <style>
-  /* The explorer's Flat tokens (index.html, decision survey-sheet): cool paper and slate ink, light and dark. */
+  /* zspace's Flat tokens (index.html, decision survey-sheet): cool paper and slate ink, light and dark. */
   :root {
     color-scheme: light;
     --paper: #edf1f1; --sheet: #f8fafa; --plate: #ffffff;
@@ -69,7 +69,7 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="/">zspace-explorer</a>
+  <a class="brand" href="./">zspace</a>
   <span class="crumb">Crawler admin</span>
   <span class="spacer"></span>
   <span class="who" id="who"></span>
@@ -119,12 +119,15 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let state = null;
+// The app's base path: "" on cyberspace-explorer.com, /apps/zspace on zazzcat.com; every address below is built on it.
+const APP = location.pathname.replace(/\/admin\/?$/, "");
+document.querySelector(".brand").href = `${APP}/`;
 
 /** Calls the admin API; throws with the server's message. */
 async function api(path, method = "GET", body) {
-  const res = await fetch(`/api/admin/${path}`, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(`${APP}/api/admin/${path}`, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401) { location.href = "/identity/auth/sign-in?return=%2Fadmin"; throw new Error("Signing in again…"); }
+  if (res.status === 401) { location.href = `${APP}/identity/auth/sign-in?return=${encodeURIComponent(`${APP}/admin`)}`; throw new Error("Signing in again…"); }
   if (!res.ok) throw new Error(data.error ?? `${res.status} ${res.statusText}`);
   return data;
 }

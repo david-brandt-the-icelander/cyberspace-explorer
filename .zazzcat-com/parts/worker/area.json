@@ -5,7 +5,7 @@
     {
       "id": "folder",
       "title": "The Worker",
-      "summary": "The Cloudflare Worker at cyberspace-explorer.com: it serves the page, can require a sign-in to icelander.net (REQUIRE_SIGN_IN), connects readers' GitHub accounts and reads GitHub for them, serves what the crawler collected, runs /admin, where the crawler's list is edited, and explains the crawler at /crawler.",
+      "summary": "The Cloudflare Worker at zazzcat.com/apps/zspace and cyberspace-explorer.com, every route under the base path of the address it is asked at: it serves the page, can require a sign-in to icelander.net (REQUIRE_SIGN_IN), connects readers' GitHub accounts and reads GitHub for them, serves what the crawler collected, runs /admin, where the crawler's list is edited, and explains the crawler at /crawler.",
       "purpose": "Lets a reader read private GitHub repositories in the page without the page ever holding their GitHub access: the token stays in a sealed, HttpOnly cookie and only this code adds it to GitHub calls.",
       "boundaries": [
         "The page itself is ../index.html, imported as text by index.js; this folder only serves it.",
@@ -53,7 +53,7 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         }
       ]
     }

@@ -1,0 +1,19 @@
+{
+  "kind": "decisions",
+  "title": "Decisions",
+  "entities": [
+    {
+      "id": "session-length",
+      "title": "How long a session lasts",
+      "summary": "A day or a week.",
+      "status": "open",
+      "context": "Longer sessions mean fewer sign-ins.",
+      "waitingOn": "Product owner",
+      "blocks": [
+        {
+          "ref": "api#backlog/store-cache"
+        }
+      ]
+    }
+  ]
+}

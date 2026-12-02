@@ -1,6 +1,6 @@
 // /.well-known/zazzcat-com/zspace.json: the entry document of a cooperating website's zspace, which tells the crawler what to show (docs/standard).
 
-import { ZSPACE, DRAFT, WELL_KNOWN, documentsOf } from "./zspace.js";
+import { ZSPACE, READS, WELL_KNOWN, documentsOf } from "./zspace.js";
 
 export { WELL_KNOWN };
 const RELATIONS = new Set(["subsidiary", "parent", "sibling", "partner", "same-owner", "service", "source", "other"]);
@@ -16,7 +16,7 @@ export const givesViews = (d) => !!d?.documents && (d.documents.files.length > 0
 export function readDeclaration(data, origin) {
   if (!data || typeof data !== "object" || Array.isArray(data)) return { error: "not a JSON object" };
   if (data.zspace !== ZSPACE) return { error: `zspace must be ${ZSPACE}` };
-  if (data.draft !== DRAFT) return { error: `draft ${data.draft} is not a draft this crawler reads (it reads draft ${DRAFT})` };
+  if (!READS.includes(data.draft)) return { error: `draft ${data.draft} is not a draft this crawler reads (it reads drafts ${READS.join(" and ")})` };
   const docs = documentsOf(data);
   if (docs.directory) return { error: "a website cannot be listed, so its documents are embedded or named by file" };
   const out = {

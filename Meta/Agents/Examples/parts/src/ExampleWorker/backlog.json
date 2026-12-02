@@ -7,7 +7,7 @@
       "id": "failure-alarm",
       "title": "Alarm on failed runs",
       "type": "feature",
-      "status": "accepted",
+      "status": "ready",
       "priority": "high",
       "summary": "Raise an alarm to the operator on duty when a run fails.",
       "details": "Every failed run raises one alarm, naming the job, the slot and the error. Repeated failures of one job within an hour are grouped.",
@@ -25,13 +25,28 @@
           "path": "docs/alarms.md"
         }
       ],
-      "evidenceStatus": "proposed"
+      "evidenceStatus": "proposed",
+      "rank": 1,
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#requirements/no-silent-failure",
+          "description": "The alarm makes the requirement true."
+        }
+      ],
+      "comments": [
+        {
+          "by": "u_example-reviewer",
+          "at": "2026-11-12T09:30:00Z",
+          "text": "Group by job **and** slot, or a busy job hides a second one."
+        }
+      ]
     },
     {
       "id": "lease-renewal",
       "title": "Leases expire under long runs",
       "type": "defect",
-      "status": "proposed",
+      "status": "open",
       "summary": "A run longer than the lease lets a second worker claim the slot.",
       "expected": "A running job keeps its lease until it finishes.",
       "observed": "The lease expires after ten minutes, whatever the run is doing.",
@@ -44,7 +59,15 @@
         "by": "Reviewing agent",
         "date": "2026-11-10"
       },
-      "evidenceStatus": "documented"
+      "evidenceStatus": "documented",
+      "rank": 2,
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "src/ExampleWorker#component/worker",
+          "description": "The worker holds the lease while it runs a job."
+        }
+      ]
     }
   ]
 }

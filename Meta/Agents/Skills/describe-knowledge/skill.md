@@ -1,6 +1,6 @@
 ---
 name: describe-knowledge
-description: Create or maintain an area's knowledge documents (vision, requirements, backlog, plan, decisions, blockers, contracts, verification, delivery, configuration, observability, runbooks and the rest) when recording what a solution knows about itself, intends, or is waiting on.
+description: Create or maintain an area's knowledge documents (vision, requirements, backlog, tasks, plan, decisions, blockers, teams, contracts, verification, delivery, configuration, observability, runbooks and the rest) when recording what a solution knows about itself, intends, or is waiting on.
 ---
 
 # Knowledge documents
@@ -11,14 +11,17 @@ A knowledge document holds one kind of knowledge about one area of the system: `
 
 - Write a kind only when there is something of that kind to say. No empty documents, no placeholders. A missing document means nothing is recorded, not that there is nothing.
 - Put each fact in the most specific area it is about, once. Other records refer to it with a `relationship`; a parent never copies its children. What is about the whole solution (vision, stakeholders, roadmap, plans across areas) goes in the root area, `.`. What an area is for, and where its boundaries are, is its `area` document.
-- Wanted work is a `backlog` record in the area that will own it, whether it is a feature request, a defect, debt or anything else. A defect needs the expected and the actual behavior; debt needs the compromise the code shows; a feature request needs an actual proposal. That something is missing is not, on its own, any of these.
+- Wanted work is a `backlog` record in the area that will own it, with a `type`: `feature`, `defect`, `debt`, `chore`, `spike` or `enabler`. A defect needs the expected and the actual behavior; debt needs the compromise the code shows; a feature request needs an actual proposal. That something is missing is not, on its own, any of these.
+- **The anchor rule.** Every backlog record has a relationship `{ "relation": "affects", "ref": "<record>" }` naming what it changes: a record of a `capability`, `feature`, `user-journey`, `use-case`, `operation` or `component` view, or a `requirements` or `quality-requirements` record. Name the most specific one that is true; the checker refuses an item without one. If no view or requirement fits yet, write the requirement first (`evidenceStatus: proposed`); never anchor to something it does not change.
+- Work being done is a `tasks` record that is `partOf` its backlog record (`{ "ref": "api#backlog/retry" }`), or of another task as a subtask, with a `state` (`ready`, `doing`, `review`, `blocked`). Its `assignee` is a person or an agent by user id (`{ "kind": "agent", "id": "<user id>" }`) or a team (`{ "kind": "team", "ref": ".#teams/<id>" }`). Groups that own areas and take work are `teams` records, usually in the root, with their `members` as user ids. A user id is the opaque id an identity service issues, never a name or an address. There are no sprints or iterations: work is grouped by `plan` and `roadmap`.
+- The work kinds (`backlog`, `tasks`, `plan`, `roadmap`, `blockers`, `teams`) are what a work tracker reads and writes (zeerah, for zazz), so keep them exact: one file per document, the fields the standard names, the state the work is really in.
 - A decision waiting on someone is a `decisions` record with `status: open`, naming who it waits on (`waitingOn`) and what it blocks. Anything else that stops work is a `blockers` record. Never leave a question only in a chat or a commit message.
 - What the code does is described by the views of the other skills (diagrams, features, capabilities, operations, use cases, journeys, actors). Knowledge documents hold what those do not: intent, constraints, promises, procedures, settings and signals. Link to the views; do not restate them.
 
 ## Writing a record
 
 - Every record has an `id` unique in the document, a `title` and a `summary` a person reads first. Put the full explanation in `details`, as Markdown (a link whose target is a reference, such as `[its decisions](api#decisions)`, links to that document or record), but keep inventories, steps, criteria and signals in the kind's own typed fields rather than in prose.
-- Fill in `origin` for intended work: who or what asked, when, and where (a sentence, or an object with `kind`, `by`, `date`, `reference`). Roles, never personal names or addresses.
+- Fill in `origin` for intended work: who or what asked, when, and where (a sentence, or an object with `kind`, `by`, `date`, `reference`). Roles, never personal names or addresses; where work must say who, a user id.
 - Set `evidenceStatus` for the whole record: `source-verified` only when you checked its substance against the code, and then cite the files and symbols in `sources`; `documented` for prose nobody checked; `proposed` for intent. A record that mixes them takes the weakest, or is split.
 - Fields the standard does not name are errors. If you have something more to record, name it `x-<id>-<name>`, where `<id>` is an id that is yours and yours alone.
 - Use `links` for anything else useful (designs, tickets, conversations, documents: a URL, or a locator in the system), and `relationships` for links to other records: `{ "relation", "ref" }`, such as `{ "relation": "depends-on", "ref": "api#backlog/retry" }`, or `path` for something in the system that is not a record. Read the relation literally: a verification record `verifies` its subject, a task is `part-of` its plan, a decision `blocks` what waits on it.
@@ -41,4 +44,4 @@ Run from the repository root, with `jsonschema` installed:
 python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json
 ```
 
-It checks every document against the schema, that ids are unique, and that every reference resolves. A document that passes is well-formed, not true: read each `source-verified` record against the sources it cites. Update knowledge documents in the same commit as the code or decision they describe.
+It checks every document against the schema, that ids are unique, that every reference resolves, that every backlog record has an anchor, that every task is part of a backlog or tasks record, and that team references name teams. A document that passes is well-formed, not true: read each `source-verified` record against the sources it cites. Update knowledge documents in the same commit as the code or decision they describe.

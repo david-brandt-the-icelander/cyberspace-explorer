@@ -1,0 +1,93 @@
+{
+  "kind": "tasks",
+  "title": "Tasks",
+  "entities": [
+    {
+      "id": "write-login",
+      "title": "Write the faster login",
+      "summary": "Skip the second lookup.",
+      "state": "doing",
+      "partOf": {
+        "ref": "api#backlog/faster-login"
+      },
+      "assignee": {
+        "kind": "person",
+        "id": "u-ada"
+      },
+      "claimedUntil": "2099-01-01T12:00:00Z",
+      "rank": 1,
+      "comments": [
+        {
+          "by": "u-ada",
+          "at": "2026-12-01T11:00:00Z",
+          "text": "Started on the lookup."
+        },
+        {
+          "by": "u-bo",
+          "at": "2026-12-01T12:30:00Z",
+          "text": "See `login.js`."
+        }
+      ]
+    },
+    {
+      "id": "test-login",
+      "title": "Test the faster login",
+      "summary": "Cover both paths.",
+      "state": "review",
+      "partOf": {
+        "ref": "api#tasks/write-login"
+      },
+      "assignee": {
+        "kind": "agent",
+        "id": "u-bot"
+      },
+      "claimedUntil": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "measure",
+      "title": "Add a timer to sign-in",
+      "summary": "Log how long each sign-in takes.",
+      "state": "ready",
+      "partOf": {
+        "ref": "api#backlog/quick"
+      },
+      "assignee": {
+        "kind": "team",
+        "ref": ".#teams/core"
+      },
+      "rank": 2
+    },
+    {
+      "id": "dashboard",
+      "title": "Chart the timings",
+      "summary": "A chart of the timer's numbers.",
+      "state": "ready",
+      "partOf": {
+        "ref": "api#backlog/quick"
+      },
+      "rank": 1
+    },
+    {
+      "id": "cache-keys",
+      "title": "Choose the cache's keys",
+      "summary": "By session id or by person.",
+      "state": "blocked",
+      "partOf": {
+        "ref": "api#backlog/store-cache"
+      },
+      "assignee": {
+        "kind": "person",
+        "id": "u-cy"
+      }
+    },
+    {
+      "id": "evict",
+      "title": "Evict old sessions",
+      "summary": "Drop sessions nobody used for a day.",
+      "state": "blocked",
+      "partOf": {
+        "ref": "api#backlog/store-cache"
+      }
+    }
+  ]
+}

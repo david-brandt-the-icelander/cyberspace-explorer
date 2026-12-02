@@ -138,6 +138,47 @@ fn with_more_kinds(f: &Fixture) {
     });
 }
 
+// Embeds the work kinds of draft 7: two anchored backlog items, a task with a subtask, and two teams.
+fn with_work(f: &Fixture) {
+    f.entry_edit(|v| {
+        let docs = v["documents"].as_array_mut().unwrap();
+        docs.push(json!({
+            "kind": "backlog", "area": "api", "title": "Wanted in the API",
+            "entities": [
+                {"id": "sms", "title": "Text the customer", "summary": "Send an SMS when an order is ready.",
+                 "type": "feature", "status": "ready", "rank": 1, "origin": "The baker asked.",
+                 "relationships": [{"relation": "affects", "ref": "api#use-case/place-order"}],
+                 "comments": [{"by": "u_7Kq2:agent-1", "at": "2026-12-02T10:00:00Z", "text": "Needs **a** provider."}]},
+                {"id": "retry", "title": "Retry a declined card", "summary": "A declined card can be tried again.",
+                 "type": "defect", "origin": "A customer wrote in.",
+                 "relationships": [{"relation": "relates-to", "ref": "api#decisions/sms-or-email"},
+                                   {"relation": "affects", "ref": "api#component/payments"}]}
+            ]
+        }));
+        docs.push(json!({
+            "kind": "tasks", "area": "api", "title": "Being done in the API",
+            "entities": [
+                {"id": "sms-provider", "title": "Pick a provider", "summary": "Choose who sends the texts.",
+                 "state": "doing", "partOf": {"ref": "api#backlog/sms"},
+                 "assignee": {"kind": "team", "ref": ".#teams/kitchen"}, "claimedUntil": "2026-12-03T10:00:00Z", "rank": 0.5,
+                 "branch": "sms", "comments": [{"by": "u_1", "at": "2026-12-02T11:00:00Z", "text": "Two candidates."}]},
+                {"id": "sms-price", "title": "Price it", "summary": "What one text costs.",
+                 "state": "ready", "partOf": {"ref": "api#tasks/sms-provider"}, "assignee": {"kind": "agent", "id": "u_7Kq2:agent-1"}},
+                {"id": "retry-fix", "title": "Fix it", "summary": "Allow a second try.",
+                 "state": "review", "partOf": {"ref": "api#backlog/retry"}, "assignee": {"kind": "person", "id": "u_1"}}
+            ]
+        }));
+        docs.push(json!({
+            "kind": "teams", "area": ".", "title": "Who takes the work",
+            "entities": [
+                {"id": "bakery", "title": "The bakery", "summary": "Everyone.", "members": [], "owns": ["."]},
+                {"id": "kitchen", "title": "The kitchen", "summary": "Builds the API.", "members": ["u_1", "u_7Kq2:agent-1"],
+                 "parent": {"ref": ".#teams/bakery"}, "owns": ["api"]}
+            ]
+        }));
+    });
+}
+
 // An edit to a JSON value, boxed so that cases can be listed.
 type Change = Box<dyn FnOnce(&mut Value)>;
 
@@ -162,6 +203,13 @@ fn every_diagram_kind_is_accepted() {
     let f = Fixture::new("single", "kinds");
     with_more_kinds(&f);
     valid(&f, "a state and a deployment diagram");
+}
+
+#[test]
+fn the_work_kinds_are_accepted() {
+    let f = Fixture::new("single", "work");
+    with_work(&f);
+    valid(&f, "backlog, tasks and teams, anchored and assigned");
 }
 
 #[test]
@@ -231,6 +279,11 @@ fn the_entry_document_is_checked() {
             "olddraft",
             "draft",
             Box::new(|v: &mut Value| v["draft"] = json!(5)),
+        ),
+        (
+            "draft6",
+            "draft",
+            Box::new(|v: &mut Value| v["draft"] = json!(6)),
         ),
         (
             "noname",
@@ -416,6 +469,131 @@ fn a_document_is_checked_against_its_kind() {
     ];
     for (case, kind, area, expected, change) in cases {
         let f = Fixture::new("single", case);
+        f.document(kind, area, change);
+        invalid(&f, expected, case);
+    }
+}
+
+#[test]
+fn the_work_kinds_are_checked_against_their_shape() {
+    let cases: Vec<(&str, &str, &str, &str, Change)> = vec![
+        (
+            "badtype",
+            "backlog",
+            "api",
+            "type",
+            Box::new(|d| d["entities"][0]["type"] = json!("bug")),
+        ),
+        (
+            "notype",
+            "backlog",
+            "api",
+            "type",
+            Box::new(|d| {
+                d["entities"][0].as_object_mut().unwrap().remove("type");
+            }),
+        ),
+        (
+            "badrank",
+            "backlog",
+            "api",
+            "rank",
+            Box::new(|d| d["entities"][0]["rank"] = json!("first")),
+        ),
+        (
+            "commentnoby",
+            "backlog",
+            "api",
+            "comments",
+            Box::new(|d| {
+                d["entities"][0]["comments"] = json!([{"at": "2026-12-02T10:00:00Z", "text": "x"}])
+            }),
+        ),
+        (
+            "commentbadat",
+            "backlog",
+            "api",
+            "comments",
+            Box::new(|d| d["entities"][0]["comments"][0]["at"] = json!("2026-12-02 10:00")),
+        ),
+        (
+            "commentbadby",
+            "backlog",
+            "api",
+            "comments",
+            Box::new(|d| d["entities"][0]["comments"][0]["by"] = json!("Ann Baker")),
+        ),
+        (
+            "badstate",
+            "tasks",
+            "api",
+            "state",
+            Box::new(|d| d["entities"][0]["state"] = json!("done")),
+        ),
+        (
+            "nopartof",
+            "tasks",
+            "api",
+            "partOf",
+            Box::new(|d| {
+                d["entities"][1].as_object_mut().unwrap().remove("partOf");
+            }),
+        ),
+        (
+            "partofpath",
+            "tasks",
+            "api",
+            "partOf",
+            Box::new(|d| d["entities"][1]["partOf"] = json!({"path": "api/orders.js"})),
+        ),
+        (
+            "assigneename",
+            "tasks",
+            "api",
+            "assignee",
+            Box::new(|d| d["entities"][2]["assignee"] = json!({"kind": "person", "name": "Ann"})),
+        ),
+        (
+            "assigneebadid",
+            "tasks",
+            "api",
+            "assignee",
+            Box::new(|d| d["entities"][2]["assignee"] = json!({"kind": "person", "id": "a b"})),
+        ),
+        (
+            "assigneeteamid",
+            "tasks",
+            "api",
+            "assignee",
+            Box::new(|d| d["entities"][2]["assignee"] = json!({"kind": "team", "id": "u_1"})),
+        ),
+        (
+            "badclaim",
+            "tasks",
+            "api",
+            "claimedUntil",
+            Box::new(|d| d["entities"][0]["claimedUntil"] = json!("tomorrow")),
+        ),
+        (
+            "nomembers",
+            "teams",
+            ".",
+            "members",
+            Box::new(|d| {
+                d["entities"][0].as_object_mut().unwrap().remove("members");
+            }),
+        ),
+        (
+            "badowns",
+            "teams",
+            ".",
+            "owns",
+            Box::new(|d| d["entities"][0]["owns"] = json!(["../x"])),
+        ),
+    ];
+    for (case, kind, area, expected, change) in cases {
+        let f = Fixture::new("single", case);
+        with_work(&f);
         f.document(kind, area, change);
         invalid(&f, expected, case);
     }
@@ -616,4 +794,114 @@ fn a_component_that_is_not_external_names_its_area() {
         d["components"][0].as_object_mut().unwrap().remove("area");
     });
     invalid(&f, "area", "a component with no area");
+}
+
+#[test]
+fn every_backlog_item_has_an_anchor() {
+    let cases: Vec<(&str, Change)> = vec![
+        (
+            "noanchor",
+            Box::new(|d| {
+                d["entities"][0]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("relationships");
+            }),
+        ),
+        (
+            "anchordecision",
+            Box::new(|d| {
+                d["entities"][0]["relationships"] =
+                    json!([{"relation": "affects", "ref": "api#decisions/sms-or-email"}])
+            }),
+        ),
+        (
+            "anchordocument",
+            Box::new(|d| {
+                d["entities"][0]["relationships"] =
+                    json!([{"relation": "affects", "ref": "api#use-case"}])
+            }),
+        ),
+        (
+            "anchorrelates",
+            Box::new(|d| {
+                d["entities"][0]["relationships"] =
+                    json!([{"relation": "relates-to", "ref": "api#use-case/place-order"}])
+            }),
+        ),
+        (
+            "anchorpath",
+            Box::new(|d| {
+                d["entities"][0]["relationships"] =
+                    json!([{"relation": "affects", "path": "api/orders.js"}])
+            }),
+        ),
+    ];
+    for (case, change) in cases {
+        let f = Fixture::new("single", case);
+        with_work(&f);
+        f.document("backlog", "api", change);
+        invalid(&f, "anchor rule", case);
+    }
+    let f = Fixture::new("single", "anchorrequirement");
+    with_work(&f);
+    f.entry_edit(|v| {
+        v["documents"].as_array_mut().unwrap().push(json!({
+            "kind": "requirements", "area": "api", "title": "What the API must do",
+            "entities": [{"id": "notify", "title": "Tell the customer", "summary": "The customer hears when the order is ready.",
+                          "statement": "The customer is told when the order is ready."}]
+        }));
+        find(v, "backlog", "api")["entities"][0]["relationships"] =
+            json!([{"relation": "affects", "ref": "api#requirements/notify"}]);
+    });
+    valid(&f, "an item anchored to a requirement");
+}
+
+#[test]
+fn tasks_are_part_of_work_and_teams_are_teams() {
+    let cases: Vec<(&str, &str, &str, &str, Change)> = vec![
+        (
+            "partofdecision",
+            "tasks",
+            "api",
+            "is not a backlog or tasks record",
+            Box::new(|d| d["entities"][1]["partOf"] = json!({"ref": "api#decisions/sms-or-email"})),
+        ),
+        (
+            "partofdocument",
+            "tasks",
+            "api",
+            "is not a backlog or tasks record",
+            Box::new(|d| d["entities"][1]["partOf"] = json!({"ref": "api#backlog"})),
+        ),
+        (
+            "partofmissing",
+            "tasks",
+            "api",
+            "is not a backlog or tasks record",
+            Box::new(|d| d["entities"][1]["partOf"] = json!({"ref": "api#backlog/nothing"})),
+        ),
+        (
+            "teamactor",
+            "tasks",
+            "api",
+            "is not a teams record",
+            Box::new(|d| {
+                d["entities"][0]["assignee"] = json!({"kind": "team", "ref": ".#actor/baker"})
+            }),
+        ),
+        (
+            "parentactor",
+            "teams",
+            ".",
+            "is not a teams record",
+            Box::new(|d| d["entities"][1]["parent"] = json!({"ref": ".#actor/baker"})),
+        ),
+    ];
+    for (case, kind, area, expected, change) in cases {
+        let f = Fixture::new("single", case);
+        with_work(&f);
+        f.document(kind, area, change);
+        invalid(&f, expected, case);
+    }
 }

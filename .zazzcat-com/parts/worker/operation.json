@@ -1,7 +1,7 @@
 {
   "kind": "operation",
   "title": "The Worker's routes",
-  "description": "Every route the Worker answers. Paths are at the root of cyberspace-explorer.com, since BASE is empty. \"With REQUIRE_SIGN_IN on\" means the var is \"true\" and the reader has no icelander.net sign-in (explorer_identity) that the login service accepts.",
+  "description": "Every route the Worker answers, under the base path of the address it was asked at (mountOf): /apps/zspace on zazzcat.com (PUBLIC_URL), none at the root of cyberspace-explorer.com (LEGACY_URLS). The paths below are what follows the base, and the cookies' paths start with it. \"With REQUIRE_SIGN_IN on\" means the var is \"true\" and the reader has no icelander.net sign-in (explorer_identity) that the login service accepts.",
   "sources": [
     {
       "path": "worker/app.js",
@@ -9,7 +9,7 @@
     },
     {
       "path": "worker/app.js",
-      "symbol": "BASE"
+      "symbol": "mountOf"
     },
     {
       "path": "worker/space.js",
@@ -37,6 +37,10 @@
         {
           "path": "worker/app.js",
           "symbol": "signInRequired"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "mountOf"
         }
       ],
       "entrypoint": {
@@ -44,13 +48,14 @@
         "symbol": "createHandler"
       },
       "action": "query",
-      "transport": "GET or HEAD / or /index.html (a trailing slash is ignored)",
+      "transport": "GET or HEAD <base>/ or <base>/index.html (a trailing slash is ignored): https://zazzcat.com/apps/zspace/ or https://cyberspace-explorer.com/",
       "authorization": "None while REQUIRE_SIGN_IN is \"false\" (as deployed now). With it \"true\", a sign-in to icelander.net that the login service accepts (identity.currentUser); with no way to ask it (no ACCOUNTS or ACCOUNTS_JWKS) nobody is signed in.",
       "result": "The source text of index.html (no body for HEAD), with X-Content-Type-Options: nosniff, Referrer-Policy: strict-origin-when-cross-origin and Cache-Control: no-cache, or private, no-store while REQUIRE_SIGN_IN is on.",
       "failures": [
         "Any method but GET or HEAD: 405 with Allow: GET, HEAD.",
-        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 302 to /identity/auth/sign-in, which comes back to the same address.",
-        "Any path the Worker has no route for: 404."
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 302 to <base>/identity/auth/sign-in, which comes back to the same address.",
+        "The bare base, /apps/zspace: 308 to /apps/zspace/, with the query kept, since the page's relative addresses need the slash.",
+        "A path of zazzcat.com outside /apps/zspace, or any path the Worker has no route for: 404."
       ]
     },
     {
@@ -100,7 +105,7 @@
       "authorization": "None while REQUIRE_SIGN_IN is off; with it on, a sign-in to icelander.net.",
       "result": "A 303 to GitHub's authorize page with the client ID, the callback address, a random state and an S256 PKCE challenge, asking for the repo scope only with private=1; the state, the verifier and the return path are sealed in explorer_oauth for 10 minutes.",
       "failures": [
-        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 303 to /identity/auth/sign-in, which comes back to this start.",
+        "REQUIRE_SIGN_IN on and not signed in to icelander.net: 303 to <base>/identity/auth/sign-in, which comes back to this start.",
         "Sign-in not set up: 503 with an error message.",
         "A return address off the app's host: the reader comes back to / instead."
       ]
@@ -147,7 +152,7 @@
       },
       "action": "command",
       "transport": "POST /auth/sign-out",
-      "authorization": "Only from the app's own page: the Origin header must be the app's origin (PUBLIC_ORIGIN). REQUIRE_SIGN_IN does not apply.",
+      "authorization": "Only from the app's own page: the Origin header must be the origin of the address it was asked at. REQUIRE_SIGN_IN does not apply.",
       "result": "{ ok: true } and explorer_session cleared. The token is not revoked at GitHub.",
       "failures": [
         "Any other method, or another or no Origin: 403."
@@ -198,11 +203,11 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "worker/app.js",
-          "symbol": "IDENTITY_BASE"
+          "symbol": "IDENTITY_PATH"
         },
         {
           "path": "worker/app.js",
@@ -214,14 +219,14 @@
         "symbol": "createAuth"
       },
       "action": "command",
-      "transport": "GET or HEAD /identity/auth/sign-in?return=<path>",
+      "transport": "GET or HEAD <base>/identity/auth/sign-in?return=<path>",
       "authorization": "None.",
-      "result": "A 302 to https://icelander.net/accounts/sign-in with app=explorer, the return path, a random state and the callback <origin>/identity/auth/callback; the state is kept for 10 minutes in explorer_identity_state (Path=/identity/auth).",
+      "result": "A 302 to https://icelander.net/accounts/sign-in with app=explorer, the return path, a random state and the callback <origin><base>/identity/auth/callback (https://zazzcat.com/apps/zspace/identity/auth/callback or https://cyberspace-explorer.com/identity/auth/callback); the state is kept for 10 minutes in explorer_identity_state (Path=<base>/identity/auth).",
       "failures": [
         "ACCOUNTS or ACCOUNTS_JWKS missing: 503, \"Sign-in is not available here.\" (on a local host with DEV_SIGN_IN \"true\", a redirect to the stand-in /identity/auth/dev instead).",
         "A return path that is not a plain path on this host, or is under /identity/auth: the reader comes back to / instead."
       ],
-      "details": "The routes under /identity/auth are the vendored library's (`worker/vendor/icelander-auth/index.js`, never edited here); `createHandler` hands it every path there first. The library also answers `/identity/auth/probe`, a silent check (prompt=none) at most once a day, and `/identity/auth/dev`, a stand-in sign-in only on a local host with DEV_SIGN_IN; the explorer's pages use neither. The page is sent here by the 302 of [serve-page](worker#operation/serve-page), and the admin page by [admin-page](worker#operation/admin-page)."
+      "details": "The routes under /identity/auth are the vendored library's (`worker/vendor/icelander-auth/index.js`, never edited here); `createHandler` hands it every path there first. The library also answers `/identity/auth/probe`, a silent check (prompt=none) at most once a day, and `/identity/auth/dev`, a stand-in sign-in only on a local host with DEV_SIGN_IN; zspace's pages use neither. The page is sent here by the 302 of [serve-page](worker#operation/serve-page), and the admin page by [admin-page](worker#operation/admin-page)."
     },
     {
       "id": "identity-callback",
@@ -234,11 +239,11 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "worker/app.js",
-          "symbol": "IDENTITY_BASE"
+          "symbol": "IDENTITY_PATH"
         }
       ],
       "entrypoint": {
@@ -246,7 +251,7 @@
         "symbol": "createAuth"
       },
       "action": "command",
-      "transport": "GET /identity/auth/callback?token=…&state=… (registered with the login service for the app explorer)",
+      "transport": "GET <base>/identity/auth/callback?token=…&state=… (registered with the login service for the app explorer)",
       "authorization": "Only for the browser holding explorer_identity_state, with a token signed by a key in ACCOUNTS_JWKS for the audience explorer and that state's nonce, redeemed once through the ACCOUNTS binding.",
       "result": "A 303 to the return path the token names, with explorer_identity set (HttpOnly, Secure, SameSite=Lax, 30 days) and the state cookie cleared.",
       "failures": [
@@ -266,11 +271,11 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "worker/app.js",
-          "symbol": "IDENTITY_BASE"
+          "symbol": "IDENTITY_PATH"
         }
       ],
       "entrypoint": {
@@ -278,7 +283,7 @@
         "symbol": "createAuth"
       },
       "action": "command",
-      "transport": "POST /identity/auth/sign-out, or POST /identity/auth/sign-out-everywhere",
+      "transport": "POST <base>/identity/auth/sign-out, or POST <base>/identity/auth/sign-out-everywhere",
       "authorization": "Only from this origin: Origin must be the request's own origin, or, without Origin, Sec-Fetch-Site must be same-origin.",
       "result": "The login service is told to end this app's session (or every session of the user), and explorer_identity is cleared: { ok: true }, or a 303 to the form's return path for a form post. The GitHub session (explorer_session) is not touched.",
       "failures": [
@@ -298,11 +303,11 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "worker/app.js",
-          "symbol": "IDENTITY_BASE"
+          "symbol": "IDENTITY_PATH"
         }
       ],
       "entrypoint": {
@@ -310,9 +315,9 @@
         "symbol": "createAuth"
       },
       "action": "query",
-      "transport": "GET or HEAD /identity/auth/me?return=<path>",
+      "transport": "GET or HEAD <base>/identity/auth/me?return=<path>",
       "authorization": "None; the answer depends on the explorer_identity cookie.",
-      "result": "{ user, signInUrl }: user is the login service's answer ({ id, email, emails, name, picture, roles, … }) or null; signInUrl is /identity/auth/sign-in back to return.",
+      "result": "{ user, signInUrl }: user is the login service's answer ({ id, email, emails, name, picture, roles, … }) or null; signInUrl is <base>/identity/auth/sign-in back to return.",
       "failures": [
         "Not signed in, ACCOUNTS or ACCOUNTS_JWKS missing, or the login service unreachable: user is null."
       ]
@@ -348,7 +353,7 @@
       "authorization": "A sign-in to icelander.net holding the login service's role explorer:admin (isAdmin), whatever REQUIRE_SIGN_IN says; a GitHub session does not count.",
       "result": "admin.html, with Cache-Control: private, no-store, X-Frame-Options: DENY and Referrer-Policy: same-origin.",
       "failures": [
-        "Not signed in to icelander.net, or the login service can't be asked: 302 to /identity/auth/sign-in?return=%2Fadmin.",
+        "Not signed in to icelander.net, or the login service can't be asked: 302 to <base>/identity/auth/sign-in?return=<base>/admin (URL-encoded).",
         "Signed in without explorer:admin: 403, a page saying who is signed in and that they are not allowed."
       ]
     },

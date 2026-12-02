@@ -61,7 +61,7 @@
       "id": "every-kind",
       "title": "Every kind is shown",
       "summary": "Every view and knowledge kind the zspace metadata standard defines is shown.",
-      "statement": "The browser shows the four diagrams, the six behavior views (actors included) and all twenty-five knowledge kinds; a document of a kind it doesn't know is skipped and named.",
+      "statement": "The browser shows the four diagrams, the six behavior views (actors included) and all twenty-six knowledge kinds; a document of a kind it doesn't know is skipped and named.",
       "rationale": "A document the browser can't show is a document nobody reads.",
       "priority": "must",
       "acceptanceCriteria": [
@@ -264,7 +264,7 @@
       "sources": [
         {
           "path": "index.html",
-          "symbol": "waitingRecords"
+          "symbol": "waitingList"
         }
       ]
     },
@@ -292,6 +292,27 @@
         },
         {
           "path": "test/bundle.test.js"
+        }
+      ]
+    },
+    {
+      "id": "reference-generators",
+      "title": "The standard includes reference generators",
+      "summary": "A zspace can be made from the common sources with a generator the standard provides: .dev files now, attributes on C# classes next.",
+      "statement": "docs/standard/generators/ holds a reference generator for each common source a zspace is made from, .dev files and attributes on C# classes, and each one's result passes the reference validator.",
+      "rationale": "The standard says, in section 2.3, that it includes reference generators for convenience, and names the C# one as planned; a third party then starts from a working generator rather than the text alone.",
+      "priority": "should",
+      "acceptanceCriteria": [
+        "Each generator listed in docs/standard/generators/README.md as provided writes a zspace that passes docs/standard/tools/check.py"
+      ],
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": "docs/standard/zspace-metadata-standard.md",
+          "symbol": "2.3 Making it by machine"
+        },
+        {
+          "path": "docs/standard/generators/README.md"
         }
       ]
     }

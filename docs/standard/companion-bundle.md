@@ -69,7 +69,7 @@ Each `ID=TARGET` is a repository root or an entry document. For each, the genera
 
 ## 5. Showing a bundle
 
-The zspace-explorer opens a bundle with `?bundle=<address of bundle.json>`, which opens the hub, and `&space=<id>` to start at another zspace; an `id` the bundle does not have is an error that names those it has. The address after `#` is the place inside the zspace, as ever. `?url=` (one repository) and `?bundle=` together are an error. A viewer SHOULD:
+The zspace app (zazzcat.com/apps/zspace) opens a bundle with `?bundle=<address of bundle.json>`, which opens the hub, and `&space=<id>` to start at another zspace; an `id` the bundle does not have is an error that names those it has. The address after `#` is the place inside the zspace, as ever. `?url=` (one repository) and `?bundle=` together are an error. A viewer SHOULD:
 
 - read a bundle over `https`, or `http` from the same machine, and say so when it cannot read one; a bundle's host has to allow the read from the viewer's origin (CORS), which a browser reports no more closely than "blocked", so the message names it as the likely cause;
 - offer the zspaces of the bundle as a menu in which the current one is marked and the hub named, and the way to a repository of the reader's own;

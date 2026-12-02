@@ -1,0 +1,12 @@
+{
+  "kind": "area",
+  "title": "The API",
+  "entities": [
+    {
+      "id": "api",
+      "title": "api",
+      "summary": "The sign-in API.",
+      "purpose": "Signs people in and keeps their sessions."
+    }
+  ]
+}

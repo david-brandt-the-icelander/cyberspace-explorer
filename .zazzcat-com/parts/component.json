@@ -1,7 +1,7 @@
 {
   "kind": "component",
-  "title": "zspace-explorer",
-  "description": "The parts of the page, which is one HTML file: what the reader sees, how a zspace is read, how views are drawn and written, and the services it reaches from the reader's browser; the Worker in worker/ that serves it and signs readers in with GitHub; the crawler in crawler/, a second Worker that collects what the explorer shows of websites; the VS Code extension in vscode/ that hosts the page; and cyberspace-generator in crates/, which checks a zspace.",
+  "title": "zspace",
+  "description": "The parts of the page, which is one HTML file: what the reader sees, how a zspace is read, how views are drawn and written, and the services it reaches from the reader's browser; the Worker in worker/ that serves it and signs readers in with GitHub; the crawler in crawler/, a second Worker that collects what zspace shows of websites; the VS Code extension in vscode/ that hosts the page; and cyberspace-generator in crates/, which checks a zspace.",
   "sources": [
     {
       "path": "index.html",
@@ -402,6 +402,14 @@
     {
       "path": "crates/cyberspace-generator/src/main.rs",
       "symbol": "Cmd"
+    },
+    {
+      "path": "index.html",
+      "symbol": "workIndex"
+    },
+    {
+      "path": "index.html",
+      "symbol": "sendWorkEdit"
     }
   ],
   "components": [
@@ -456,7 +464,7 @@
     {
       "id": "waiting-view",
       "name": "Waiting view",
-      "responsibility": "Every open decision and blocker in the zspace, as two tables linked to the records.",
+      "responsibility": "Every open decision and blocker in the zspace, and the tasks marked blocked that no blocker names, as tables linked to the records.",
       "area": "."
     },
     {
@@ -510,7 +518,7 @@
     {
       "id": "router",
       "name": "Router",
-      "responsibility": "Reads the part of the address after # and shows that area, part, view, record or the Waiting view; with ~space as its last segment, Cyberspace.",
+      "responsibility": "Reads the part of the address after # and shows that area, part, view, record, or the Waiting view, the Board or the Milestones; with ~space as its last segment, Cyberspace.",
       "area": "."
     },
     {
@@ -624,7 +632,7 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Serves the page at cyberspace-explorer.com, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page; serves what the crawler collected at /api/space, and the crawler's admin page at /admin.",
+      "responsibility": "Serves the page at zazzcat.com/apps/zspace and cyberspace-explorer.com, every route under the address's base path, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page; serves what the crawler collected at /api/space, and the crawler's admin page at /admin.",
       "area": "worker",
       "diagram": "worker#component"
     },
@@ -638,7 +646,7 @@
     {
       "id": "crawler",
       "name": "Crawler",
-      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what the explorer needs to show them.",
+      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what zspace needs to show them.",
       "area": "crawler",
       "diagram": "crawler#component"
     },
@@ -681,14 +689,14 @@
     {
       "id": "storage",
       "name": "Browser storage",
-      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, and Cyberspace's history and bookmarks are kept.",
+      "responsibility": "sessionStorage and localStorage in the reader's browser, where tokens, the theme chosen, Cyberspace's history and bookmarks, the zeerah service for editing (this browser) and the sign-in to it (this tab only) are kept.",
       "external": true
     },
     {
       "id": "accounts",
       "name": "icelander.net's login service",
       "external": true,
-      "responsibility": "Says who a reader is (app explorer), through the service binding ACCOUNTS, when the Worker requires a sign-in, and who holds the admin role for /admin."
+      "responsibility": "Says who a reader is (app explorer), through the service binding ACCOUNTS, when the Worker requires a sign-in, and who holds the admin role for /admin; its identity app (icelander.net/apps/identity) is the OAuth server whose access tokens the zeerah service takes."
     },
     {
       "id": "bundle-adapter",
@@ -701,6 +709,30 @@
       "name": "Bundle menu",
       "responsibility": "The bar's list of the zspaces in the bundle, with the current one marked and the hub named, the way to a repository of one's own, and a link to where the zspace comes from.",
       "area": "."
+    },
+    {
+      "id": "work",
+      "name": "Work index",
+      "responsibility": "Reads zeerah's work out of the zspace: items by anchor, tasks by parent, blockers, plans, milestones and teams; the work on a record (through relatedViews too), the Board's columns, the milestones' counts and what waits (the work-world block).",
+      "area": "."
+    },
+    {
+      "id": "work-views",
+      "name": "Board and Milestones",
+      "responsibility": "The Board, tasks by state with its filters, and the Milestones in order with their tasks by state.",
+      "area": "."
+    },
+    {
+      "id": "work-editor",
+      "name": "Work editor",
+      "responsibility": "The edit panel and the Editing box: signs the reader in to the zeerah service with zeedentity (OAuth 2.1, PKCE), prepares a change with the service, checks it, has the reader's passkey sign it and commits it.",
+      "area": "."
+    },
+    {
+      "id": "zeerah",
+      "name": "zeerah service",
+      "responsibility": "Prepares and commits signed work commits on a GitHub repository; never signs.",
+      "external": true
     }
   ],
   "relationships": [
@@ -1213,6 +1245,60 @@
       "to": "bundle-adapter",
       "kind": "depends-on",
       "description": "Lists the bundle's zspaces it holds."
+    },
+    {
+      "from": "screen",
+      "to": "work-views",
+      "kind": "contains",
+      "description": "Part of it."
+    },
+    {
+      "from": "router",
+      "to": "work-views",
+      "kind": "depends-on",
+      "description": "Shows them for #~board and #~milestones."
+    },
+    {
+      "from": "work-views",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Takes the columns and the milestones' counts."
+    },
+    {
+      "from": "written",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Shows each view record's work."
+    },
+    {
+      "from": "knowledge",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Shows each requirement's work, and an item's or task's tasks."
+    },
+    {
+      "from": "waiting-view",
+      "to": "work",
+      "kind": "depends-on",
+      "description": "Takes the open decisions, the blockers with what they hold, and the stray blocked tasks."
+    },
+    {
+      "from": "work-editor",
+      "to": "zeerah",
+      "kind": "depends-on",
+      "description": "GET /v1/oauth and /v1/me, POST prepare and commit, with the reader's access token as a bearer and no cookie."
+    },
+    {
+      "from": "work-editor",
+      "to": "storage",
+      "kind": "depends-on",
+      "description": "Keeps the service's address in this browser and the sign-in to it (tokens, PKCE verifier and state) in this tab only."
+    },
+    {
+      "from": "work-editor",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "OAuth 2.1 with PKCE against the identity app (authorize by redirect, token and revoke by fetch), as the client the zeerah service names; without that, asks /identity/auth/me for the signer's user id when the Worker serves the page."
     }
   ]
 }

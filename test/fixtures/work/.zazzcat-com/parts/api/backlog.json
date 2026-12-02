@@ -1,0 +1,69 @@
+{
+  "kind": "backlog",
+  "title": "Wanted work",
+  "entities": [
+    {
+      "id": "faster-login",
+      "title": "Faster login",
+      "summary": "Make signing in take under a second.",
+      "type": "feature",
+      "status": "open",
+      "rank": 1,
+      "origin": {
+        "kind": "conversation",
+        "by": "Product owner",
+        "date": "2026-12-01"
+      },
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "api#feature/login"
+        }
+      ],
+      "comments": [
+        {
+          "by": "u-bo",
+          "at": "2026-12-01T10:00:00Z",
+          "text": "Measure **first**, then cache."
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "title": "Measure sign-in time",
+      "summary": "Know how long a sign-in takes.",
+      "type": "chore",
+      "status": "ready",
+      "rank": 2,
+      "origin": {
+        "kind": "conversation",
+        "by": "Product owner",
+        "date": "2026-12-01"
+      },
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#requirements/fast"
+        }
+      ]
+    },
+    {
+      "id": "store-cache",
+      "title": "Cache sessions",
+      "summary": "Keep hot sessions in memory.",
+      "type": "debt",
+      "status": "open",
+      "origin": {
+        "kind": "conversation",
+        "by": "Product owner",
+        "date": "2026-12-01"
+      },
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "api#component/store"
+        }
+      ]
+    }
+  ]
+}

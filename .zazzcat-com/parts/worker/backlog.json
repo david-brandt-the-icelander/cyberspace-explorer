@@ -1,0 +1,47 @@
+{
+  "kind": "backlog",
+  "title": "Work wanted on the Worker",
+  "entities": [
+    {
+      "id": "redirect-old-domain",
+      "title": "Send cyberspace-explorer.com to zazzcat.com/apps/zspace",
+      "type": "chore",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "Once zazzcat.com has its own GitHub OAuth App and both sign-in callbacks work, cyberspace-explorer.com redirects (301) every path to the same path under https://zazzcat.com/apps/zspace, as zizd's old address does.",
+      "details": "Until then both addresses are served the same (decision zazzcat-home), so links, sign-ins and the crawler's user agent keep working. Then: a 301 for GET and HEAD from LEGACY_URLS to PUBLIC_URL with the path and query kept (POSTs and the API answered as now for a while, as zizd does), the old OAuth App and its secrets GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET deleted, the old callback removed from zeedentity's app explorer, and the crawler's user agent pointed at zazzcat.com/apps/zspace/crawler.",
+      "acceptanceCriteria": [
+        "Every page address of cyberspace-explorer.com answers 301 to the same address under https://zazzcat.com/apps/zspace",
+        "Sign-in with GitHub and with icelander.net works at zazzcat.com/apps/zspace alone"
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-12-02",
+        "description": "The owner's default when deciding the move: keep serving both, redirect once the callbacks have moved."
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "LEGACY_URLS"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "mountOf"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "worker#operation/serve-page",
+          "description": "The old address redirects instead of serving the page."
+        },
+        {
+          "relation": "blocked-by",
+          "ref": "worker#blockers/zazzcat-setup"
+        }
+      ]
+    }
+  ]
+}

@@ -81,7 +81,7 @@
       "title": "Cloudflare Workers: custom domains",
       "summary": "How a Worker answers for a whole hostname.",
       "url": "https://developers.cloudflare.com/workers/configuration/routing/custom-domains/",
-      "relevance": "wrangler.jsonc serves the Worker at cyberspace-explorer.com as a custom domain, so Cloudflare makes its DNS record and certificate on deploy."
+      "relevance": "wrangler.jsonc serves the Worker at cyberspace-explorer.com as a custom domain, so Cloudflare makes its DNS record and certificate on deploy; at zazzcat.com it is a route, zazzcat.com/apps/zspace*, on a zone other Workers share."
     }
   ]
 }

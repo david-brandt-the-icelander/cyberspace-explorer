@@ -1,5 +1,5 @@
 // Reads and checks a zspace (docs/standard): its shape, against the standard's JSON Schema, and its integrity.
-// The Rust twin of docs/standard/tools/check.py: the same rules, reported the same way.
+// The Rust twin of docs/standard/tools/check.py: the same rules, reported the same way, for draft 7 only.
 pub mod bundle;
 mod json;
 
@@ -36,6 +36,17 @@ const NODE_KINDS: [&str; 6] = [
     "cache",
     "external-service",
     "client",
+];
+// The kinds of document whose records a backlog item may be anchored to (the anchor rule).
+const ANCHOR_KINDS: [&str; 8] = [
+    "capability",
+    "feature",
+    "user-journey",
+    "use-case",
+    "operation",
+    "component",
+    "requirements",
+    "quality-requirements",
 ];
 
 // The outcome of a check: how many documents were read and every problem found, as "where: what" lines.
@@ -280,6 +291,7 @@ pub fn validate(target: &Path) -> Result<Report, String> {
     }
     let mut keys: BTreeMap<(String, String), usize> = BTreeMap::new();
     let mut records: BTreeMap<(String, String), BTreeSet<String>> = BTreeMap::new();
+    let mut kinds: BTreeMap<(String, String), String> = BTreeMap::new();
     for document in &zspace.documents {
         // A document in a directory has its area from its place; one in a list of files must say it.
         let embedded = document.file.is_none();
@@ -302,7 +314,8 @@ pub fn validate(target: &Path) -> Result<Report, String> {
         for collection in RECORDS {
             ids.extend(ids_in(&document.value, collection));
         }
-        records.insert(key, ids);
+        records.insert(key.clone(), ids);
+        kinds.insert(key, document.kind().to_owned());
         problems.extend(unique_ids(document));
         problems.extend(edges(document));
     }
@@ -327,10 +340,92 @@ pub fn validate(target: &Path) -> Result<Report, String> {
             }
         }
     }
+    let index = Index {
+        records: &records,
+        kinds: &kinds,
+    };
+    for document in &zspace.documents {
+        problems.extend(work(document, &index));
+    }
     Ok(Report {
         documents: zspace.documents.len(),
         problems,
     })
+}
+
+// What the work rules look up: each document's record ids and its kind, by area and id.
+struct Index<'a> {
+    records: &'a BTreeMap<(String, String), BTreeSet<String>>,
+    kinds: &'a BTreeMap<(String, String), String>,
+}
+
+impl Index<'_> {
+    // Whether a reference names a record that is there, in a document of one of the wanted kinds.
+    fn names(&self, value: &Value, wanted: &[&str]) -> bool {
+        let Some(value) = value.as_str() else {
+            return false;
+        };
+        let (area, rest) = value.split_once('#').unwrap_or((value, ""));
+        let (doc, record) = rest.split_once('/').unwrap_or((rest, ""));
+        let key = (area.to_owned(), doc.to_owned());
+        !record.is_empty()
+            && self
+                .kinds
+                .get(&key)
+                .is_some_and(|k| wanted.contains(&k.as_str()))
+            && self
+                .records
+                .get(&key)
+                .is_some_and(|ids| ids.contains(record))
+    }
+}
+
+// The rules of the work kinds: the anchor rule, what a task is part of, and that teams are teams.
+fn work(document: &Document, index: &Index) -> Vec<String> {
+    let mut out = Vec::new();
+    let place = &document.place;
+    for entity in document.value["entities"].as_array().into_iter().flatten() {
+        let name = entity["id"].as_str().unwrap_or_default();
+        match document.kind() {
+            "backlog" => {
+                let anchored = entity["relationships"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter(|r| r["relation"] == "affects")
+                    .any(|r| index.names(&r["ref"], &ANCHOR_KINDS));
+                if !anchored {
+                    out.push(format!("{place}: {name}: no affects relationship names a capability, feature, user-journey, use-case, operation, component or requirement record (the anchor rule)"));
+                }
+            }
+            "tasks" => {
+                let part = &entity["partOf"]["ref"];
+                if !index.names(part, &["backlog", "tasks"]) {
+                    out.push(format!(
+                        "{place}: {name}: partOf {part} is not a backlog or tasks record"
+                    ));
+                }
+                let assignee = &entity["assignee"];
+                if assignee["kind"] == "team" && !index.names(&assignee["ref"], &["teams"]) {
+                    out.push(format!(
+                        "{place}: {name}: assignee {} is not a teams record",
+                        assignee["ref"]
+                    ));
+                }
+            }
+            "teams" => {
+                let parent = &entity["parent"];
+                if parent.is_object() && !index.names(&parent["ref"], &["teams"]) {
+                    out.push(format!(
+                        "{place}: {name}: parent {} is not a teams record",
+                        parent["ref"]
+                    ));
+                }
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 // The ids of the items of one array of a document.

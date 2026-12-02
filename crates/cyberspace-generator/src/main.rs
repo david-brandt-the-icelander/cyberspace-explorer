@@ -1,11 +1,11 @@
-// cyberspace-generator: checks and lists a repository's zspace, the description the zspace-explorer shows.
+// cyberspace-generator: checks and lists a repository's zspace, the description the zspace app shows.
 use clap::{Parser, Subcommand};
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
-/// Check and list a zspace: the description of a system that the zspace-explorer shows.
+/// Check and list a zspace: the description of a system that the zspace app shows.
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
@@ -25,7 +25,7 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
-    /// Make a bundle: zspaces collected into one folder with a manifest, bundle.json, to serve from anywhere; the zspace-explorer opens it with ?bundle=<its URL>.
+    /// Make a bundle: zspaces collected into one folder with a manifest, bundle.json, to serve from anywhere; the zspace app opens it with ?bundle=<its URL>.
     Bundle {
         /// The zspaces, each ID=TARGET: an id for the bundle's addresses, and a repository root or an entry document (zspace.json).
         #[arg(required = true, value_name = "ID=TARGET")]

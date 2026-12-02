@@ -1,4 +1,4 @@
-// The zspace-explorer extension: the explorer's page in a webview panel, reading a workspace folder's zspace.
+// The zspace extension: zspace's page in a webview panel, reading a workspace folder's zspace.
 const vscode = require("vscode");
 const { randomBytes } = require("node:crypto");
 const { readFile } = require("node:fs/promises");

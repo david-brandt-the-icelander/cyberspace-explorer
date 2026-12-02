@@ -10,12 +10,42 @@
       "state": "doing",
       "assignee": {
         "kind": "agent",
-        "name": "Implementation agent"
+        "id": "u_example-agent-1"
       },
+      "claimedUntil": "2026-11-14T17:00:00Z",
+      "rank": 1,
       "partOf": {
-        "ref": ".#plan/alarms"
+        "ref": "src/ExampleWorker#backlog/failure-alarm"
       },
-      "branch": "alarms/alert-rule"
+      "branch": "alarms/alert-rule",
+      "relationships": [
+        {
+          "relation": "part-of",
+          "ref": ".#plan/alarms",
+          "description": "The plan that delivers it."
+        }
+      ]
+    },
+    {
+      "id": "alert-rule-test",
+      "title": "Test the alert rule",
+      "summary": "A failed run in staging pages the operator on duty once.",
+      "state": "ready",
+      "assignee": {
+        "kind": "team",
+        "ref": ".#teams/worker"
+      },
+      "rank": 2,
+      "partOf": {
+        "ref": ".#tasks/alert-rule"
+      },
+      "comments": [
+        {
+          "by": "u_example-reviewer",
+          "at": "2026-11-13T08:00:00Z",
+          "text": "Use the staging pager, not the real one."
+        }
+      ]
     }
   ]
 }
