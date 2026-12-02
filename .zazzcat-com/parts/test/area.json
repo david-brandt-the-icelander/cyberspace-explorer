@@ -52,6 +52,15 @@
           "path": "test/bundle.test.js"
         },
         {
+          "path": "test/signin.test.js"
+        },
+        {
+          "path": "test/doc-languages.test.js"
+        },
+        {
+          "path": "test/pipelines.test.js"
+        },
+        {
           "path": "test/work.test.js"
         }
       ]

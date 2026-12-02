@@ -20,13 +20,13 @@ It is a Cloudflare Worker of its own, with no public routes:
 
 **Websites** are read as the [zspace standard](../docs/standard/zspace-metadata-standard.md) describes:
 - `/.well-known/zazzcat-com/zspace.json` first. A site that publishes it is shown as it describes itself: the entry document and the files it names are kept as they are. A site cannot be listed, so its documents are embedded or named by `file`.
-- Otherwise robots.txt, its sitemaps, the front page, a sample of each section's pages, DNS and RDAP.
+- Otherwise robots.txt, its sitemaps, the front page, a sample of each section's pages, DNS and RDAP, and the hostnames Certificate Transparency (crt.sh) knows under its domain, asked once a week at most. A site that keeps the crawler out (robots.txt disallows its front page, or the server answers 401, 403 or 451) shows instead the interior Common Crawl's latest crawls saw, asked once a month at most and marked with the crawl; its pages are not read, only their addresses.
 
 Every request goes through `src/fetcher.js`, which does four things:
 - obeys robots.txt;
 - honours `Cache-Control`, `Expires`, `ETag` and `Last-Modified`, and revalidates instead of refetching;
 - spaces requests to one host;
-- stops at a budget of requests per run (`pages_per_scan` plus an allowance for robots.txt, sitemaps, DNS and RDAP). A site that needs more continues in a later run from where it stopped.
+- stops at a budget of requests per run (`pages_per_scan` plus an allowance for robots.txt, sitemaps, DNS, RDAP, Certificate Transparency and Common Crawl). A site that needs more continues in a later run from where it stopped.
 
 ## The AI step
 
@@ -56,6 +56,7 @@ Changed from `/admin`, stored in the `settings` table:
 | `default_max_stale_minutes` | 10080 | How old an address's data may be when a player approaches it before a rescan is asked for, unless it has its own limit |
 | `pages_per_scan` | 60 | Pages read from a website in one run |
 | `ai_enabled` | 1 | Whether the AI step turns collected metadata into a zspace |
+| `ai_budget_tokens` | 0 | The tokens the AI step may use in a calendar month (UTC); 0 is no limit. Each answer's tokens (input, cached input and output) are added up, and /admin shows the month's use. Over the budget the AI step asks nothing more, scans go on, and what was not read waits for the next month |
 
 ## Setting it up once (the owner)
 
@@ -96,7 +97,7 @@ The crawler needs Workers Paid for Queues. Run these from the repository root.
    npx wrangler@4.156.1 secret put GITHUB_TOKEN -c crawler/wrangler.jsonc
    ```
 
-5. Let the admins into `/admin`. It is for readers signed in to icelander.net who hold its role `explorer:admin`. That role has to exist in icelander.net's login service (`ROLES` in its `accounts/src/config.js`), and its `accounts` Worker has to be deployed with the app `explorer` (README.md, "Setting it up once", step 0). The owners hold every role; grant it to anyone else on the login service's admin page. Until then nobody gets in, not even the owner.
+5. Let the admins into `/admin`. It is for readers signed in to icelander.net who hold its role `explorer:admin`. That role has to exist in icelander.net's login service (`ROLES` in its `accounts/src/config.js`), and its `accounts` Worker has to be deployed with the app `explorer` (README.md, "Setting it up once", step 0). The owners hold every role; grant it to anyone else on the login service's admin page. Alternatively set the Worker's variable `ADMIN_TENANT` (in `wrangler.jsonc`) to the explorer's tenant id (`t-…`) and have the login service report tenants to the app `explorer`: the tenant's admins and owners then open `/admin` too. Until one of the two is set up nobody gets in, not even the owner.
 
 ## Tests
 

@@ -1,0 +1,41 @@
+{
+  "id": "david-brandt-the-icelander/cyberspace-explorer:site",
+  "repos": [
+    "https://github.com/david-brandt-the-icelander/cyberspace-explorer.git"
+  ],
+  "paths": [
+    "index.html",
+    "worker",
+    "wrangler.jsonc",
+    "docs/cyberspace-protocol.md",
+    "crawler/src",
+    "crawler/test",
+    "test",
+    "vscode",
+    "package.json",
+    ".zazzle/zizd/test",
+    ".zazzle/zizd/site"
+  ],
+  "steps": [
+    {
+      "name": "test",
+      "path": ".zazzle/zizd/test"
+    },
+    {
+      "name": "build",
+      "path": ".zazzle/zizd/site/build"
+    },
+    {
+      "name": "deploy",
+      "path": ".zazzle/zizd/site/deploy",
+      "config": [
+        "CLOUDFLARE_API_TOKEN"
+      ],
+      "deploys": true
+    }
+  ],
+  "supersede": true,
+  "halt": {
+    "deployment": "should"
+  }
+}

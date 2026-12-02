@@ -259,6 +259,54 @@
           "symbol": "approach"
         }
       ]
+    },
+    {
+      "id": "admin-tenant-key",
+      "title": "The explorer's admin tenant may open /admin as well as the role",
+      "summary": "/admin opens for a user who holds explorer:admin, or who is an admin or owner of the tenant the Worker names in ADMIN_TENANT; with no ADMIN_TENANT it is the role alone, as before.",
+      "status": "accepted",
+      "context": "The login service does not define the role explorer:admin yet (blocker explorer-admin-role), so nobody can open /admin, and the owner keeps the explorer single-tenant: one tenant is the explorer's owner and its admins. The login service already reports a person's tenants and roles in them to an app that opted in (the vendored tenant helpers).",
+      "options": [
+        {
+          "title": "Keep the role alone",
+          "consequences": "Nobody opens /admin, and so nobody can set the AI budget, until the login service is changed in another repository."
+        },
+        {
+          "title": "The role, or admin or owner of the tenant named in ADMIN_TENANT",
+          "consequences": "One variable, no new role, scope or per-user permission; the owner's tenant opens /admin as soon as the login service reports tenants to the explorer. Chosen."
+        },
+        {
+          "title": "A list of addresses or a shared key on this Worker",
+          "consequences": "Puts people or a secret into this Worker's configuration, which admin-door chose against."
+        }
+      ],
+      "decision": "isAdmin(user, env) is true for a user holding the role explorer:admin, and also, when the Worker's variable ADMIN_TENANT names a tenant (t-…), for a user who is an admin or owner of that tenant, as the login service reports it. Without ADMIN_TENANT, or for a user whose session reports no such tenant, nothing changes. The variable is not set in wrangler.jsonc: the owner sets it, and has the login service report tenants to the app explorer.",
+      "rationale": "The owner's single-tenant rule gives one place to keep who may administer the explorer, and the login service already knows it; the role stays for whoever the login service grants it.",
+      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedOn": "2026-12-02",
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-02"
+      },
+      "relationships": [
+        {
+          "ref": "worker#decisions/admin-door",
+          "relation": "depends-on",
+          "description": "Adds a second way through the same door; every other rule of the door is unchanged."
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/space.js",
+          "symbol": "isAdmin"
+        },
+        {
+          "path": "test/space-api.test.js",
+          "symbol": "admins: a member of the tenant the Worker names is an admin too, and only if it names one"
+        }
+      ]
     }
   ]
 }

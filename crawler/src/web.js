@@ -6,6 +6,7 @@ import { readPage, readSitemap, sectionOf } from "./html.js";
 import { putJson, getJson } from "./store.js";
 import { ENTRY } from "./zspace.js";
 import { BudgetSpent } from "./fetcher.js";
+import { certificateHosts, archivedInterior, walledOff, young, CT_REFRESH_DAYS, ARCHIVE_REFRESH_DAYS } from "./sources.js";
 
 const MAX_SITEMAPS = 20, SAMPLES_PER_SECTION = 3, MAX_SECTIONS = 120;
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -104,9 +105,16 @@ export async function scanWeb({ fetcher, bucket, id, url: origin, prev, from = 0
     const sec = (sections[sectionOf(link)] ??= { urls: 0, newest: null, samples: [] });
     if (sec.samples.length < SAMPLES_PER_SECTION && !sec.samples.includes(link)) sec.samples.push(link);
   }
+  // A site that keeps this crawler out shows its last public interior instead: the sections Common Crawl's latest crawls saw, marked with the crawl.
+  // They are asked for once a month at most, and their pages are not read: the AI step reads their addresses.
+  let archive = null;
+  if (walledOff(front.status)) {
+    archive = young(before.archive?.at, ARCHIVE_REFRESH_DAYS) ? before.archive : await archivedInterior(fetcher, host, sectionOf).catch(() => null) ?? before.archive ?? null;
+    for (const [n, sec] of Object.entries(archive?.sections ?? {})) sections[n] ??= { ...sec, samples: [...sec.samples] };
+  }
   const names = Object.keys(sections).sort((a, b) => sections[b].urls - sections[a].urls).slice(0, MAX_SECTIONS);
-  const work = names.flatMap((n) => sections[n].samples.map((p) => [n, p]));
-  let changedPages = front.changed ? 1 : 0, i = from, continueFrom = null;
+  const work = names.flatMap((n) => (sections[n].archived ? [] : sections[n].samples.map((p) => [n, p])));
+  let changedPages = (front.changed ? 1 : 0) + (archive && archive.crawl !== before.archive?.crawl ? 1 : 0), i = from, continueFrom = null;
   if (frontPage) await putJson(bucket, `${raw}pages/${await sha(origin + "/")}.json`, frontPage);
   try {
     for (; i < work.length; i++) {
@@ -135,6 +143,9 @@ export async function scanWeb({ fetcher, bucket, id, url: origin, prev, from = 0
     sections: Object.fromEntries(names.map((n) => [n, sections[n]])),
     dns: continueFrom === null ? await dns(fetcher, host).catch(() => null) : before.dns ?? null,
     rdap: continueFrom === null ? await rdap(fetcher, registrable(host)).catch(() => null) : before.rdap ?? null,
+    archive,
+    // Hostnames certificates were issued for, from Certificate Transparency: asked once a week at most, and an older answer stays when it fails.
+    ct: continueFrom !== null || young(before.ct?.at, CT_REFRESH_DAYS) ? before.ct ?? null : await certificateHosts(fetcher, registrable(host)).catch(() => null) ?? before.ct ?? null,
   };
   await putJson(bucket, raw + "site.json", site);
   return {

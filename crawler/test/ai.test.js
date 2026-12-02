@@ -170,3 +170,95 @@ test("AI step on a repository without views, and a scan that queues it only when
   await store.addAddress(nokey.DB, { id, url: "https://github.com/o/r", kind: "git" });
   assert.equal((await runScan(nokey, { id, reason: "admin" }, { fetchImpl: f })).ai, false, "no API key");
 });
+
+// ── The monthly token budget ──
+
+/** A stand-in that spends `tokens` on every answer, like Claude's usage. */
+function costly(answers, tokens) {
+  const inner = fakeAsker(answers);
+  return { ...inner, async ask(req) { const r = await inner.ask(req); return { ...r, usage: { input_tokens: tokens - 10, output_tokens: 10, cache_read_input_tokens: 0 } }; } };
+}
+
+test("AI budget: the tokens each answer used are added up for the month, cached input and output included", async () => {
+  const e = env();
+  assert.equal(await store.aiUsed(e.DB), 0);
+  assert.equal(store.tokensOf({ input_tokens: 100, output_tokens: 20, cache_creation_input_tokens: 5, cache_read_input_tokens: 3 }), 128);
+  assert.equal(store.tokensOf(undefined), 0);
+  await store.addAiUsed(e.DB, 128);
+  await store.addAiUsed(e.DB, 72);
+  await store.addAiUsed(e.DB, 0);
+  await store.addAiUsed(e.DB, -5);
+  assert.equal(await store.aiUsed(e.DB), 200);
+  assert.equal(await store.aiUsed(e.DB, new Date("2030-01-15T00:00:00Z")), 0, "another month starts again at nothing");
+  assert.equal(store.monthOf(new Date("2026-12-31T23:59:59Z")), "2026-12");
+  assert.equal(store.aiBudget({ ai_budget_tokens: "1500" }), 1500);
+  assert.equal(store.aiBudget({}), 0);
+  assert.equal(store.aiBudget({ ai_budget_tokens: "x" }), 0);
+  assert.equal(await store.aiSpent(e.DB, { ai_budget_tokens: "200" }), true);
+  assert.equal(await store.aiSpent(e.DB, { ai_budget_tokens: "201" }), false);
+  assert.equal(await store.aiSpent(e.DB, { ai_budget_tokens: "0" }), false, "no budget never stops");
+  assert.equal(await store.aiSpent(e.DB, {}), false);
+});
+
+test("AI step: with no budget every answer's tokens are counted and nothing stops", async () => {
+  const e = env();
+  const id = await addressId("https://shop.is");
+  await seedSite(e, id);
+  const asker = costly({ "/": reading("utility"), "/vorur": reading("catalog"), "/frettir": reading("news"), "/minar-sidur": reading("account") }, 1000);
+  const r = await runAi(e, id, { asker });
+  assert.equal(r.asked, 4);
+  assert.equal(r.waiting, 0);
+  assert.equal(await store.aiUsed(e.DB), 4000);
+});
+
+test("AI step: once the month's budget is spent nothing more is asked; what waits keeps its older reading and the address keeps needing the step", async () => {
+  const e = env();
+  const id = await addressId("https://shop.is");
+  await seedSite(e, id);
+  await e.DB.prepare("UPDATE scans SET needs_ai = 1 WHERE address_id = ?").bind(id).run();
+  // An older reading of /vorur, made from other input, is kept while the new one waits.
+  await store.putJson(e.SPACE, `space/${id}/ai/sections/vorur.json`, { hash: "older", data: { ...reading("catalog"), family: "commerce", evidence: "pages" }, at: "2026-10-01T00:00:00Z" });
+  await store.setSetting(e.DB, "ai_budget_tokens", 2500);
+  const asker = costly({ "/": reading("utility"), "/frettir": reading("news"), "/minar-sidur": reading("account") }, 1000);
+  const r = await runAi(e, id, { asker });
+  assert.equal(r.asked, 3, "three answers of 1000 take the budget of 2500 past it, and the fourth section waits");
+  assert.equal(r.waiting, 1);
+  assert.equal(asker.asked.length, 3);
+  assert.equal(await store.aiUsed(e.DB), 3000);
+  const idx = JSON.parse(e.SPACE.objects.get(`space/${id}/index.json`));
+  assert.equal(idx.needsAi, 1);
+  assert.equal((await store.address(e.DB, id)).needs_ai, 1, "still waiting for the AI step");
+  assert.ok(idx.paths.includes("vorur/area.json"), "the older reading of the waiting section is still shown");
+  // The next month the budget is empty again, and the rest is read.
+  assert.equal(await store.aiSpent(e.DB, { ai_budget_tokens: "2500" }, new Date(Date.now() + 40 * 24 * 3600 * 1000)), false);
+});
+
+test("AI step: a budget already spent asks nothing, and a repository waits whole", async () => {
+  const e = env({ ANTHROPIC_API_KEY: "sk-test" });
+  const id = await addressId("https://github.com/o/r");
+  await store.addAddress(e.DB, { id, url: "https://github.com/o/r", kind: "git" });
+  await store.setSetting(e.DB, "ai_budget_tokens", 100);
+  await store.addAiUsed(e.DB, 100);
+  const R = "https://api.github.com/repos/o/r";
+  const f = fakeFetch({
+    [R]: { body: { default_branch: "main" } }, [`${R}/commits/main`]: { body: "c1" },
+    [`${R}/git/trees/c1?recursive=1`]: { body: { tree: ["README.md", "src/a.js"].map((path) => ({ path, type: "blob" })) } },
+    "https://raw.githubusercontent.com/o/r/c1/README.md": { body: "# R" },
+  });
+  const scan = await runScan(e, { id, reason: "admin" }, { fetchImpl: f });
+  assert.equal(scan.ai, false, "the scan goes on, but sends no AI message");
+  assert.equal(e.SCANS.sent.some((m) => m.body.reason === "ai"), false);
+  assert.equal((await store.address(e.DB, id)).status, "done");
+  assert.equal((await store.address(e.DB, id)).needs_ai, 1);
+  const asker = costly({ repo: { summary: "R.", components: [], externals: [], relationships: [] } }, 50);
+  const r = await runScan(e, { id, reason: "ai" }, { asker });
+  assert.equal(r.skipped, "AI budget spent");
+  assert.equal(asker.asked.length, 0, "nothing was asked");
+  assert.equal((await store.address(e.DB, id)).needs_ai, 1);
+  // Raising the budget lets the step run, and it is counted.
+  await store.setSetting(e.DB, "ai_budget_tokens", 1000);
+  const again = await runScan(e, { id, reason: "ai" }, { asker });
+  assert.equal(again.asked, 1);
+  assert.equal(await store.aiUsed(e.DB), 150);
+  assert.equal((await store.address(e.DB, id)).needs_ai, 0);
+});

@@ -201,10 +201,10 @@
           "symbol": "isAdmin"
         }
       ],
-      "behavior": "The page lists the addresses with their state; an admin adds one (it is scanned at once), changes its label, interval or staleness limit, rescans, stops or allows it, or removes it with everything collected, and sets the crawler's defaults. When its API answers 401, it sends the admin to sign in again.",
+      "behavior": "The page lists the addresses with their state; an admin adds one (it is scanned at once), changes its label, interval or staleness limit, rescans, stops or allows it, or removes it with everything collected, and sets the crawler's defaults, among them the month's budget of AI tokens, beside which it shows what the AI step has used this month. When its API answers 401, it sends the admin to sign in again.",
       "outcome": "The admins steer the crawler without a deploy.",
       "constraints": [
-        "Only for icelander.net's role explorer:admin ([admin-door](worker#decisions/admin-door)); nobody holds it until the login service defines it ([blocker](worker#blockers/explorer-admin-role)).",
+        "Only for icelander.net's role explorer:admin, or an admin of the tenant ADMIN_TENANT names ([admin-door](worker#decisions/admin-door), [admin-tenant-key](worker#decisions/admin-tenant-key)); nobody gets in until one of the two is set up ([blocker](worker#blockers/explorer-admin-role)).",
         "Changes only from the page's own origin; the page can't be framed.",
         "Numbers are whole and within bounds; intervals are at least 15 minutes."
       ],

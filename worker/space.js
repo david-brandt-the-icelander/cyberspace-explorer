@@ -9,6 +9,7 @@ const SETTINGS = {
   default_max_stale_minutes: { min: 1, max: 5256000 },
   pages_per_scan: { min: 1, max: 500 },
   ai_enabled: { min: 0, max: 1 },
+  ai_budget_tokens: { min: 0, max: 1_000_000_000_000 },
 };
 const NOT_SET_UP = "The crawler is not set up on this server yet.";
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
@@ -17,12 +18,15 @@ const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(b
 const ready = (env) => !!(env.DB && env.SPACE && env.SCANS);
 
 /**
- * Who may use /admin: a user signed in to icelander.net who holds the login service's role explorer:admin. The owners
- * hold every role; anyone else is granted it on the login service's admin page. The GitHub OAuth App says nothing
- * about who the reader is (decision identity-sign-in), so a GitHub login never lets anyone in.
+ * Who may use /admin: a user signed in to icelander.net who holds the login service's role explorer:admin, or, when the
+ * Worker names its tenant (ADMIN_TENANT, the tenant id the owner keeps the explorer's admin in), is an admin or owner of
+ * that tenant (decision admin-door; blocker explorer-admin-role). The owners hold every role; anyone else is granted the
+ * role on the login service's admin page. The GitHub OAuth App says nothing about who the reader is (decision
+ * identity-sign-in), so a GitHub login never lets anyone in.
  */
 export const ADMIN_ROLE = "explorer:admin";
-export const isAdmin = (user) => !!user?.roles?.includes(ADMIN_ROLE);
+export const isAdmin = (user, env = {}) => !!user && (!!user.roles?.includes(ADMIN_ROLE)
+  || (!!env.ADMIN_TENANT && !!user.tenants?.some((t) => t?.id === env.ADMIN_TENANT && (t.role === "admin" || t.role === "owner"))));
 const shown = (user) => String(user.email || user.name || user.id).replace(/[<&]/g, "");
 
 /** A whole number within a setting's or field's bounds, or undefined for an absent value; throws on anything else. */
@@ -49,14 +53,14 @@ export async function spaceRoutes(request, env, { path, user, signedIn, signIn, 
   if (path === "/admin") {
     const who = await user();
     if (!who) return new Response(null, { status: 302, headers: { location: signIn("/admin"), "cache-control": "private, no-store" } });
-    if (!isAdmin(who)) return new Response(`<!doctype html><meta charset="utf-8"><title>Not allowed</title><p>${shown(who)} is signed in but is not allowed into the admin page.</p><p><a href="/">Back to the explorer</a></p>`, { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store" } });
+    if (!isAdmin(who, env)) return new Response(`<!doctype html><meta charset="utf-8"><title>Not allowed</title><p>${shown(who)} is signed in but is not allowed into the admin page.</p><p><a href="/">Back to the explorer</a></p>`, { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store" } });
     return new Response(pages.admin, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin" } });
   }
 
   if (path.startsWith("/api/admin/")) {
     const who = await user();
     if (!who) return json({ error: "Not signed in." }, 401);
-    if (!isAdmin(who)) return json({ error: "Not allowed." }, 403);
+    if (!isAdmin(who, env)) return json({ error: "Not allowed." }, 403);
     if (request.method !== "GET" && request.headers.get("origin") !== site) return json({ error: "Only from the admin page." }, 403);
     if (!ready(env)) return json({ error: NOT_SET_UP }, 503);
     try { return await admin(request, env, path.slice("/api/admin/".length), who); }
@@ -76,8 +80,9 @@ export async function spaceRoutes(request, env, { path, user, signedIn, signIn, 
 async function admin(request, env, rest, who) {
   const m = request.method, body = m === "GET" || m === "DELETE" ? {} : await request.json().catch(() => { throw new Error("Send JSON."); });
   if (rest === "state" && m === "GET") {
-    const [settings, addresses] = await Promise.all([store.settings(env.DB), store.addresses(env.DB)]);
-    return json({ user: { name: who.name ?? null, email: who.email ?? null }, settings, addresses });
+    const [settings, addresses, used] = await Promise.all([store.settings(env.DB), store.addresses(env.DB), store.aiUsed(env.DB)]);
+    // The AI step's month: what its readings used so far against the budget (0: none).
+    return json({ user: { name: who.name ?? null, email: who.email ?? null }, settings, addresses, ai: { month: store.monthOf(), used, budget: store.aiBudget(settings) } });
   }
   if (rest === "settings" && m === "PUT") {
     for (const [k, v] of Object.entries(body)) {

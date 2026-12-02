@@ -1049,7 +1049,7 @@
     {
       "id": "doc-comments",
       "name": "Doc comments beside the sources",
-      "description": "A source in a C#, F#, Visual Basic or C++ file shows the XML doc comment above the symbol it names, read from the repository or carried by a bundle.",
+      "description": "A source in a C#, F#, Visual Basic, C++, JavaScript, TypeScript, Rust or Python file shows the doc comment above (in Python, below) the symbol it names, read from the repository or carried by a bundle.",
       "sources": [
         {
           "path": "index.html",
@@ -1066,9 +1066,17 @@
         {
           "path": "index.html",
           "symbol": "bundledDoc"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docLang"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docCommentIn"
         }
       ],
-      "behavior": "Where a view or a record cites a source in a .cs, .csx, .fs, .fsx, .vb, .cpp, .cc, .cxx, .h or .hpp file with a symbol, the page reads the file when the source is shown and, under the source, gives the XML doc comment written above that symbol: its summary, and its returns, parameters, exceptions and remarks. In a bundled zspace the page reads no source: the comment lines were extracted when the bundle was made and are looked up by path and symbol in the zspace's doc-comments file, then shown the same way.",
+      "behavior": "Where a view or a record cites a source with a symbol in a .cs, .csx, .fs, .fsx, .vb, .cpp, .cc, .cxx, .h, .hpp, .js, .mjs, .cjs, .jsx, .ts, .tsx, .rs or .py file, the page reads the file when the source is shown and, under the source, gives the comment written for that symbol: the XML comment above it (C family, F#, Visual Basic), the /** */ block above it (JavaScript, TypeScript), the /// lines above it (Rust) or the docstring below its def or class (Python). The first paragraph is the summary; returns, parameters, throws (@throws, :raises:, # Errors and # Panics) and remarks follow. In a bundled zspace the page reads no source: the comment lines were extracted when the bundle was made and are looked up by path and symbol in the zspace's doc-comments file, then read as the file's extension says and shown the same way.",
       "outcome": "A reader sees what the code says of a symbol without opening it.",
       "constraints": [
         "Nothing is shown when the symbol has no doc comment, or the file cannot be read.",
@@ -1098,6 +1106,26 @@
         {
           "path": "index.html",
           "symbol": "bundledComment"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docLang"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docLinesOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "parseDocPlain"
+        },
+        {
+          "path": "index.html",
+          "symbol": "docCommentIn"
+        },
+        {
+          "path": "crates/zspace/src/bundle.rs",
+          "symbol": "doc_comment_in"
         }
       ],
       "evidenceStatus": "source-verified"
@@ -1122,9 +1150,13 @@
         {
           "path": "index.html",
           "symbol": "showBundleMenu"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundleRelated"
         }
       ],
-      "behavior": "?bundle=<address of bundle.json> fetches the manifest from wherever it is served, checks it, and opens the hub, the zspace the manifest names as its default or else its first, with no landing page. ?space=<id> starts at another zspace of it, and the part of the address after # is the place inside the zspace as ever. Each zspace is read from the bundle's own place through the bundle's host adapter, so it needs no token, no sign-in and no request to the repository it describes. The bar's repository name becomes a menu of the zspaces in the bundle, the current one marked and the hub named, with Open a repository…, which goes to the landing page, and a link to where the zspace comes from. A link to a source file is made from the zspace's source, and is plain text where it has none. ?url= and ?bundle= together are an error. Doc comments come from the bundle (doc-comments).",
+      "behavior": "?bundle=<address of bundle.json> fetches the manifest from wherever it is served, checks it, and opens the hub, the zspace the manifest names as its default or else its first, with no landing page. ?space=<id> starts at another zspace of it, and the part of the address after # is the place inside the zspace as ever. Each zspace is read from the bundle's own place through the bundle's host adapter, so it needs no token, no sign-in and no request to the repository it describes. The bar's repository name becomes a menu of the zspaces in the bundle, the current one marked, the hub named, and each zspace the current one names in its `related` marked with how it is related, with Open a repository…, which goes to the landing page, and a link to where the zspace comes from. A link to a source file is made from the zspace's source, and is plain text where it has none. ?url= and ?bundle= together are an error. Doc comments come from the bundle (doc-comments).",
       "outcome": "A reader given one link sees a whole collection of systems, starting at its hub, and moves between them by name.",
       "constraints": [
         "The bundle's host must allow the page's origin to read it (CORS); the page says so when the read fails, since a browser does not say why.",
@@ -1164,6 +1196,10 @@
         {
           "path": "index.html",
           "symbol": "bundleQuery"
+        },
+        {
+          "path": "index.html",
+          "symbol": "bundleRelated"
         }
       ],
       "evidenceStatus": "source-verified"

@@ -23,7 +23,9 @@
         "A repository's first scan copies its zspace, an unchanged head costs one request and a new head refetches only what changed; one without a zspace is summarised for the AI step.",
         "A cooperating site's entry document and files are copied, its source repository crawled and other related addresses left for the admin; an ordinary site is read through robots.txt, its sitemap and samples, and continued when the budget runs out.",
         "The schedule queues a due address once.",
-        "The AI step reads each section once, never sends noAi sections, skips a refused one, and writes documents that the reference checker accepts."
+        "The AI step reads each section once, never sends noAi sections, skips a refused one, and writes documents that the reference checker accepts.",
+        "Certificate Transparency's hostnames and Common Crawl's interior of a site that keeps the crawler out are read through the fetcher, kept for a week and a month, marked with their crawl in the views, and never asked of a site that welcomes the crawler (Common Crawl).",
+        "The AI step adds up each answer's tokens for the month, stops asking at the budget, keeps what waits and an older reading, and a scan over budget sends no AI message."
       ],
       "checks": [
         {
@@ -66,6 +68,18 @@
           "type": "automated",
           "path": "crawler/test/ai.test.js",
           "symbol": "AI step: the views it writes are documents of the zspace standard",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/sources.test.js",
+          "symbol": "web scan: a site that keeps the crawler out shows Common Crawl's interior, marked with its crawl, and its pages are not asked for",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "crawler/test/ai.test.js",
+          "symbol": "AI step: once the month's budget is spent nothing more is asked; what waits keeps its older reading and the address keeps needing the step",
           "command": "npm test"
         }
       ],

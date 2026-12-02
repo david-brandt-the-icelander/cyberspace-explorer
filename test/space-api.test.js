@@ -166,3 +166,53 @@ test("/crawler: the protocol as a page; markdown escapes everything first", asyn
   assert.doesNotMatch(hostile, /<a |javascript:alert/, "no link to a script");
   assert.match(markdown("[skills](../Meta/x.md)"), /href="https:\/\/github\.com\/david-brandt-the-icelander\/cyberspace-explorer\/blob\/main\/Meta\/x\.md"/);
 });
+
+test("admins: a member of the tenant the Worker names is an admin too, and only if it names one", () => {
+  const member = (role, id = "t-zazzcat") => ({ ...people.someone, tenants: [{ id, name: "Zazzcat", role }] });
+  const env = { ADMIN_TENANT: "t-zazzcat" };
+  assert.equal(isAdmin(member("admin"), env), true);
+  assert.equal(isAdmin(member("owner"), env), true);
+  assert.equal(isAdmin(member("member"), env), false);
+  assert.equal(isAdmin(member("guest"), env), false);
+  assert.equal(isAdmin(member("admin", "t-other"), env), false, "another tenant's admin is not one here");
+  assert.equal(isAdmin(member("admin"), {}), false, "no tenant named, no tenant admins");
+  assert.equal(isAdmin(member("admin")), false);
+  assert.equal(isAdmin({ ...people.someone, tenants: [{ id: "t-zazzcat", role: "admin" }] }, { ADMIN_TENANT: "" }), false);
+  assert.equal(isAdmin(people.owner, env), true, "the role still opens it");
+  assert.equal(isAdmin(null, env), false);
+});
+
+test("/admin: the tenant's admin gets in through the Worker's ADMIN_TENANT, and nobody new without it", async () => {
+  people.tenant = { ...person("tenant", []), tenants: [{ id: "t-zazzcat", name: "Zazzcat", role: "owner" }] };
+  try {
+    assert.equal((await call(fresh(), "/admin", { login: "tenant" })).status, 403);
+    assert.equal((await call(fresh({ ADMIN_TENANT: "t-zazzcat" }), "/admin", { login: "tenant" })).status, 200);
+    assert.equal((await call(fresh({ ADMIN_TENANT: "t-zazzcat" }), "/api/admin/state", { login: "tenant" })).status, 200);
+    assert.equal((await call(fresh({ ADMIN_TENANT: "t-zazzcat" }), "/admin", { login: "someone" })).status, 403);
+  } finally { delete people.tenant; }
+});
+
+test("admin API: the AI budget is a setting, and the state says what the month has used", async () => {
+  const env = fresh();
+  const put = (body) => call(env, "/api/admin/settings", { method: "PUT", body, login: "owner" });
+  assert.equal((await put({ ai_budget_tokens: 2_000_000 })).status, 200);
+  assert.equal((await put({ ai_budget_tokens: -1 })).status, 400);
+  assert.equal((await put({ ai_budget_tokens: 1.5 })).status, 400);
+  assert.equal((await put({ ai_budget_tokens: null })).status, 400);
+  assert.equal((await put({ ai_used_2026_12: 0 })).status, 400, "the use is the crawler's to count, not a setting to set");
+  assert.equal((await put({ ai_budget_tokens: 0 })).status, 200, "0 is no limit");
+  await put({ ai_budget_tokens: 5000 });
+  await store.addAiUsed(env.DB, 1250);
+  const st = await (await call(env, "/api/admin/state", { login: "owner" })).json();
+  assert.deepEqual(st.ai, { month: store.monthOf(), used: 1250, budget: 5000 });
+  assert.equal(st.settings.ai_budget_tokens, "5000");
+  assert.equal((await put({ ai_budget_tokens: 5000 })).status, 200);
+  assert.equal((await call(env, "/api/admin/settings", { method: "PUT", body: { ai_budget_tokens: 1 }, login: "someone" })).status, 403);
+});
+
+test("the admin page has the budget field and says the month's use", () => {
+  const page = readFileSync(new URL("../worker/admin.html", import.meta.url), "utf8");
+  assert.match(page, /name="ai_budget_tokens"/);
+  assert.match(page, /state\.ai/);
+  assert.match(page, /readings wait for the next month/);
+});

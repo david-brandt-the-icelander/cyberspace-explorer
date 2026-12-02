@@ -737,7 +737,7 @@
         {
           "atStep": "authorize",
           "condition": "The reader cancels at GitHub.",
-          "outcome": "The reader comes back to the page they left; from the landing page, it says GitHub sign-in was cancelled.",
+          "outcome": "The reader comes back to the page they left; the landing page, or the status line when a repository is shown, says GitHub sign-in was cancelled.",
           "sources": [
             {
               "path": "worker/app.js",
@@ -746,13 +746,17 @@
             {
               "path": "index.html",
               "symbol": "showSignIn"
+            },
+            {
+              "path": "index.html",
+              "symbol": "signInNotice"
             }
           ]
         },
         {
           "atStep": "authorize",
           "condition": "The sign-in can't be finished: the state doesn't match, it took more than 10 minutes, or GitHub gives no token.",
-          "outcome": "The landing page says GitHub sign-in didn't work, and offers it again.",
+          "outcome": "The landing page says GitHub sign-in didn't work, and offers it again (a return path that names a repository says it in the status line).",
           "sources": [
             {
               "path": "worker/app.js",
@@ -761,6 +765,10 @@
             {
               "path": "index.html",
               "symbol": "showSignIn"
+            },
+            {
+              "path": "index.html",
+              "symbol": "signInNotice"
             }
           ]
         },

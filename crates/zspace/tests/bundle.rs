@@ -1,7 +1,7 @@
 // The bundle manifest (docs/standard/companion-bundle.md): what makes one valid, and the doc comments a bundle carries.
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use zspace::bundle::{build, contained, doc_comment, validate_bundle, Spec};
+use zspace::bundle::{build, contained, doc_comment, doc_comment_in, validate_bundle, Spec};
 
 // The repository root this crate lives in.
 fn repo() -> PathBuf {
@@ -249,4 +249,25 @@ fn doc_comments_are_found_as_the_page_finds_them() {
     assert_eq!(doc_comment(src, "Placed"), None);
     assert_eq!(doc_comment(src, "Missing"), None);
     assert_eq!(doc_comment(src, "(((("), None);
+}
+
+#[test]
+fn doc_comments_of_javascript_rust_and_python_are_found_as_the_page_finds_them() {
+    let dir = repo().join("test/fixtures/doc-langs");
+    let expected: Value =
+        serde_json::from_str(&std::fs::read_to_string(dir.join("expected.json")).unwrap()).unwrap();
+    for case in expected.as_array().unwrap() {
+        let file = case["file"].as_str().unwrap();
+        let symbol = case["symbol"].as_str().unwrap();
+        let text = std::fs::read_to_string(dir.join(file)).unwrap();
+        assert_eq!(
+            doc_comment_in(file, &text, symbol).as_deref(),
+            case["lines"].as_str(),
+            "{file} {symbol}"
+        );
+    }
+    assert!(
+        zspace::bundle::has_doc_comments("a/b.rs") && zspace::bundle::has_doc_comments("a/B.PY")
+    );
+    assert!(!zspace::bundle::has_doc_comments("a/b.json"));
 }
