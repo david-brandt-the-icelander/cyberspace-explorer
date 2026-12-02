@@ -33,7 +33,7 @@
     },
     {
       "path": "worker/app.js",
-      "symbol": "identity"
+      "symbol": "identityFor"
     },
     {
       "path": "worker/markdown.js",
@@ -48,7 +48,7 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Everything served at cyberspace-explorer.com.",
+      "responsibility": "Everything served at zazzcat.com/apps/zspace and cyberspace-explorer.com.",
       "area": "worker"
     },
     {
@@ -60,13 +60,13 @@
     {
       "id": "routes",
       "name": "Routes",
-      "responsibility": "createHandler: hands /identity/auth/* to the icelander.net sign-in, asks it who the reader is when REQUIRE_SIGN_IN is on, serves the page at / and /index.html, sends /auth/* and /api/github/* to their handlers, everything else to the crawler routes, and answers 404 to what they don't take.",
+      "responsibility": "createHandler: finds the address a request was asked at (mountOf: origin and base path; 404 for a path of zazzcat.com outside /apps/zspace, 308 from the bare base to its slash), then, on the path after the base, hands /identity/auth/* to that base's icelander.net sign-in, asks it who the reader is when REQUIRE_SIGN_IN is on, serves the page at / and /index.html, sends /auth/* and /api/github/* to their handlers, everything else to the crawler routes, and answers 404 to what they don't take.",
       "area": "worker"
     },
     {
       "id": "identity",
       "name": "icelander.net sign-in",
-      "responsibility": "The vendored icelander-auth library (worker/vendor/icelander-auth, never edited here), as identity in app.js: the routes under /identity/auth, the explorer_identity cookie, and who a request comes from, with their roles.",
+      "responsibility": "The vendored icelander-auth library (worker/vendor/icelander-auth, never edited here), as identityFor(base) in app.js, one per base path: the routes under /identity/auth, the explorer_identity cookie, and who a request comes from, with their roles.",
       "area": "worker"
     },
     {
@@ -274,7 +274,7 @@
       "from": "routes",
       "to": "identity",
       "kind": "depends-on",
-      "description": "/identity/auth/*, and who the reader is when REQUIRE_SIGN_IN is on."
+      "description": "<base>/identity/auth/*, and who the reader is when REQUIRE_SIGN_IN is on."
     },
     {
       "from": "space",

@@ -1,7 +1,7 @@
 {
   "kind": "deployment",
   "title": "Where the crawler runs",
-  "description": "A Worker on Cloudflare with no public route, woken by a cron trigger and by its queue, sharing a D1 database and an R2 bucket with the explorer's Worker.",
+  "description": "A Worker on Cloudflare with no public route, woken by a cron trigger and by its queue, sharing a D1 database and an R2 bucket with zspace's Worker.",
   "sources": [
     {
       "path": "crawler/wrangler.jsonc",
@@ -33,7 +33,7 @@
       "id": "cloudflare",
       "name": "Cloudflare",
       "kind": "host",
-      "description": "Workers Paid: the crawler Worker, its cron trigger and queue, the database and the bucket, in the account the explorer uses."
+      "description": "Workers Paid: the crawler Worker, its cron trigger and queue, the database and the bucket, in the account zspace uses."
     },
     {
       "id": "crawler",
@@ -118,7 +118,7 @@
       "from": "cloudflare",
       "to": "explorer",
       "kind": "hosts",
-      "description": "Runs the explorer's Worker."
+      "description": "Runs zspace's Worker."
     },
     {
       "from": "cloudflare",

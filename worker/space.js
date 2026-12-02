@@ -1,4 +1,4 @@
-// The explorer's side of the crawler: /admin and its API for the owner, /api/space for the page, and /crawler for
+// zspace's side of the crawler: /admin and its API for the owner, /api/space for the page, and /crawler for
 // site owners. Shares the crawler's database, bucket and queue (crawler/README.md); no dependencies of its own.
 
 import { normalize, addressId } from "../crawler/src/address.js";
@@ -42,18 +42,19 @@ function whole(value, { min, max }, name) {
 const safeFile = (p) => !!p && !p.split("/").some((s) => s === "" || s === "." || s === "..") && /\.json$/.test(p);
 
 /**
- * Routes /admin, /api/admin/*, /api/space* and /crawler; returns null for any other path. `user()` is the user signed
- * in to icelander.net, or null; `signedIn` is false only when REQUIRE_SIGN_IN is on and the reader isn't signed in;
- * `signIn(path)` is the sign-in that comes back to `path`; `site` is the app's own origin; `pages` holds the admin page
- * and the protocol page as text.
+ * Routes /admin, /api/admin/*, /api/space* and /crawler; returns null for any other path. `path` is the route after the
+ * address's base path (`base`, "" at the root of a host, /apps/zspace on zazzcat.com); `user()` is the user signed in to
+ * icelander.net, or null; `signedIn` is false only when REQUIRE_SIGN_IN is on and the reader isn't signed in;
+ * `signIn(path)` is the sign-in that comes back to `path` under the base; `site` is the app's own origin; `pages` holds
+ * the admin page and the protocol page as text.
  */
-export async function spaceRoutes(request, env, { path, user, signedIn, signIn, site, pages }) {
+export async function spaceRoutes(request, env, { path, base = "", user, signedIn, signIn, site, pages }) {
   if (path === "/crawler") return new Response(pages.protocol ?? "Not found", { status: pages.protocol ? 200 : 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
 
   if (path === "/admin") {
     const who = await user();
     if (!who) return new Response(null, { status: 302, headers: { location: signIn("/admin"), "cache-control": "private, no-store" } });
-    if (!isAdmin(who, env)) return new Response(`<!doctype html><meta charset="utf-8"><title>Not allowed</title><p>${shown(who)} is signed in but is not allowed into the admin page.</p><p><a href="/">Back to the explorer</a></p>`, { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store" } });
+    if (!isAdmin(who, env)) return new Response(`<!doctype html><meta charset="utf-8"><title>Not allowed</title><p>${shown(who)} is signed in but is not allowed into the admin page.</p><p><a href="${base}/">Back to zspace</a></p>`, { status: 403, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store" } });
     return new Response(pages.admin, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "private, no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "same-origin" } });
   }
 

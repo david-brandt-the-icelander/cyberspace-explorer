@@ -6,7 +6,7 @@
       "id": "hosts",
       "title": "GitHub and GitLab only",
       "summary": "Other git hosts can't be read.",
-      "impact": "A repository on another host can't be opened; a self-hosted GitLab works only if it allows the page's origin. A website is shown only on cyberspace-explorer.com, and only if the crawler explores it.",
+      "impact": "A repository on another host can't be opened; a self-hosted GitLab works only if it allows the page's origin. A website is shown only where the Worker serves the page, and only if the crawler explores it.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

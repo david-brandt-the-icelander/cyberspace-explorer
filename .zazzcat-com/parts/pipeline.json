@@ -43,7 +43,7 @@
         "Neither wrangler.jsonc nor crawler/wrangler.jsonc still holds REPLACE-WITH-D1-DATABASE-ID; otherwise nothing is deployed",
         "wrangler deploy --config wrangler.jsonc, with wrangler 4.156.1",
         "npm ci --prefix crawler, then wrangler deploy --config crawler/wrangler.jsonc",
-        "The page at https://cyberspace-explorer.com/ answers and contains \"zspace-explorer\"",
+        "The page at https://cyberspace-explorer.com/ answers and contains \"zspace-explorer\" (an HTML comment keeps that name in the page for this check)",
         "https://cyberspace-explorer.com/auth/me answers",
         "https://cyberspace-explorer.com/crawler answers and contains \"cyberspace-crawler\"",
         "If any of the three fails, wrangler rollback of each Worker this run deployed"
@@ -51,7 +51,8 @@
       "blocks": "release to cyberspace-explorer.com: a red CI run, or a missing database id, stops the deploy",
       "notChecked": [
         "That sign-in works: /auth/me answers whether or not the secrets are set.",
-        "The crawler's database schema: crawler/schema.sql is applied by the owner, never from here, and a rollback does not undo it."
+        "The crawler's database schema: crawler/schema.sql is applied by the owner, never from here, and a rollback does not undo it.",
+        "The address zazzcat.com/apps/zspace: this container's smoke test reads cyberspace-explorer.com only; zizd's site deploy step (.zazzle/zizd/site/deploy) reads both."
       ],
       "secrets": [
         "The Cloudflare API token, the container's secret file cloudflare_api_token; only wrangler gets it"

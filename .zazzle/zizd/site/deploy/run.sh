@@ -1,8 +1,9 @@
-# Deploy the explorer's Worker from the build step's artifacts, as the legacy runner's deploy.sh does for it:
+# Deploy zspace's Worker from the build step's artifacts, as the legacy runner's deploy.sh does for it:
 #   1. refuse without CLOUDFLARE_API_TOKEN, without the artifacts, with the crawler's database placeholder still in
 #      wrangler.jsonc, or with a custom build command in it;
 #   2. wrangler deploy of the bundle as it is (--no-bundle);
-#   3. smoke: / says "zspace-explorer", /auth/me answers, /crawler says "cyberspace-crawler";
+#   3. smoke, at both addresses (decision zazzcat-home): https://zazzcat.com/apps/zspace/ and https://cyberspace-explorer.com/
+#      say "<title>zspace</title>" and their /auth/me answers, and /crawler says "cyberspace-crawler";
 #   4. if the smoke test fails, wrangler rollback, and the step fails.
 # A halt request (ZAZZLE_HALT_FILE) is honoured before the deploy, with exit 75. Once the Worker is deployed the smoke
 # test and its rollback always run: they decide whether what was just deployed may stay. No migrations: the crawler's
@@ -15,6 +16,7 @@ export HOME=/tmp npm_config_cache=/tmp/.npm CI=1 WRANGLER_SEND_METRICS=false
 art=${ZAZZLE_ARTIFACTS:-/zazzle/input/artifacts}/build
 dry=${DEPLOY_DRY_RUN:-}
 site=https://cyberspace-explorer.com
+home=https://zazzcat.com/apps/zspace
 halted() { if [ -n "${ZAZZLE_HALT_FILE:-}" ] && [ -f "$ZAZZLE_HALT_FILE" ]; then echo "halting before $1: $(cat "$ZAZZLE_HALT_FILE")"; exit 75; fi; }
 if [ -z "$dry" ] && [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then echo "refusing: CLOUDFLARE_API_TOKEN is needed" >&2; exit 1; fi
 for f in worker/index.js wrangler.jsonc; do
@@ -35,7 +37,8 @@ page_says() { # page_says URL TEXT: it answers 200 (after redirects) and contain
 answers() { curl -fsS -o /dev/null --retry 5 --retry-delay 3 --retry-all-errors -m 20 "$1" && echo "smoke ok: $1" || { echo "smoke test failed: $1"; return 1; }; }
 smoke() {
   sleep "${SMOKE_DELAY:-5}"
-  page_says "$site/" "zspace-explorer" && answers "$site/auth/me" && page_says "$site/crawler" "cyberspace-crawler"
+  page_says "$home/" "<title>zspace</title>" && answers "$home/auth/me" \
+    && page_says "$site/" "<title>zspace</title>" && answers "$site/auth/me" && page_says "$site/crawler" "cyberspace-crawler"
 }
 
 halted "the deploy"

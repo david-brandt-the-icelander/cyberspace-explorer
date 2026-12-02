@@ -1,7 +1,7 @@
 {
   "kind": "deployment",
   "title": "Where the page runs",
-  "description": "A page served by a Worker at cyberspace-explorer.com that runs in the reader's browser and reads public repositories straight from their hosts; for a reader signed in with GitHub, it reads GitHub through the Worker, which holds their token. A second Worker, the crawler, explores websites and repositories into a database and bucket the first serves from. The VS Code extension runs the same page in a webview (vscode#deployment).",
+  "description": "A page served by a Worker at zazzcat.com/apps/zspace (and its old address, cyberspace-explorer.com) that runs in the reader's browser and reads public repositories straight from their hosts; for a reader signed in with GitHub, it reads GitHub through the Worker, which holds their token. A second Worker, the crawler, explores websites and repositories into a database and bucket the first serves from. Edits to work go to zeerah's service, beside it on zazzcat.com. The VS Code extension runs the same page in a webview (vscode#deployment).",
   "sources": [
     {
       "path": "index.html",
@@ -50,7 +50,7 @@
     },
     {
       "id": "page",
-      "name": "zspace-explorer",
+      "name": "zspace",
       "kind": "process",
       "description": "The page and its script, running in the browser tab."
     },
@@ -62,10 +62,16 @@
       "condition": "the reader saves a token, chooses a theme or visits Cyberspace"
     },
     {
+      "id": "zazzcat",
+      "name": "zazzcat.com/apps/zspace",
+      "kind": "host",
+      "description": "Cloudflare's network, answering for the route zazzcat.com/apps/zspace* on the zazzcat.com zone, which the other z* apps share under their own paths: zspace's address (PUBLIC_URL)."
+    },
+    {
       "id": "site",
       "name": "cyberspace-explorer.com",
       "kind": "host",
-      "description": "Cloudflare's network, answering for cyberspace-explorer.com as a Workers custom domain."
+      "description": "Cloudflare's network, answering for cyberspace-explorer.com as a Workers custom domain: the old address, served the same until it redirects."
     },
     {
       "id": "worker",
@@ -77,7 +83,7 @@
       "id": "cookies",
       "name": "Sealed cookies",
       "kind": "database",
-      "description": "explorer_oauth during a sign-in and explorer_session after it, kept by the browser, HttpOnly, sealed by the Worker; the page cannot read them.",
+      "description": "explorer_oauth during a sign-in and explorer_session after it, kept by the browser per address (Path=/apps/zspace on zazzcat.com), HttpOnly, sealed by the Worker; the page cannot read them.",
       "condition": "the reader signs in with GitHub"
     },
     {
@@ -140,6 +146,13 @@
       "kind": "external-service",
       "description": "The accounts Worker at icelander.net/accounts, reached through the service binding ACCOUNTS: who a reader is, and their roles.",
       "condition": "REQUIRE_SIGN_IN is \"true\", or someone opens /admin"
+    },
+    {
+      "id": "zeerah",
+      "name": "zeerah's service",
+      "kind": "external-service",
+      "description": "https://zazzcat.com/apps/zeerah, the same origin on zazzcat.com: prepares and commits signed changes to work; the default service there.",
+      "condition": "the reader edits work"
     }
   ],
   "artifacts": [
@@ -148,7 +161,7 @@
       "name": "index.html",
       "source": "index.html",
       "deployedTo": "worker",
-      "description": "The whole page: markup, styles, script and icons. Bundled into the Worker as text and served at /."
+      "description": "The whole page: markup, styles, script and icons. Bundled into the Worker as text and served at <base>/ of each address."
     },
     {
       "id": "worker-script",
@@ -217,7 +230,7 @@
       "from": "browser",
       "to": "cookies",
       "kind": "hosts",
-      "description": "Keeps the Worker's cookies for cyberspace-explorer.com."
+      "description": "Keeps the Worker's cookies for each address, scoped to its base path."
     },
     {
       "from": "page",
@@ -265,7 +278,7 @@
       "from": "site",
       "to": "crawler",
       "kind": "hosts",
-      "description": "Runs the crawler beside the explorer's Worker."
+      "description": "Runs the crawler beside zspace's Worker."
     },
     {
       "from": "worker",
@@ -284,6 +297,24 @@
       "to": "accounts",
       "kind": "connects-to",
       "description": "Signs the reader in to icelander.net when the Worker requires it (REQUIRE_SIGN_IN)."
+    },
+    {
+      "from": "browser",
+      "to": "zazzcat",
+      "kind": "connects-to",
+      "description": "Loads the page over HTTPS at https://zazzcat.com/apps/zspace/."
+    },
+    {
+      "from": "zazzcat",
+      "to": "worker",
+      "kind": "hosts",
+      "description": "Runs the Worker for every request under zazzcat.com/apps/zspace."
+    },
+    {
+      "from": "page",
+      "to": "zeerah",
+      "kind": "connects-to",
+      "description": "Prepares and commits signed edits, with the reader's access token as a bearer; GET /v1/oauth and /v1/me."
     }
   ]
 }

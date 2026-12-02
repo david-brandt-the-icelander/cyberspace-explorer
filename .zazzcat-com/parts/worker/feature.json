@@ -103,7 +103,7 @@
     {
       "id": "reader-identity",
       "name": "Sign in through icelander.net",
-      "description": "When the owner turns it on, the explorer is only for readers signed in to icelander.net, with Google or GitHub there.",
+      "description": "When the owner turns it on, zspace is only for readers signed in to icelander.net, with Google or GitHub there.",
       "sources": [
         {
           "path": "worker/app.js",
@@ -111,14 +111,14 @@
         },
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "wrangler.jsonc",
           "symbol": "REQUIRE_SIGN_IN"
         }
       ],
-      "behavior": "With REQUIRE_SIGN_IN \"true\", a visitor without an explorer_identity session the login service accepts is sent to /identity/auth/sign-in, on to icelander.net/accounts and back to the address they asked for; the page, /auth/github/start, /auth/github/callback, /api/github/* and /api/space* need that sign-in. /auth/me, /auth/sign-out and /crawler never do, and /admin always does.",
+      "behavior": "With REQUIRE_SIGN_IN \"true\", a visitor without an explorer_identity session the login service accepts is sent to <base>/identity/auth/sign-in, on to icelander.net/accounts and back to the address they asked for; the page, /auth/github/start, /auth/github/callback, /api/github/* and /api/space* need that sign-in. /auth/me, /auth/sign-out and /crawler never do, and /admin always does.",
       "outcome": "Who the reader is comes from the login service shared by the owner's apps, apart from the GitHub connection, which only reads repositories.",
       "constraints": [
         "Off as deployed: REQUIRE_SIGN_IN is \"false\" until icelander.net's accounts Worker is deployed with the app explorer ([blocker](worker#blockers/require-sign-in-off)).",

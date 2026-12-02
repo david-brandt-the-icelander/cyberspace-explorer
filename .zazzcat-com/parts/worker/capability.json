@@ -93,14 +93,14 @@
       "sources": [
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "worker/vendor/icelander-auth/index.js",
           "symbol": "createAuth"
         }
       ],
-      "responsibility": "Runs the vendored icelander-auth library at /identity/auth: sends the reader to icelander.net to sign in, checks and redeems the token it returns, keeps the explorer_identity cookie, and asks the login service on each request who it belongs to and which roles they hold. With REQUIRE_SIGN_IN on it gates the page, the GitHub routes and /api/space; it always gates /admin.",
+      "responsibility": "Runs the vendored icelander-auth library at <base>/identity/auth, one instance per address with its cookie scoped to the base: sends the reader to icelander.net to sign in, checks and redeems the token it returns, keeps the explorer_identity cookie, and asks the login service on each request who it belongs to and which roles they hold. With REQUIRE_SIGN_IN on it gates the page, the GitHub routes and /api/space; it always gates /admin.",
       "operations": [
         {
           "path": "worker/vendor/icelander-auth/index.js",

@@ -99,7 +99,7 @@
     {
       "id": "bundle",
       "name": "Make a bundle of zspaces",
-      "description": "Collects zspaces into one folder with a manifest, bundle.json, for the zspace-explorer to open with ?bundle=, then checks it.",
+      "description": "Collects zspaces into one folder with a manifest, bundle.json, for zspace to open with ?bundle=, then checks it.",
       "sources": [
         {
           "path": "crates/cyberspace-generator/src/main.rs",

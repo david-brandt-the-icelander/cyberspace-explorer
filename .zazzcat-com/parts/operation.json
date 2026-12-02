@@ -72,7 +72,7 @@
         "symbol": "address"
       },
       "action": "query",
-      "transport": "?url=<address> in the page's address, or the landing page's form, which sets it. The address is a repository, /tree/<ref>[/<folder>], /blob/<ref>/<path>/zspace.json, or, on cyberspace-explorer.com, a website the crawler explores",
+      "transport": "?url=<address> in the page's address, or the landing page's form, which sets it. The address is a repository, /tree/<ref>[/<folder>], /blob/<ref>/<path>/zspace.json, or, where the Worker serves the page, a website the crawler explores",
       "authorization": "None: anyone can open the page. What a repository shows is up to its host, and to the reader's token or GitHub sign-in.",
       "result": "The tree of areas, and the area named after # or the shallowest one.",
       "failures": [
@@ -591,6 +591,10 @@
         {
           "path": "index.html",
           "symbol": "workSettings"
+        },
+        {
+          "path": "index.html",
+          "symbol": "defaultZeerahService"
         }
       ],
       "entrypoint": {
@@ -600,7 +604,7 @@
       "action": "command",
       "transport": "?zeerah=<https address>, confirmed with Use it for editing on the status line; or the Editing box under the Board",
       "authorization": "None: it is kept in this browser (localStorage) and used only for edits the reader signs.",
-      "result": "Edit and New item appear on work and on view records of a zspace read from GitHub, and Sign in to edit when the service gives its sign-in settings.",
+      "result": "Edit and New item appear on work and on view records of a zspace read from GitHub, and Sign in to edit when the service gives its sign-in settings. On zazzcat.com, with none set, zazzcat.com's own service, https://zazzcat.com/apps/zeerah, is used (same origin, so no CORS).",
       "failures": [
         "The address is not https (or http on this machine): the status line says so and nothing is kept."
       ],
@@ -680,7 +684,7 @@
         "symbol": "sendWorkEdit"
       },
       "action": "command",
-      "transport": "Edit on an item or task, or New item on a view record; then POST {service}/v1/repos/{owner}/{repo}/prepare { op, args } (op state, assign, release, rank, comment or add), navigator.credentials.get with the challenge and userVerification required, and POST …/commit { parent, changes, summary, signer, signature }, each with Authorization: Bearer <access token> and no cookie",
+      "transport": "Edit on an item or task, or New item on a view record; then POST {service}/v1/repos/{owner}/{repo}/prepare { op, args } (op state, assign, release, rank, comment or add), navigator.credentials.get with the challenge, userVerification required, rpId zazzcat.com on zazzcat.com (else prepare's) and prepare's allowCredentials, and POST …/commit { parent, changes, summary, signer, signature }, each with Authorization: Bearer <access token> and no cookie",
       "authorization": "The zeerah service: the reader is signed in to it (an access token from zeedentity for its resource, with work:write), is a contributor of the repository, and signs with a passkey it knows.",
       "result": "A signed work commit on the default branch; the page reads the zspace again at it.",
       "failures": [
@@ -691,6 +695,39 @@
         "No passkey is given: nothing is changed.",
         "The branch moved (409): it is prepared and signed once more, then the panel reports a second conflict.",
         "The page is a plain file or a VS Code webview: the panel says editing needs https."
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "register-passkey",
+      "name": "Register a passkey for signing",
+      "description": "Makes a signing passkey for the signed-in person and shows their contributors.json entry.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "registerPasskey"
+        },
+        {
+          "path": "index.html",
+          "symbol": "passkeyRegistration"
+        },
+        {
+          "path": "index.html",
+          "symbol": "contributorEntry"
+        }
+      ],
+      "entrypoint": {
+        "path": "index.html",
+        "symbol": "registerPasskey"
+      },
+      "action": "command",
+      "transport": "Register a passkey for signing in the Editing box; navigator.credentials.create with rp { id: zazzcat.com, name: zazzcat } on zazzcat.com (else the page's host), user.id the zeerah user id, pubKeyCredParams ES256, userVerification required, residentKey preferred",
+      "authorization": "The person is signed in to the zeerah service (its GET /v1/me names them) and confirms the passkey with user verification in the browser.",
+      "result": "The entry { id, kind: person, roles: [], keys: [{ alg: webauthn-es256, public_key (SEC1 point, base64url), rp_id, origins, credential_id }] }, shown with Copy, to add to .zazzle/zizd/contributors.json by a pull request.",
+      "failures": [
+        "No passkey is made (cancelled or refused): the box says so and nothing else happens.",
+        "The key is not ES256, presence or user verification is not confirmed, the passkey is for another site, or its id is not the attested one: the box says why and shows no entry.",
+        "The browser can't make passkeys: the box says so."
       ],
       "evidenceStatus": "source-verified"
     }

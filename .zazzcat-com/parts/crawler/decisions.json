@@ -5,13 +5,13 @@
     {
       "id": "own-worker",
       "title": "A second Worker in this repository",
-      "summary": "The crawler is its own Worker, in crawler/, deployed beside the explorer's.",
+      "summary": "The crawler is its own Worker, in crawler/, deployed beside zspace's.",
       "status": "accepted",
-      "context": "The owner split the visualization into two components, the crawler and the explorer. The explorer's Worker has no dependencies by decision (worker no-dependencies); the crawler's AI step needs Anthropic's SDK.",
+      "context": "The owner split the visualization into two components, the crawler and zspace. zspace's Worker has no dependencies by decision (worker no-dependencies); the crawler's AI step needs Anthropic's SDK.",
       "options": [
         {
           "title": "A second Worker in this repository",
-          "consequences": "Shares the database, bucket, tests and pipeline with the explorer; may have dependencies of its own."
+          "consequences": "Shares the database, bucket, tests and pipeline with zspace; may have dependencies of its own."
         },
         {
           "title": "A repository of its own",
@@ -322,7 +322,7 @@
       "title": "The model classifies; code writes the views",
       "summary": "Claude answers small, schema-bound questions (a section's facets, a repository's parts); views.js builds the diagrams and area documents.",
       "status": "accepted",
-      "context": "Documents must follow the zspace standard's schema, or the explorer can't read them. A model asked for whole documents can leave out a required field or invent a folder.",
+      "context": "Documents must follow the zspace standard's schema, or zspace can't read them. A model asked for whole documents can leave out a required field or invent a folder.",
       "options": [
         {
           "title": "Classify, then build in code",
@@ -388,9 +388,9 @@
     {
       "id": "section-readings-use",
       "title": "Should Cyberspace shape section buildings from the crawler's readings?",
-      "summary": "The crawler writes x-zazzcat.com-* readings on each section's area document, and crawler/README.md says the explorer shapes each section's building with them, but index.html reads none of them.",
+      "summary": "The crawler writes x-zazzcat.com-* readings on each section's area document, and crawler/README.md says zspace shapes each section's building with them, but index.html reads none of them.",
       "status": "open",
-      "context": "`crawler/src/views.js` writes the facets into `<slug>/area.json` for each website section the AI step reads ([contract](crawler#contracts/section-reading)). No code in `index.html` reads an `x-zazzcat.com-` field, so the facets are written and never shown, while crawler/README.md says the explorer uses them.",
+      "context": "`crawler/src/views.js` writes the facets into `<slug>/area.json` for each website section the AI step reads ([contract](crawler#contracts/section-reading)). No code in `index.html` reads an `x-zazzcat.com-` field, so the facets are written and never shown, while crawler/README.md says zspace uses them.",
       "options": [
         {
           "title": "Use them",

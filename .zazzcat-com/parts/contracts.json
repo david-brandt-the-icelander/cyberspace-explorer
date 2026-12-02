@@ -12,8 +12,8 @@
         "Readers' bookmarks"
       ],
       "guarantees": [
-        "The page is served at https://cyberspace-explorer.com/.",
-        "?url=<address> opens a repository: https://github.com/<owner>/<repository>, a GitLab project, either followed by /tree/<ref> and a folder. The folder is the place whose zspace is shown: its entry document is that folder's .zazzcat-com/zspace.json, or the address names the entry document itself. On cyberspace-explorer.com, ?url= also takes a website the crawler explores, such as ?url=festi.is.",
+        "The page is served at https://zazzcat.com/apps/zspace/ and, until that address is the only one, at https://cyberspace-explorer.com/; every address below works at both, with its query after the page's own path.",
+        "?url=<address> opens a repository: https://github.com/<owner>/<repository>, a GitLab project, either followed by /tree/<ref> and a folder. The folder is the place whose zspace is shown: its entry document is that folder's .zazzcat-com/zspace.json, or the address names the entry document itself. Where the Worker serves the page, ?url= also takes a website the crawler explores, such as ?url=festi.is.",
         "#<folder> opens a folder; the repository root is the empty folder.",
         "#<folder>|<kind>:<part ID or name> opens a part in that kind's drawing.",
         "#<folder>|view:<file name> scrolls to a view.",
@@ -189,7 +189,7 @@
       "summary": "bundle.json: the zspaces served together, which is the hub, and the files of each; companion-bundle.md is the contract.",
       "contractType": "file format",
       "consumers": [
-        "The zspace-explorer, which opens a bundle with ?bundle=",
+        "zspace, which opens a bundle with ?bundle=",
         "Anything that makes bundles: cyberspace-generator bundle, or a tool of its own",
         "cyberspace-generator validate, which checks a manifest and every zspace in it"
       ],

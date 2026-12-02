@@ -130,7 +130,7 @@
     {
       "id": "crawled-sites",
       "name": "Websites the crawler explores",
-      "description": "On cyberspace-explorer.com, a website's address opens the views the crawler made of it.",
+      "description": "Where the Worker serves the page, a website's address opens the views the crawler made of it.",
       "sources": [
         {
           "path": "index.html",
@@ -148,7 +148,7 @@
       "behavior": "An address with no repository path that is not on github.com or gitlab.com, such as festi.is, is a website. The page asks the Worker's /api/space what the crawler has for it, shows its label in the bar and the date of its last scan where a ref would be, and reads the zspace the crawler wrote through /api/space/<id>/files. Opening it tells the Worker a reader approached; when its data is older than allowed, the Worker queues a rescan and the status line says what is shown is from the earlier scan and that the crawler is reading it again.",
       "outcome": "A reader sees how a website is put together, in the same views as a repository.",
       "constraints": [
-        "Only where the Worker serves the page: elsewhere the address is refused with A website can only be explored on cyberspace-explorer.com.",
+        "Only where the Worker serves the page: elsewhere the address is refused with A website can only be explored where zspace is served (zazzcat.com/apps/zspace).",
         "Only addresses the crawler explores; any other is not one of the addresses this server explores.",
         "No tokens and no Tokens button: what is shown is what the crawler collected."
       ],
@@ -291,7 +291,7 @@
         }
       ],
       "behavior": "The landing page asks the Worker whether it signs readers in. If it does, Sign in with GitHub (optional) goes to GitHub through the Worker, asking for private repositories only when include my private repositories is ticked; signed in, GitHub is read through the Worker. Without the Worker, signing in means pasting a GitHub personal access token, kept like any other token for the whole of github.com. Either way, the reader's repositories then fill a drop-down on the address box, which doubles as its filter: typing part of a name, or pasting a GitHub address, narrows it to that owner or repository. When GitHub refuses a repository on the Worker, the status line offers Sign in with GitHub, or Include private repositories to a reader already signed in.",
-      "outcome": "A reader opens their own repositories, private ones included, without copying addresses, and on cyberspace-explorer.com without making a token.",
+      "outcome": "A reader opens their own repositories, private ones included, without copying addresses, and, where the Worker serves the page, without making a token.",
       "constraints": [
         "Optional: an address can always be pasted, and public repositories need no sign-in.",
         "GitHub only.",
@@ -1382,7 +1382,7 @@
           "symbol": "sendWorkEdit"
         }
       ],
-      "behavior": "With a zeerah service configured and a zspace read from GitHub, items and tasks have Edit and view records New item. Sign in to edit (in the panel and the Editing box) signs the reader in to the service with zeedentity's identity app: the settings come from GET {service}/v1/oauth; the page keeps a new PKCE verifier and state in this tab's sessionStorage and goes to the authorization endpoint (code, S256, the resource, scope work:read work:write, its own origin and path as redirect_uri); back on the page it checks the state and issuer, restores the address the reader was at without code and state, and exchanges the code for an access token and a refresh token, kept in memory and this tab's sessionStorage only; it refreshes the access token before it ends and revokes the refresh token on Sign out. The signer is the user GET {service}/v1/me names. A task's state, its assignee (to me, to a team, or unassign), its rank, a comment on an item or task, and a new item anchored to the record (title, type, summary, area) are sent to the service with the access token as a bearer: prepare answers the change and the challenge to sign; the page checks that the signed text is for this signer and names work documents only, and that the challenge is its SHA-256; the reader's passkey signs it; commit sends it. When the branch moved meanwhile (409) the change is prepared and signed once more. The zspace is then read again at the new commit.",
+      "behavior": "With a zeerah service configured (on zazzcat.com, zazzcat.com's own, https://zazzcat.com/apps/zeerah, unless the reader gives another) and a zspace read from GitHub, items and tasks have Edit and view records New item. Sign in to edit (in the panel and the Editing box) signs the reader in to the service with zeedentity's identity app: the settings come from GET {service}/v1/oauth; the page keeps a new PKCE verifier and state in this tab's sessionStorage and goes to the authorization endpoint (code, S256, the resource, scope work:read work:write, its own origin and path as redirect_uri); back on the page it checks the state and issuer, restores the address the reader was at without code and state, and exchanges the code for an access token and a refresh token, kept in memory and this tab's sessionStorage only; it refreshes the access token before it ends and revokes the refresh token on Sign out. The signer is the user GET {service}/v1/me names. A task's state, its assignee (to me, to a team, or unassign), its rank, a comment on an item or task, and a new item anchored to the record (title, type, summary, area) are sent to the service with the access token as a bearer: prepare answers the change and the challenge to sign; the page checks that the signed text is for this signer and names work documents only, and that the challenge is its SHA-256; the reader's passkey signs it (rpId zazzcat.com on zazzcat.com, else the one prepare names, and the passkeys its allowCredentials names); commit sends it. When the branch moved meanwhile (409) the change is prepared and signed once more. The zspace is then read again at the new commit.",
       "outcome": "People can move work along where they read it, and every change is theirs, signed.",
       "constraints": [
         "Nothing else is editable.",
@@ -1524,6 +1524,79 @@
         {
           "path": "index.html",
           "symbol": "showWorkAuth"
+        },
+        {
+          "path": "index.html",
+          "symbol": "defaultZeerahService"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pagePasskeyRp"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "passkey-registration",
+      "name": "A passkey for signing",
+      "description": "Registers the passkey a person signs work with, and gives the contributors.json entry that lets it sign.",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "showPasskeyRegistration"
+        },
+        {
+          "path": "index.html",
+          "symbol": "registerPasskey"
+        }
+      ],
+      "behavior": "Signed in to the zeerah service, the Editing box under the Board offers Register a passkey for signing. The page asks navigator.credentials.create for a passkey for the site zazzcat.com (named zazzcat) when it is served on zazzcat.com, else for its own host with a note that zeerah accepts only zazzcat.com's: user.id is the user id GET {service}/v1/me names, ES256 (-7) only, user verification required, a discoverable passkey preferred, no attestation. It reads the attestation object (CBOR), takes the attested credential from its authenticator data, turns its COSE key into the uncompressed SEC1 point, checks the relying party's hash and that the credential id is the one the browser gave, and shows the person's entry for zizd's .zazzle/zizd/contributors.json, { id, kind: person, roles: [], keys: [{ alg: webauthn-es256, public_key, rp_id, origins, credential_id }] }, with a Copy button and where it goes: the contributors list of each repository zeerah serves for them, by a pull request, or the keys of their entry when they are listed already, beside their agents' Ed25519 keys.",
+      "outcome": "A person can make the one passkey that signs their work in every z* app, and knows exactly what to add for it to count.",
+      "constraints": [
+        "Nothing is sent anywhere: the page shows the entry, and the repository's owners merge it and give the roles.",
+        "Only for a user id the zeerah service signed in; not as a plain file or in VS Code, which have no https address.",
+        "Only ES256 keys, with presence and user verification confirmed."
+      ],
+      "implementation": [
+        {
+          "path": "index.html",
+          "symbol": "passkeyCreation"
+        },
+        {
+          "path": "index.html",
+          "symbol": "cborItem"
+        },
+        {
+          "path": "index.html",
+          "symbol": "attestedCredential"
+        },
+        {
+          "path": "index.html",
+          "symbol": "coseP256Point"
+        },
+        {
+          "path": "index.html",
+          "symbol": "passkeyRegistration"
+        },
+        {
+          "path": "index.html",
+          "symbol": "passkeyOrigins"
+        },
+        {
+          "path": "index.html",
+          "symbol": "contributorEntry"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pagePasskeyRp"
+        },
+        {
+          "path": "index.html",
+          "symbol": "showPasskeyRegistration"
+        },
+        {
+          "path": "index.html",
+          "symbol": "registerPasskey"
         }
       ],
       "evidenceStatus": "source-verified"

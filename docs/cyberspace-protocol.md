@@ -1,6 +1,6 @@
 # How a website tells the crawler what it is
 
-How a website tells the crawler what it is, so the zspace-explorer can show it from its own description instead of an inferred one. A website describes itself as a zspace, as the [zspace metadata standard](standard/zspace-metadata-standard.md) defines.
+How a website tells the crawler what it is, so zspace can show it from its own description instead of an inferred one. A website describes itself as a zspace, as the [zspace metadata standard](standard/zspace-metadata-standard.md) defines.
 
 ## The fixed address
 

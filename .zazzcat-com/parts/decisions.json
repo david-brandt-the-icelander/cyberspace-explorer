@@ -8,7 +8,7 @@
       "summary": "The page is a single file that runs in the reader's browser; the Worker serves it as it is.",
       "status": "accepted",
       "context": "The browser has to be easy to host, copy and trust with a private repository.",
-      "decision": "Markup, styles, script and icons are in index.html. It talks to the repository's host straight from the browser, and loads only dagre, the typefaces and, on first entry to Cyberspace, three.js from jsDelivr. The Worker at cyberspace-explorer.com imports the file as text and serves it unchanged; it adds GitHub sign-in, and nothing the page needs to work.",
+      "decision": "Markup, styles, script and icons are in index.html. It talks to the repository's host straight from the browser, and loads only dagre, the typefaces and, on first entry to Cyberspace, three.js from jsDelivr. The Worker (zazzcat.com/apps/zspace, cyberspace-explorer.com) imports the file as text and serves it unchanged; it adds GitHub sign-in, and nothing the page needs to work.",
       "rationale": "There is nothing to build, any static host can serve it, and a reader who doesn't sign in gives no server their repository or token.",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -781,7 +781,7 @@
       "title": "A light and dark switch for Flat; Cyberspace stays dark",
       "summary": "The bar has a System / Light / Dark switch, kept in the browser, which picks Flat's theme. Cyberspace is always dark whatever it says, and the switch is disabled while Cyberspace shows.",
       "status": "accepted",
-      "context": "Flat followed the system's colour scheme with no way to choose (limitation system-theme-only), and Cyberspace was always dark (decision space-gibson-look). On 2026-11-18 the owner asked for the explorer to fully support dark and light mode, and for a VS Code extension, which has to follow the editor's theme. Pull request #27 (merged 2026-11-18) built the switch for Flat and Cyberspace both: every --space-* token got a light value, glows were laid over a pale floor by day, and a MutationObserver on data-theme repainted Cyberspace in place. The same day the owner ruled that Cyberspace stays always dark, which amends the decision as #27 merged it: the switch is Flat's alone.",
+      "context": "Flat followed the system's colour scheme with no way to choose (limitation system-theme-only), and Cyberspace was always dark (decision space-gibson-look). On 2026-11-18 the owner asked for zspace to fully support dark and light mode, and for a VS Code extension, which has to follow the editor's theme. Pull request #27 (merged 2026-11-18) built the switch for Flat and Cyberspace both: every --space-* token got a light value, glows were laid over a pale floor by day, and a MutationObserver on data-theme repainted Cyberspace in place. The same day the owner ruled that Cyberspace stays always dark, which amends the decision as #27 merged it: the switch is Flat's alone.",
       "decision": "html[data-theme] is light or dark and picks Flat's token block: the light :root, or the dark block, which is written once under :root[data-theme=\"dark\"], :root.space. The bar's switch sets it: System follows prefers-color-scheme, live; Light and Dark are kept in localStorage under cyberspace-explorer:theme, read by a script in the head before the first paint. A host that marks html data-theme-host (the VS Code extension) owns the attribute, and the switch hides. Cyberspace is always dark, by the owner's ruling of 2026-11-18 (decision space-gibson-look): while it shows, html.space takes the dark block whatever html[data-theme] says, Cyberspace's own tokens have only their dark value, and nothing in Cyberspace listens to the theme. The switch stays in the bar while Cyberspace shows, its buttons disabled with the title \"Cyberspace is always dark: the theme is Flat's\", and leaving Cyberspace enables them again. A choice made in another tab, or a change of the system's setting, while Cyberspace shows still sets html[data-theme], and Flat shows it on return.",
       "rationale": "A reader chooses what suits their room and screen for Flat, and a host can match its own theme; Cyberspace stays the Gibson by night that the owner chose, one look to keep and to measure.",
       "decidedBy": "owner",
@@ -850,7 +850,7 @@
       "title": "A VS Code extension that hosts the page",
       "summary": "The extension in vscode/ shows index.html itself in a webview, reading the workspace folder's files through a local source, rather than a second implementation.",
       "status": "accepted",
-      "context": "The owner asked for a VS Code extension for the explorer on 2026-11-18. The page reads repositories from GitHub and GitLab; in the editor the views are on disk, often uncommitted.",
+      "context": "The owner asked for a VS Code extension for zspace on 2026-11-18. The page reads repositories from GitHub and GitLab; in the editor the views are on disk, often uncommitted.",
       "decision": "vscode/ holds a plain-JavaScript extension with no build. It reads index.html (copied into media/ when packaged), adds a content security policy and a nonce to every script, and puts a first script before the page's that hands it window.cyberspaceWorkspace (the paths of the folder's zspace files, `.zazzcat-com/**/*.json`, and a webview URL to fetch them under), the theme from VS Code's colour theme, and the address it was at. The page's local source lists and reads those, with no token and no ?url=. Paths in the page open files in the editor through a command link. The panel reloads when a file of the zspace changes and comes back after a restart.",
       "rationale": "One page to maintain: everything the website gains, the extension gains, and decision one-file holds.",
       "decidedBy": "owner",
@@ -965,13 +965,13 @@
     {
       "id": "identity-sign-in",
       "title": "Readers sign in through icelander.net; the GitHub OAuth App stays for repositories",
-      "summary": "The page and the GitHub routes need an icelander.net sign-in (REQUIRE_SIGN_IN); the explorer's own GitHub OAuth App is unchanged.",
+      "summary": "The page and the GitHub routes need an icelander.net sign-in (REQUIRE_SIGN_IN); zspace's own GitHub OAuth App is unchanged.",
       "status": "accepted",
       "decidedBy": "The owner",
       "decidedOn": "2026-11-21",
-      "context": "The owner decided that every app of his asks for the same sign-in and is unranked (icelander.net docs/identity-app-plan.md, D9), and that the explorer keeps its GitHub OAuth App for reading private repositories (D22), which the login service's GitHub sign-in cannot do (it asks for no repository access and hands out no token).",
+      "context": "The owner decided that every app of his asks for the same sign-in and is unranked (icelander.net docs/identity-app-plan.md, D9), and that zspace keeps its GitHub OAuth App for reading private repositories (D22), which the login service's GitHub sign-in cannot do (it asks for no repository access and hands out no token).",
       "decision": "A vendored icelander-auth (app explorer, cookie explorer_identity, routes /identity/auth) and the ACCOUNTS service binding. REQUIRE_SIGN_IN=\"true\" gates the page, /auth/github/start, /auth/github/callback and /api/github/*; /auth/me and the plain-file mode are untouched. The explorer_session cookie, the OAuth App, its callback and its secrets are not changed. Merged with the crawler's routes (PR #30, 2026-11-21): REQUIRE_SIGN_IN also gates the page's /api/space*, /crawler stays public for site owners, and /admin always needs this sign-in and the login service's role explorer:admin, whatever REQUIRE_SIGN_IN says (the worker's decision admin-door); a GitHub login no longer lets anyone into /admin.",
-      "rationale": "The explorer's identity and its permission to read GitHub are different things.",
+      "rationale": "zspace's identity and its permission to read GitHub are different things.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -1034,7 +1034,7 @@
     {
       "id": "standard-name",
       "title": "The format is zspace",
-      "summary": "The format and its tools are called zspace; the viewer is the zspace-explorer; Cyberspace is one rendering of it.",
+      "summary": "The format and its tools are called zspace; the viewer, once the zspace-explorer, is called zspace too since 2026-12-02 (decision zazzcat-home); Cyberspace is one rendering of it.",
       "status": "accepted",
       "context": "The format needed a name that is not also the name of a way of drawing it.",
       "options": [
@@ -1047,7 +1047,7 @@
           "consequences": "The same word would name the format and one way of drawing it."
         }
       ],
-      "decision": "The standard is the zspace metadata standard. A description of a system is a zspace, its entry document is `zspace.json`, its viewer is the zspace-explorer, and Cyberspace is a specific 3D rendering the zspace-explorer can do.",
+      "decision": "The standard is the zspace metadata standard. A description of a system is a zspace, its entry document is `zspace.json`, its viewer was the zspace-explorer (zspace since 2026-12-02, decision zazzcat-home), and Cyberspace is a specific 3D rendering the viewer can do.",
       "rationale": "Cyberspace is a way of drawing a system, not the thing drawn.",
       "decidedBy": "owner",
       "decidedOn": "2026-11-30",
@@ -1651,7 +1651,7 @@
           "consequences": "Nothing breaks at once, but two formats are carried for a while."
         }
       ],
-      "decision": "There is no migration period. `.dev` files are rebuilt in the standard at once, by the reference generator, and the zspace-explorer then reads the new format.",
+      "decision": "There is no migration period. `.dev` files are rebuilt in the standard at once, by the reference generator, and zspace then reads the new format.",
       "rationale": "One format sooner, and no second loader to carry.",
       "decidedBy": "owner",
       "decidedOn": "2026-11-30",
@@ -1764,7 +1764,7 @@
       "status": "accepted",
       "decidedBy": "The owner",
       "decidedOn": "2026-12-01",
-      "context": "The owner wanted the explorer launched with a URL parameter that points at a collection of zspaces and opens the hub of it, with the others a menu away. The standard already lets zspaces point at each other with related, but that holds no default, no order and no list of files, which a static host cannot give.",
+      "context": "The owner wanted zspace launched with a URL parameter that points at a collection of zspaces and opens the hub of it, with the others a menu away. The standard already lets zspaces point at each other with related, but that holds no default, no order and no list of files, which a static host cannot give.",
       "decision": "A new file, bundle.json, with a version, a default zspace (the hub) and, for each zspace, an id, an entry document and the list of its files. It is specified in docs/standard/companion-bundle.md with a JSON Schema, checked by cyberspace-generator validate, and made by cyberspace-generator bundle.",
       "rationale": "A manifest is the smallest thing that names a hub and lists what to fetch; it leaves the zspace standard as it is.",
       "evidenceStatus": "source-verified",
@@ -1834,7 +1834,7 @@
       "title": "Should a bundle link skip the icelander.net sign-in?",
       "summary": "With REQUIRE_SIGN_IN on, the Worker asks for the sign-in before it serves the page, bundle link or not.",
       "status": "open",
-      "context": "Reading a bundle needs no sign-in (bundle-reads-no-sources), but on cyberspace-explorer.com the page itself is gated by REQUIRE_SIGN_IN, which is off today. A reader following a bundle link would meet the sign-in first once it is on. The Worker keeps ?bundle= and ?space= through the sign-in (test/identity.test.js).",
+      "context": "Reading a bundle needs no sign-in (bundle-reads-no-sources), but where the Worker serves it the page itself is gated by REQUIRE_SIGN_IN, which is off today. A reader following a bundle link would meet the sign-in first once it is on. The Worker keeps ?bundle= and ?space= through the sign-in (test/identity.test.js).",
       "options": [
         {
           "title": "Keep the gate as it is",
@@ -1842,7 +1842,7 @@
         },
         {
           "title": "Serve the page without the sign-in when the address has ?bundle=",
-          "consequences": "Bundles open for anyone, but the page, and so the explorer, is open for a link that carries any bundle, and the gate then differs by query."
+          "consequences": "Bundles open for anyone, but the page, and so zspace, is open for a link that carries any bundle, and the gate then differs by query."
         }
       ],
       "waitingOn": "The owner",
@@ -1860,6 +1860,63 @@
         },
         {
           "path": "test/identity.test.js"
+        }
+      ]
+    },
+    {
+      "id": "zazzcat-home",
+      "title": "The viewer is zspace, at zazzcat.com/apps/zspace",
+      "summary": "The zspace-explorer is renamed zspace and moves to https://zazzcat.com/apps/zspace, beside the other z* apps, so a passkey registered for zazzcat.com works in it and in them; cyberspace-explorer.com keeps working during the move.",
+      "status": "accepted",
+      "decidedBy": "owner",
+      "decidedOn": "2026-12-02",
+      "context": "People sign their work with a passkey (zeerah's decision service-commit-author), and a passkey belongs to one site. zeerah's service is at zazzcat.com/apps/zeerah and zeehub at zazzcat.com/apps/zeehub; the explorer was at cyberspace-explorer.com, another site, so a passkey made in one could not sign in the other.",
+      "options": [
+        {
+          "title": "Move to zazzcat.com/apps/zspace, the z* convention",
+          "consequences": "One site, zazzcat.com, for every z* app and every passkey (rp_id zazzcat.com); the Worker is mounted under a path on a zone other Workers share, and every route and cookie has to work under that base."
+        },
+        {
+          "title": "Stay at cyberspace-explorer.com",
+          "consequences": "Passkeys made there are for cyberspace-explorer.com, which zeerah would have to accept beside zazzcat.com's, and people would need one per site."
+        }
+      ],
+      "decision": "The product is zspace wherever people read it (page title and header, README, the zspace's documents, the VS Code extension's labels, the admin page). It is served at https://zazzcat.com/apps/zspace (PUBLIC_URL), the Worker routed at zazzcat.com/apps/zspace* on the zazzcat.com zone, and every route is served under that base with cookies at Path=/apps/zspace. cyberspace-explorer.com is served the same, at its root (LEGACY_URLS), until the GitHub OAuth App and the sign-in callbacks have moved, then redirects (worker#backlog/redirect-old-domain). Passkeys for signing are registered at zazzcat.com (rp_id zazzcat.com, origin https://zazzcat.com) from the Editing box, and the page signs with rpId zazzcat.com there. Cyberspace, the 3D mode, keeps its name. Identifiers other systems depend on stay: the repository and Worker name cyberspace-explorer, the zeedentity app explorer and its role explorer:admin, the cookies explorer_session, explorer_oauth and explorer_identity, the browser storage keys cyberspace-explorer.*, the VS Code extension's id and command ids, and the crawler's user agent.",
+      "rationale": "A passkey works only on its own site, and every z* app lives at zazzcat.com/apps/<name>.",
+      "origin": {
+        "kind": "conversation",
+        "by": "owner",
+        "date": "2026-12-02",
+        "description": "The owner's decision, handed to the agent that made the move."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "wrangler.jsonc",
+          "symbol": "routes"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "mountOf"
+        },
+        {
+          "path": "index.html",
+          "symbol": "pagePasskeyRp"
+        },
+        {
+          "path": "test/base-path.test.js"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "worker#operation/serve-page",
+          "description": "Every route under the base path."
+        },
+        {
+          "relation": "affects",
+          "ref": ".#feature/passkey-registration",
+          "description": "Passkeys for zazzcat.com."
         }
       ]
     }

@@ -1,7 +1,7 @@
 {
   "kind": "component",
-  "title": "zspace-explorer",
-  "description": "The parts of the page, which is one HTML file: what the reader sees, how a zspace is read, how views are drawn and written, and the services it reaches from the reader's browser; the Worker in worker/ that serves it and signs readers in with GitHub; the crawler in crawler/, a second Worker that collects what the explorer shows of websites; the VS Code extension in vscode/ that hosts the page; and cyberspace-generator in crates/, which checks a zspace.",
+  "title": "zspace",
+  "description": "The parts of the page, which is one HTML file: what the reader sees, how a zspace is read, how views are drawn and written, and the services it reaches from the reader's browser; the Worker in worker/ that serves it and signs readers in with GitHub; the crawler in crawler/, a second Worker that collects what zspace shows of websites; the VS Code extension in vscode/ that hosts the page; and cyberspace-generator in crates/, which checks a zspace.",
   "sources": [
     {
       "path": "index.html",
@@ -632,7 +632,7 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Serves the page at cyberspace-explorer.com, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page; serves what the crawler collected at /api/space, and the crawler's admin page at /admin.",
+      "responsibility": "Serves the page at zazzcat.com/apps/zspace and cyberspace-explorer.com, every route under the address's base path, signs readers in with GitHub and reads GitHub for them with their token, which never reaches the page; serves what the crawler collected at /api/space, and the crawler's admin page at /admin.",
       "area": "worker",
       "diagram": "worker#component"
     },
@@ -646,7 +646,7 @@
     {
       "id": "crawler",
       "name": "Crawler",
-      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what the explorer needs to show them.",
+      "responsibility": "cyberspace-crawler, a second Worker: keeps the list of repositories and websites to explore, scans them on a schedule or on request, and stores what zspace needs to show them.",
       "area": "crawler",
       "diagram": "crawler#component"
     },

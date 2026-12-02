@@ -2,7 +2,7 @@
 
 **Version 1, under development (draft 7).** Published at <https://zazzcat.com/pearls/zspace-metadata-standard.md>. This standard says what a zspace is and exactly what its files contain. It does not describe any program. It is the layout we recommend.
 
-A **zspace** is a description of a system: its parts, how they connect, what it does for whom, and what is known about it (decisions, risks, requirements, runbooks and so on). It is written as JSON, usually by tools and agents, and read by viewers such as the **zspace-explorer**. *Cyberspace* is a particular way the zspace-explorer can render a zspace, in 3D; it is a rendering, not part of this standard.
+A **zspace** is a description of a system: its parts, how they connect, what it does for whom, and what is known about it (decisions, risks, requirements, runbooks and so on). It is written as JSON, usually by tools and agents, and read by viewers such as the **zspace app** (<https://zazzcat.com/apps/zspace>, once called the zspace-explorer). *Cyberspace* is a particular way the zspace app can render a zspace, in 3D; it is a rendering, not part of this standard.
 
 Some things are deliberately not here, because they have standards of their own:
 
@@ -237,7 +237,7 @@ Nothing is more important than the others. An actor, a use case, a journey and a
 
 A **view** describes how an area is built or what it does. Each requires `title`, `description` and `sources` (at least one; §10), and may have an `evidenceStatus` (§8.1), on the document and on the records of the behaviour views. Every record of a behaviour view may also have `details`, the full explanation as Markdown (§5.4). Fields marked ✱ are required.
 
-"Drawn" means a viewer is expected to draw the view as a diagram. The standard fixes the data, not the picture; the reference implementation, the zspace-explorer, shows how each kind is drawn, and is the place to look for examples.
+"Drawn" means a viewer is expected to draw the view as a diagram. The standard fixes the data, not the picture; the reference implementation, the zspace app, shows how each kind is drawn, and is the place to look for examples.
 
 ### 7.1 Component diagram: `component`
 

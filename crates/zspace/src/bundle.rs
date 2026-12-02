@@ -1,6 +1,6 @@
 // Bundles (docs/standard/companion-bundle.md): a collection of zspaces served from one place, with a manifest, bundle.json.
 // This reads and checks a manifest, builds one from zspaces on disk, and extracts the doc comments a bundle carries so that
-// the zspace-explorer needs no source files to show them.
+// the zspace app needs no source files to show them.
 use crate::{parse_json, validate, Report};
 use jsonschema::Validator;
 use serde_json::{json, Map, Value};

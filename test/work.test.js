@@ -3,18 +3,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const block = html.match(/\/\* work-world:start \*\/([\s\S]*?)\/\* work-world:end \*\//);
 assert.ok(block, "index.html has no work-world block");
-const context = vm.createContext({ URL, URLSearchParams, TextEncoder, crypto: globalThis.crypto });
+const context = vm.createContext({ URL, URLSearchParams, TextEncoder, TextDecoder, crypto: globalThis.crypto });
 vm.runInContext(block[1], context);
 const f = vm.runInContext(`({ workRef, docOfRef, workIndex, taskTree, flatTasks, itemOf, workOn, workCount, assigneeKey, claimState, planItems, boardColumns,
   boardChoices, boardQuery, parseBoardQuery, milestoneRows, waitingList, workServiceUrl, workCall, workEdit, workSummary, signedParts, preparedProblem,
   b64url, b64urlDecode, passkeyRequest, signatureOf, commitBody, WORK_STATES, oauthSettings, oauthRedirectUri, pkceChallenge, authorizeUrl, oauthCallback,
-  withoutCallback, tokenForm, tokenOf, tokenAction, workHeaders })`, context);
+  withoutCallback, tokenForm, tokenOf, tokenAction, workHeaders, pagePasskeyRp, defaultZeerahService, passkeyCreation, cborItem, attestedCredential,
+  coseP256Point, passkeyRegistration, passkeyOrigins, contributorEntry })`, context);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // The fixture's documents as the page hands them over: area and id from where each file is, as the directory form places them.
@@ -324,4 +325,108 @@ test("calls to the service carry the access token as a bearer, and JSON; never a
   assert.deepEqual(plain(f.workHeaders("a.b.c", true)), { Accept: "application/json", "Content-Type": "application/json", Authorization: "Bearer a.b.c" });
   assert.deepEqual(plain(f.workHeaders("a.b.c")), { Accept: "application/json", Authorization: "Bearer a.b.c" });
   assert.deepEqual(plain(f.workHeaders(null, true)), { Accept: "application/json", "Content-Type": "application/json" });
+});
+
+// Passkeys on zazzcat.com (decision zazzcat-home): registered and used for the site zazzcat.com, where zeerah takes them.
+
+test("zazzcat.com's pages register and sign for zazzcat.com, and edit through zazzcat.com's own zeerah unless told otherwise", () => {
+  for (const h of ["zazzcat.com", "ZAZZCAT.com", "app.zazzcat.com"]) assert.equal(f.pagePasskeyRp(h), "zazzcat.com", h);
+  for (const h of ["cyberspace-explorer.com", "notzazzcat.com", "localhost", "", undefined]) assert.equal(f.pagePasskeyRp(h), null, String(h));
+  assert.equal(f.defaultZeerahService({ protocol: "https:", hostname: "zazzcat.com" }), "https://zazzcat.com/apps/zeerah");
+  for (const loc of [{ protocol: "https:", hostname: "cyberspace-explorer.com" }, { protocol: "http:", hostname: "zazzcat.com" }, { protocol: "file:", hostname: "" }, null]) assert.equal(f.defaultZeerahService(loc), null);
+  const prepared = { challenge: "AQID", rpId: "icelander.net", allowCredentials: [{ type: "public-key", id: "BAUG" }] };
+  const onZ = f.passkeyRequest(prepared, "zazzcat.com").publicKey;
+  assert.equal(onZ.rpId, "zazzcat.com", "zazzcat.com's own, whatever the service says");
+  assert.deepEqual(plain(onZ.allowCredentials.map((c) => [...c.id])), [[4, 5, 6]], "the passkeys the service's prepare names");
+  assert.equal(f.passkeyRequest(prepared, "cyberspace-explorer.com").publicKey.rpId, "icelander.net");
+});
+
+test("a signing passkey is asked for as ES256 with user verification, for the user id at the site", () => {
+  const challenge = new Uint8Array([9, 9]);
+  const o = f.passkeyCreation("u-ann", "zazzcat.com", challenge).publicKey;
+  assert.deepEqual(plain(o.rp), { id: "zazzcat.com", name: "zazzcat" });
+  assert.deepEqual([...o.user.id], [...new TextEncoder().encode("u-ann")]);
+  assert.equal(o.user.name, "u-ann");
+  assert.deepEqual(plain(o.pubKeyCredParams), [{ type: "public-key", alg: -7 }]);
+  assert.deepEqual(plain(o.authenticatorSelection), { userVerification: "required", residentKey: "preferred", requireResidentKey: false });
+  assert.equal(o.challenge, challenge);
+  assert.deepEqual(plain(f.passkeyCreation("u-ann", "cyberspace-explorer.com", challenge).publicKey.rp), { id: "cyberspace-explorer.com", name: "zspace" });
+  for (const bad of ["", "a b", "x".repeat(65), null]) assert.throws(() => f.passkeyCreation(bad, "zazzcat.com", challenge), String(bad));
+  assert.deepEqual(plain(f.passkeyOrigins("zazzcat.com", "https://zazzcat.com")), ["https://zazzcat.com"]);
+  assert.deepEqual(plain(f.passkeyOrigins("cyberspace-explorer.com", "https://cyberspace-explorer.com")), ["https://cyberspace-explorer.com"]);
+});
+
+// Just enough CBOR to write an attestation object by hand: a map of text or number keys to text, numbers, bytes or maps.
+function cbor(v) {
+  const head = (major, n) => (n < 24 ? [major << 5 | n] : n < 256 ? [major << 5 | 24, n] : [major << 5 | 25, n >> 8, n & 255]);
+  if (typeof v === "number") return v >= 0 ? head(0, v) : head(1, -1 - v);
+  if (typeof v === "string") { const b = [...new TextEncoder().encode(v)]; return [...head(3, b.length), ...b]; }
+  if (v instanceof Uint8Array) return [...head(2, v.length), ...v];
+  const entries = v instanceof Map ? [...v] : Object.entries(v);
+  return [...head(5, entries.length), ...entries.flatMap(([k, x]) => [...cbor(k), ...cbor(x)])];
+}
+const sha256 = (text) => new Uint8Array(createHash("sha256").update(text).digest());
+/** An attestation object as an authenticator makes one ("none" format), for a key pair made here. */
+async function attestation({ rpId = "zazzcat.com", flags = 0x45, credentialId = new Uint8Array([7, 7, 7, 7]), cose } = {}) {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  const x = new Uint8Array(Buffer.from(jwk.x, "base64url")), y = new Uint8Array(Buffer.from(jwk.y, "base64url"));
+  const key = cose ?? new Map([[1, 2], [3, -7], [-1, 1], [-2, x], [-3, y]]);
+  const auth = new Uint8Array([...sha256(rpId), flags, 0, 0, 0, 0, ...new Uint8Array(16), credentialId.length >> 8, credentialId.length & 255, ...credentialId, ...cbor(key)]);
+  return { pair, x, y, credentialId, object: new Uint8Array(cbor(new Map([["fmt", "none"], ["attStmt", new Map()], ["authData", auth]]))) };
+}
+
+test("a registration's public key comes out of its attestation as the SEC1 point, with its credential id", async () => {
+  const a = await attestation();
+  const reg = f.passkeyRegistration(a.object);
+  assert.equal(reg.publicKey, Buffer.from([4, ...a.x, ...a.y]).toString("base64url"));
+  assert.equal(reg.credentialId, "BwcHBw");
+  assert.deepEqual([...reg.rpIdHash], [...sha256("zazzcat.com")]);
+  assert.equal(reg.flags, 0x45);
+  assert.equal(f.passkeyRegistration(a.object.buffer).publicKey, reg.publicKey, "an ArrayBuffer, as the browser gives it");
+  // The key it gives is the passkey's: a signature by the pair verifies against it.
+  const signed = new TextEncoder().encode("signed text");
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, a.pair.privateKey, signed);
+  const imported = await crypto.subtle.importKey("raw", Buffer.from(reg.publicKey, "base64url"), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+  assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, imported, sig, signed));
+});
+
+// Registrations that must be refused, made before the tests run.
+const refused = {
+  whole: await attestation(),
+  noUv: await attestation({ flags: 0x41 }),
+  noAt: await attestation({ flags: 0x05 }),
+  rs256: await attestation({ cose: new Map([[1, 3], [3, -257], [-1, new Uint8Array(4)], [-2, new Uint8Array([1, 0, 1])]]) }),
+  short: await attestation({ cose: new Map([[1, 2], [3, -7], [-1, 1], [-2, new Uint8Array(31)], [-3, new Uint8Array(32)]]) }),
+};
+
+test("a registration without presence and user verification, without a credential, or with another kind of key is refused", async () => {
+  assert.throws(() => f.passkeyRegistration(refused.noUv.object), /user verification/);
+  assert.throws(() => f.passkeyRegistration(refused.noAt.object), /no credential/);
+  assert.throws(() => f.passkeyRegistration(refused.rs256.object), /not an ES256/);
+  assert.throws(() => f.passkeyRegistration(refused.short.object), /not an ES256/);
+  assert.throws(() => f.passkeyRegistration(new Uint8Array(cbor({ fmt: "none" }))), /no authenticator data/);
+  assert.throws(() => f.passkeyRegistration(refused.whole.object.slice(0, 100)), /ends early|too short/);
+  assert.throws(() => f.cborItem(new Uint8Array([0xf9, 0, 0])), /doesn't read/);
+  assert.deepEqual(plain(f.cborItem(new Uint8Array([0x83, 0xf5, 0xf4, 0xf6])).value), [true, false, null]);
+  assert.equal(f.cborItem(new Uint8Array([0x1a, 0xff, 0, 0, 1])).value, 0xff000001);
+  assert.equal(f.cborItem(new Uint8Array([0x39, 1, 0])).value, -257);
+});
+
+test("a real passkey (Chrome's virtual authenticator at zazzcat.com) gives the entry the page showed, and its key verifies the passkey's assertion", async () => {
+  const fx = JSON.parse(await readFile(new URL("./fixtures/passkey/zazzcat.json", import.meta.url), "utf8"));
+  const reg = f.passkeyRegistration(Buffer.from(fx.attestationObject, "base64url"));
+  assert.equal(reg.credentialId, fx.rawId);
+  assert.deepEqual([...reg.rpIdHash], [...sha256("zazzcat.com")]);
+  const entry = f.contributorEntry(fx.userId, { ...reg, rpId: fx.rpId, origins: f.passkeyOrigins(fx.rpId, fx.origin) });
+  assert.deepEqual(plain(entry), fx.entry);
+  assert.deepEqual(Object.keys(entry), ["id", "kind", "roles", "keys"]);
+  assert.deepEqual(Object.keys(entry.keys[0]), ["alg", "public_key", "rp_id", "origins", "credential_id"], "zizd's Key, field for field");
+  assert.deepEqual(plain(entry), { id: "u-ann", kind: "person", roles: [], keys: [{ alg: "webauthn-es256", public_key: reg.publicKey, rp_id: "zazzcat.com", origins: ["https://zazzcat.com"], credential_id: fx.rawId }] });
+  // What zizd's core checks for a signed edit (webauthn.rs): the signature over authenticator data and the client data's hash.
+  const auth = Buffer.from(fx.assertion.authenticatorData, "base64url"), client = Buffer.from(fx.assertion.clientDataJSON, "base64url");
+  assert.deepEqual([...auth.subarray(0, 32)], [...sha256("zazzcat.com")]);
+  assert.equal(JSON.parse(client).origin, "https://zazzcat.com");
+  const key = createPublicKey({ key: { kty: "EC", crv: "P-256", x: Buffer.from(reg.publicKey, "base64url").subarray(1, 33).toString("base64url"), y: Buffer.from(reg.publicKey, "base64url").subarray(33).toString("base64url") }, format: "jwk" });
+  assert.ok(verify("sha256", Buffer.concat([auth, sha256(client)]), key, Buffer.from(fx.assertion.signature, "base64url")));
 });

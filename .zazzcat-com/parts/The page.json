@@ -88,7 +88,7 @@
       "from": "opened",
       "to": "choosing",
       "trigger": "?url= cannot be read as an address",
-      "action": "the status line says why, in red: 'Give an http or https address.', 'A GitHub address needs an owner and a repository.', 'Give the address of a GitHub or GitLab repository.' or, away from the Worker, 'A website can only be explored on cyberspace-explorer.com, where the crawler reads it.'"
+      "action": "the status line says why, in red: 'Give an http or https address.', 'A GitHub address needs an owner and a repository.', 'Give the address of a GitHub or GitLab repository.' or, away from the Worker, 'A website can only be explored where zspace is served (zazzcat.com/apps/zspace), where the crawler reads it.'"
     },
     {
       "from": "choosing",

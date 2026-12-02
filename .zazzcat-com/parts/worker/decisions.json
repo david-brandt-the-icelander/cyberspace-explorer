@@ -33,7 +33,7 @@
       "summary": "A sign-in can only be finished in the browser that started it.",
       "status": "accepted",
       "context": "An OAuth callback can be forged or replayed from another browser.",
-      "decision": "start makes a random state and a PKCE verifier, sends GitHub the state and the S256 challenge, and seals both with the return path in a cookie that lasts 10 minutes and is sent only to /auth. callback refuses a state that doesn't match, and gives GitHub the verifier with the code.",
+      "decision": "start makes a random state and a PKCE verifier, sends GitHub the state and the S256 challenge, and seals both with the return path in a cookie that lasts 10 minutes and is sent only to <base>/auth. callback refuses a state that doesn't match, and gives GitHub the verifier with the code.",
       "rationale": "Code flow with PKCE, as README.md says the sign-in runs.",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -169,7 +169,7 @@
       "title": "/admin is for icelander.net's explorer:admin role, and writes only from its own page",
       "summary": "The admin page and its API are for a user signed in to icelander.net who holds the login service's role explorer:admin, and changes need the app's own Origin.",
       "status": "accepted",
-      "context": "The owner asked for an admin page at cyberspace-explorer.com/admin to change the address list and how often things are rescanned. On 2026-11-19 the owner chose GitHub logins in ADMIN_LOGINS, because the explorer's GitHub sign-in was then its only sign-in, so a login was known. On 2026-11-21 the owner decided that who the reader is comes from icelander.net's login service and that the GitHub OAuth App only reads repositories (the root's decision identity-sign-in; icelander.net docs/identity-app-plan.md, D9 and D22). When the two were merged, the admin check moved to that sign-in.",
+      "context": "The owner asked for an admin page at cyberspace-explorer.com/admin to change the address list and how often things are rescanned. On 2026-11-19 the owner chose GitHub logins in ADMIN_LOGINS, because zspace's GitHub sign-in was then its only sign-in, so a login was known. On 2026-11-21 the owner decided that who the reader is comes from icelander.net's login service and that the GitHub OAuth App only reads repositories (the root's decision identity-sign-in; icelander.net docs/identity-app-plan.md, D9 and D22). When the two were merged, the admin check moved to that sign-in.",
       "options": [
         {
           "title": "GitHub logins in ADMIN_LOGINS (the 2026-11-19 choice)",
@@ -213,7 +213,7 @@
           "symbol": "admin API: signed in, allowed, and changes only from the page itself"
         }
       ],
-      "rationale": "The explorer's identity and its permission to read GitHub are different things (identity-sign-in), and a role keeps the list of admins with the rest of icelander.net's roles.",
+      "rationale": "zspace's identity and its permission to read GitHub are different things (identity-sign-in), and a role keeps the list of admins with the rest of icelander.net's roles.",
       "relationships": [
         {
           "ref": ".#decisions/identity-sign-in",
@@ -238,7 +238,7 @@
           "consequences": "Visitors would set the crawler's pace."
         }
       ],
-      "decision": "Rescan only when stale, once at a time, and only for requests from the explorer's own origin.",
+      "decision": "Rescan only when stale, once at a time, and only for requests from zspace's own origin.",
       "origin": {
         "kind": "conversation",
         "by": "owner",
@@ -262,10 +262,10 @@
     },
     {
       "id": "admin-tenant-key",
-      "title": "The explorer's admin tenant may open /admin as well as the role",
+      "title": "zspace's admin tenant may open /admin as well as the role",
       "summary": "/admin opens for a user who holds explorer:admin, or who is an admin or owner of the tenant the Worker names in ADMIN_TENANT; with no ADMIN_TENANT it is the role alone, as before.",
       "status": "accepted",
-      "context": "The login service does not define the role explorer:admin yet (blocker explorer-admin-role), so nobody can open /admin, and the owner keeps the explorer single-tenant: one tenant is the explorer's owner and its admins. The login service already reports a person's tenants and roles in them to an app that opted in (the vendored tenant helpers).",
+      "context": "The login service does not define the role explorer:admin yet (blocker explorer-admin-role), so nobody can open /admin, and the owner keeps zspace single-tenant: one tenant is zspace's owner and its admins. The login service already reports a person's tenants and roles in them to an app that opted in (the vendored tenant helpers).",
       "options": [
         {
           "title": "Keep the role alone",
@@ -273,7 +273,7 @@
         },
         {
           "title": "The role, or admin or owner of the tenant named in ADMIN_TENANT",
-          "consequences": "One variable, no new role, scope or per-user permission; the owner's tenant opens /admin as soon as the login service reports tenants to the explorer. Chosen."
+          "consequences": "One variable, no new role, scope or per-user permission; the owner's tenant opens /admin as soon as the login service reports tenants to zspace. Chosen."
         },
         {
           "title": "A list of addresses or a shared key on this Worker",
@@ -281,7 +281,7 @@
         }
       ],
       "decision": "isAdmin(user, env) is true for a user holding the role explorer:admin, and also, when the Worker's variable ADMIN_TENANT names a tenant (t-…), for a user who is an admin or owner of that tenant, as the login service reports it. Without ADMIN_TENANT, or for a user whose session reports no such tenant, nothing changes. The variable is not set in wrangler.jsonc: the owner sets it, and has the login service report tenants to the app explorer.",
-      "rationale": "The owner's single-tenant rule gives one place to keep who may administer the explorer, and the login service already knows it; the role stays for whoever the login service grants it.",
+      "rationale": "The owner's single-tenant rule gives one place to keep who may administer zspace, and the login service already knows it; the role stays for whoever the login service grants it.",
       "decidedBy": "agent, pending the owner's confirmation",
       "decidedOn": "2026-12-02",
       "origin": {
@@ -305,6 +305,45 @@
         {
           "path": "test/space-api.test.js",
           "symbol": "admins: a member of the tenant the Worker names is an admin too, and only if it names one"
+        }
+      ]
+    },
+    {
+      "id": "two-addresses",
+      "title": "One Worker at two addresses, each with a base path",
+      "summary": "The Worker works out from each request which address it was asked at, an origin and a base path, and serves every route under that base, with that address's cookies, callbacks and GitHub OAuth App.",
+      "status": "accepted",
+      "decidedBy": "agent",
+      "decidedOn": "2026-12-02",
+      "context": "The root's decision zazzcat-home moves the app to zazzcat.com/apps/zspace and keeps cyberspace-explorer.com working. zeerah's service and zizd are mounted the same way (PUBLIC_URL and a base path). GitHub allows one callback URL per OAuth App, and a redirect_uri must be under it, so one OAuth App can't serve both hosts. icelander-auth builds its callback from the request's origin and its basePath.",
+      "decision": "PUBLIC_URL (https://zazzcat.com/apps/zspace) and LEGACY_URLS (https://cyberspace-explorer.com) list the addresses; mountOf picks the one whose origin matches and whose base path the request is under, the longest first. A path of one of those hosts outside the app answers 404, the bare base 308 to its slash, and an unknown host (wrangler dev, the tests) is served at its root, or under PUBLIC_URL's path when the request is. The routes are matched on the path after the base. Each base has its own icelander-auth instance (identityFor), so the callback is <origin><base>/identity/auth/callback and its cookie has Path=<base>. explorer_session has Path=<base> (or /), explorer_oauth Path=<base>/auth. PUBLIC_URL's address uses the OAuth App in ZSPACE_GITHUB_CLIENT_ID and ZSPACE_GITHUB_CLIENT_SECRET, every other the one in GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET; an address without its pair has no GitHub sign-in ({ configured: false }). The return path after a sign-in must stay under the base. The page and the admin page build every address from where they are served.",
+      "rationale": "One Worker and one deploy serve both addresses with no difference in behaviour, and the old address keeps working, unchanged, until it redirects.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "worker/app.js",
+          "symbol": "mountOf"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "githubApp"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "identityFor"
+        },
+        {
+          "path": "worker/app.js",
+          "symbol": "safeReturn"
+        },
+        {
+          "path": "test/base-path.test.js"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "implements",
+          "ref": ".#decisions/zazzcat-home"
         }
       ]
     }

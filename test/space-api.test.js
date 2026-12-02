@@ -17,7 +17,7 @@ const person = (name, roles) => ({ id: `a-${name}`, email: `${name}@example.com`
 const people = { owner: person("owner", ["explorer:admin"]), someone: person("someone", []) };
 const PAD = "s".repeat(24);
 const ACCOUNTS = { session: async (value, app) => (app === "explorer" ? people[value.slice(PAD.length)] ?? null : null) };
-const base = { GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SESSION_SECRET: "s3cret-s3cret", PUBLIC_ORIGIN: SITE, ACCOUNTS, ACCOUNTS_JWKS: JWKS };
+const base = { GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SESSION_SECRET: "s3cret-s3cret", LEGACY_URLS: SITE, ACCOUNTS, ACCOUNTS_JWKS: JWKS };
 const handle = createHandler("<html>page</html>", async () => new Response("{}"), { admin: "<html>admin</html>", protocol: "<html>protocol</html>" });
 const fresh = (extra = {}) => ({ ...base, DB: d1(), SPACE: r2(), SCANS: queue(), ...extra });
 const call = (env, path, { method = "GET", body, login, cookie, origin = SITE } = {}) => handle(new Request(SITE + path, {

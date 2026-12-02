@@ -58,7 +58,7 @@
         "Wait for the container to test it (the commit status ci/cyberspace-explorer) and deploy it (deploy/cyberspace-explorer); a poll takes up to a minute",
         "To deploy by hand, or again, on the container's machine: docker compose run --rm ci deploy <sha> (add --force for a commit CI has not passed)"
       ],
-      "verify": "https://cyberspace-explorer.com shows the change; the deploy's last step checks that the page, /auth/me and /crawler answer, and rolls back if they don't.",
+      "verify": "https://zazzcat.com/apps/zspace/ and https://cyberspace-explorer.com show the change; the deploy's last step checks that the page, /auth/me and /crawler answer, and rolls back if they don't.",
       "details": "Nothing is deployed while the container's DEPLOY_ENABLED is false, or while wrangler.jsonc or crawler/wrangler.jsonc still holds REPLACE-WITH-D1-DATABASE-ID (crawler/README.md, \"Setting it up once (the owner)\"). The deploy's log is deploy-<sha>.log in the container's logs volume.",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -128,7 +128,7 @@
         "On a machine with Docker that stays on: clone continuous_integration_and_delivery and cd cyberspace-explorer",
         "Make a fine-grained GitHub token for this repository only, with Contents: read and Commit statuses: read and write; save it as secrets/github_token",
         "Make a second fine-grained token for this repository only, with Contents: read and write, for releases; save it as secrets/github_release_token",
-        "Make a Cloudflare API token with Workers Scripts: Edit, D1: Edit, Workers R2 Storage: Edit and Queues: Edit on the account, and Workers Routes: Edit and DNS: Edit on the zone cyberspace-explorer.com; save it as secrets/cloudflare_api_token. The repository secret CLOUDFLARE_API_TOKEN can't be read back from GitHub, so this is a new token (or the owner's own copy of the old one)",
+        "Make a Cloudflare API token with Workers Scripts: Edit, D1: Edit, Workers R2 Storage: Edit and Queues: Edit on the account, Workers Routes: Edit on the zones cyberspace-explorer.com and zazzcat.com (the route zazzcat.com/apps/zspace*), and DNS: Edit on cyberspace-explorer.com; save it as secrets/cloudflare_api_token. The repository secret CLOUDFLARE_API_TOKEN can't be read back from GitHub, so this is a new token (or the owner's own copy of the old one)",
         "cp .env.example .env, then docker compose up -d --build",
         "In this repository's settings on GitHub: Actions → General → Disable actions; delete the repository secret CLOUDFLARE_API_TOKEN (and the old token on Cloudflare, if it is not reused)",
         "In the branch protection (or ruleset) of main, make ci/cyberspace-explorer a required status check, in place of the checks test and rust",

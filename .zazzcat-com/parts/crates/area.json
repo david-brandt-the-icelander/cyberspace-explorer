@@ -6,7 +6,7 @@
       "id": "folder",
       "title": "Rust crates",
       "summary": "The zspace checker, in Rust, and cyberspace-generator, the command-line tool built on it.",
-      "purpose": "Lets agents and CI check a repository's zspace with one binary that needs no Python. The zspace crate reads a zspace in its three forms and checks it: the shape of every document against the standard's JSON Schema, which it carries built in, and the integrity rules of the validation companion. cyberspace-generator offers validate, scan, stale and bundle: bundle collects zspaces, with the doc comments of the symbols they cite, into a folder with a manifest that the zspace-explorer opens with ?bundle=.",
+      "purpose": "Lets agents and CI check a repository's zspace with one binary that needs no Python. The zspace crate reads a zspace in its three forms and checks it: the shape of every document against the standard's JSON Schema, which it carries built in, and the integrity rules of the validation companion. cyberspace-generator offers validate, scan, stale and bundle: bundle collects zspaces, with the doc comments of the symbols they cite, into a folder with a manifest that zspace opens with ?bundle=.",
       "boundaries": [
         "The schemas are the standard's (docs/standard/zspace.schema.json, document.schema.json and, for a bundle's manifest, bundle.schema.json), built into the binary when it is compiled; the tool never reads a schema from the checked repository.",
         "It reads; it never writes to the zspace it checks. stale runs git diff in the repository it is given.",

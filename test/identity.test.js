@@ -1,13 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHandler, BASE, HOME, IDENTITY_BASE } from "../worker/app.js";
+import { createHandler, IDENTITY_PATH as IDENTITY_BASE } from "../worker/app.js";
 import { checkVendored } from "../worker/vendor/icelander-auth/check.mjs";
 
+// cyberspace-explorer.com: the app at the root of its host.
+const BASE = "", HOME = "/";
 const SITE = "https://cyberspace-explorer.com";
 const JWKS = JSON.stringify({ keys: [{ kty: "OKP", crv: "Ed25519", kid: "k2026a", x: "WIEomi0LTalJvQndhD7abl8ty3YcliQ0vEz4XjLXayc" }] });
 const person = { id: "a-1", name: "Ann", emails: ["a@example.com"], roles: [] };
 const accounts = (signedIn) => ({ session: async (v, app) => (signedIn && v.length > 20 && app === "explorer" ? person : null) });
-const env = (signedIn, extra = {}) => ({ REQUIRE_SIGN_IN: "true", ACCOUNTS_JWKS: JWKS, ACCOUNTS: accounts(signedIn), GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SESSION_SECRET: "s3cret-s3cret", PUBLIC_ORIGIN: SITE, ...extra });
+const env = (signedIn, extra = {}) => ({ REQUIRE_SIGN_IN: "true", ACCOUNTS_JWKS: JWKS, ACCOUNTS: accounts(signedIn), GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SESSION_SECRET: "s3cret-s3cret", LEGACY_URLS: SITE, ...extra });
 const handle = createHandler("<html>page</html>", async () => Response.json({}));
 const req = (path, init = {}) => new Request(`${SITE}${path}`, init);
 const ID = { cookie: `explorer_identity=${"x".repeat(40)}` };

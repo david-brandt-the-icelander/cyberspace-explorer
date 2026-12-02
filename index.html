@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>zspace-explorer</title>
+<title>zspace</title>
+<!-- zspace, once called the zspace-explorer: the deploy smoke test of the CI/CD container (continuous_integration_and_delivery) still looks for that name in the page; keep this until it looks for "zspace". -->
 <meta name="description" content="Browse a system's architecture, behavior and knowledge from its zspace.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2032%2032%22%3E%3Crect%20width=%2232%22%20height=%2232%22%20rx=%227%22%20fill=%22%232c6e8e%22/%3E%3Cg%20transform=%22translate%282%202%29%20scale%281.1%29%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-width=%221.8%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222.5%22%20y=%222.5%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22%20fill=%22%23fff%22%20stroke=%22none%22/%3E%3Cpath%20d=%22M7%209v9.75h5.5M7%2012.25h5.5%22/%3E%3Crect%20x=%2212.5%22%20y=%229%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22%20fill=%22%23fff%22%20fill-opacity=%22.28%22/%3E%3Crect%20x=%2212.5%22%20y=%229%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22/%3E%3Crect%20x=%2212.5%22%20y=%2215.5%22%20width=%229%22%20height=%226.5%22%20rx=%221.8%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -461,6 +462,13 @@
   .wsettings h2 { margin: 0 0 6px; font: 600 16px/1.2 var(--semi); }
   .wsettings p { margin: 0 0 10px; font-size: 14px; color: var(--ink2); max-width: 76ch; }
   .wform .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
+  .wpasskey:empty { display: none; }
+  .wpasskey { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .wpasskey h3 { margin: 0 0 6px; font: 600 14px/1.2 var(--semi); color: var(--ink3); }
+  .wpasskey .wsay { margin: 10px 0 0; }
+  .wpasskey .wsay.error { color: var(--error); }
+  .wpasskey .wsay.done { color: var(--ink2); }
+  .wentry { margin: 8px 0 0; padding: 10px 12px; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--rule); border-radius: 8px; background: var(--plate); color: var(--ink); font: 400 12.5px/1.45 var(--mono); }
   .wform .row label { flex: 1 1 220px; }
   #work-panel { position: fixed; z-index: 45; top: 62px; right: 20px; width: min(460px, calc(100vw - 40px)); max-height: calc(100vh - 80px); overflow: auto; padding: 18px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); box-shadow: 0 18px 50px rgb(0 0 0 / .3); }
   #work-panel h2 { margin: 0 0 2px; font: 600 19px/1.25 var(--semi); overflow-wrap: anywhere; }
@@ -793,7 +801,7 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="./"><svg class="ic"><use href="#i-mark"/></svg><span>zspace-explorer</span></a>
+  <a class="brand" href="./"><svg class="ic"><use href="#i-mark"/></svg><span>zspace</span></a>
   <div class="repo" id="repo" hidden></div>
   <span class="spacer"></span>
   <div class="modes" id="modes" role="group" aria-label="View mode" hidden><button type="button" data-mode="flat" aria-pressed="true">Flat</button><button type="button" data-mode="space" aria-pressed="false">Cyberspace</button></div>
@@ -1175,7 +1183,7 @@ function parseAddress(raw) {
   }
   // A bare website (no project path) is one the crawler explores, read through the server; without a server there is nothing to read it with.
   if (parts.length < 2 && url.hostname !== "gitlab.com") {
-    if (!service) throw new Error("A website can only be explored on cyberspace-explorer.com, where the crawler reads it.");
+    if (!server) throw new Error("A website can only be explored where zspace is served (zazzcat.com/apps/zspace), where the crawler reads it.");
     return { host: crawled, url: url.origin, rest: [] };
   }
   // Anything else is tried as GitLab (gitlab.com or a self-hosted GitLab with CORS).
@@ -1235,12 +1243,14 @@ function saveToken(scope, value, keep) {
 const auth = (r) => { if (viaService(r) || r.host === bundled) return {}; const t = tokenFor(r); return t ? r.host.authHeader(t) : {}; };
 
 // ── The server ───────────────────────────────────────────────────────────
-// On cyberspace-explorer.com a Worker serves this page and signs readers in with GitHub (OAuth). Their token stays
+// At zazzcat.com/apps/zspace (and cyberspace-explorer.com) a Worker serves this page and signs readers in with GitHub (OAuth). Their token stays
 // on the server, in a cookie the page can't read, and GitHub is asked through the Worker. Served as a
 // plain file (or from a disk) there is no such server, and the access tokens above are the way in.
 
-/** { base, user } when a server answers; user is { login, avatar } once signed in. Null without a server. */
+/** { base, user } when a server answers with GitHub's sign-in set up; user is { login, avatar } once signed in. Null without. */
 let service = null;
+/** { base } when the Worker answers at all, GitHub's sign-in set up or not: the crawler's routes are there. Null without a server. */
+let server = null;
 const viaService = (r) => !!service?.user && r?.host === github;
 /* signin-world:start */
 /** What the page says about the `signin` value the Worker puts beside the address when a sign-in comes back unfinished; "" for anything else. */
@@ -1257,6 +1267,7 @@ async function detectService() {
   try {
     const res = await fetch(`${base}/auth/me`, { headers: { Accept: "application/json" } });
     const d = res.ok && /json/.test(res.headers.get("content-type") ?? "") ? await res.json() : null;
+    if (d) server = { base };
     if (d?.configured) service = { base, user: d.user };
   } catch { /* no server: a plain file */ }
 }
@@ -1406,14 +1417,14 @@ const crawled = {
   tokenHelp: "",
   async list(r) {
     let d;
-    try { d = await getJson(new URL(`${service.base}/api/space?url=${encodeURIComponent(r.url)}`, location.origin).href); }
+    try { d = await getJson(new URL(`${server.base}/api/space?url=${encodeURIComponent(r.url)}`, location.origin).href); }
     catch (e) { if (e.status === 404) e.message = `${new URL(r.url).host} is not one of the addresses this server explores.`; throw e; }
     Object.assign(r, { id: d.id, space: d, path: "", ref: d.scannedAt ? `scanned ${d.scannedAt.slice(0, 10)}` : "not scanned yet" });
     await approach(r);
     return d.paths;
   },
   entry: () => ENTRY,
-  read: (r, path) => [`${service.base}/api/space/${r.id}/files/${path.split("/").map(encodeURIComponent).join("/")}`, {}],
+  read: (r, path) => [`${server.base}/api/space/${r.id}/files/${path.split("/").map(encodeURIComponent).join("/")}`, {}],
   blob: (r) => r.url,
   home: (r) => r.url,
   label: (r) => r.space?.label ?? new URL(r.url).host,
@@ -1421,7 +1432,7 @@ const crawled = {
 /** Tells the server a player is at an address, which rescans it if its data is older than allowed; says so in the status line. */
 async function approach(r) {
   try {
-    const res = await fetch(`${service.base}/api/space/${r.id}/approach`, { method: "POST", headers: { Accept: "application/json" } });
+    const res = await fetch(`${server.base}/api/space/${r.id}/approach`, { method: "POST", headers: { Accept: "application/json" } });
     const d = res.ok ? await res.json() : null;
     if (d?.rescanning) r.rescanning = true;
   } catch { /* the views already shown stay */ }
@@ -2872,7 +2883,7 @@ function showSignIn(error = "") {
   if (service) {
     if (service.user) {
       el.innerHTML = `<span>Signed in to GitHub as <b>${esc(service.user.login)}</b>. Your repositories are in the list, oldest update first.</span><button class="quiet" type="button" id="signout">Sign out</button>`;
-      $("signout").addEventListener("click", async () => { await fetch(`${service.base}/auth/sign-out`, { method: "POST" }); location.href = service.base || "/"; });
+      $("signout").addEventListener("click", async () => { await fetch(`${service.base}/auth/sign-out`, { method: "POST" }); location.href = `${service.base}/`; });
     } else {
       el.innerHTML = `${error ? `<span class="err">${esc(error)}</span>` : ""}<a class="quiet" id="signin-open" href="${esc(signInUrl())}">${ic("key")}Sign in with GitHub (optional)</a>
         <label class="keep" style="margin:0"><input id="signin-private" type="checkbox"> include my private repositories</label>`;
@@ -3442,17 +3453,118 @@ function b64urlDecode(text) {
   }
   return out;
 }
-/** What navigator.credentials.get is asked for a prepared change: its challenge as bytes, user verification, and the relying party
- *  and passkeys the service names, if it names them (rpId or rp_id; allowCredentials as ids or { id, transports }). */
-function passkeyRequest(p) {
+/** The site whose passkeys zeerah takes: a passkey is registered for it, and signs for it, on zazzcat.com (decision zazzcat-home). */
+const ZAZZCAT = "zazzcat.com";
+/** The relying party a page on this host registers and signs with: zazzcat.com on zazzcat.com (or a host under it); null elsewhere. */
+function pagePasskeyRp(hostname) {
+  const h = String(hostname ?? "").toLowerCase();
+  return h === ZAZZCAT || h.endsWith(`.${ZAZZCAT}`) ? ZAZZCAT : null;
+}
+/** The zeerah service a page at this address edits through when none is set: zazzcat.com's own, https://zazzcat.com/apps/zeerah,
+ *  on zazzcat.com; null elsewhere. */
+function defaultZeerahService(loc) {
+  return loc?.protocol === "https:" && String(loc.hostname ?? "").toLowerCase() === ZAZZCAT ? `https://${ZAZZCAT}/apps/zeerah` : null;
+}
+/** What navigator.credentials.get is asked for a prepared change: its challenge as bytes, user verification, the relying party (zazzcat.com
+ *  on zazzcat.com, else the one the service names, rpId or rp_id) and the passkeys the service names (allowCredentials as ids or
+ *  { id, transports }). */
+function passkeyRequest(p, hostname = "") {
   const req = { challenge: b64urlDecode(p.challenge), userVerification: "required", timeout: 120000 };
-  const rp = p.rpId ?? p.rp_id;
+  const rp = pagePasskeyRp(hostname) ?? p.rpId ?? p.rp_id;
   if (typeof rp === "string" && rp) req.rpId = rp;
   if (Array.isArray(p.allowCredentials)) {
     req.allowCredentials = p.allowCredentials.map((c) => ({ type: "public-key", id: b64urlDecode(typeof c === "string" ? c : c.id), ...(Array.isArray(c?.transports) ? { transports: c.transports } : {}) }));
   }
   return { publicKey: req };
 }
+
+// Registering a passkey for signing (zizd's contributors.json, one entry per person keyed by their zeedentity user id): the page asks
+// the browser for a new ES256 passkey, reads its public key out of the attestation, and shows the entry for the reader to add.
+
+/** What navigator.credentials.create is asked for a signing passkey: for the user id (its UTF-8 bytes, at most 64) at the relying
+ *  party `rpId` (zazzcat.com, named "zazzcat", or the page's host), ES256 (-7) alone, user verification required, a discoverable
+ *  passkey preferred, no attestation. */
+function passkeyCreation(userId, rpId, challenge) {
+  const id = new TextEncoder().encode(String(userId ?? ""));
+  if (!USER_ID.test(String(userId ?? "")) || id.length > 64) throw new Error(`${userId} is not a user id a passkey can carry (at most 64 bytes).`);
+  return { publicKey: {
+    rp: { id: rpId, name: rpId === ZAZZCAT ? "zazzcat" : "zspace" },
+    user: { id, name: userId, displayName: userId },
+    challenge, pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+    authenticatorSelection: { userVerification: "required", residentKey: "preferred", requireResidentKey: false },
+    attestation: "none", timeout: 120000,
+  } };
+}
+/** One CBOR item (RFC 8949) at `at` in bytes: { value, end }. Enough for an attestation object and a COSE key: whole numbers,
+ *  byte and text strings, arrays, maps (as Map, numeric keys kept), true, false and null; throws on anything else or on bytes that
+ *  end early. */
+function cborItem(b, at = 0) {
+  if (at >= b.length) throw new Error("The CBOR ends early.");
+  const major = b[at] >> 5, info = b[at] & 31;
+  let i = at + 1, n = info;
+  if (info === 24) n = b[i++];
+  else if (info === 25) { n = (b[i] << 8) | b[i + 1]; i += 2; }
+  else if (info === 26) { n = b[i] * 2 ** 24 + ((b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]); i += 4; }
+  else if (info > 24) throw new Error("The CBOR holds an item this page doesn't read.");
+  if (i > b.length) throw new Error("The CBOR ends early.");
+  if (major === 0) return { value: n, end: i };
+  if (major === 1) return { value: -1 - n, end: i };
+  if (major === 2 || major === 3) {
+    if (i + n > b.length) throw new Error("The CBOR ends early.");
+    const bytes = Uint8Array.prototype.slice.call(b, i, i + n);
+    return { value: major === 2 ? bytes : new TextDecoder().decode(bytes), end: i + n };
+  }
+  if (major === 4 || major === 5) {
+    const out = major === 4 ? [] : new Map();
+    for (let k = 0; k < n; k++) {
+      const a = cborItem(b, i);
+      if (major === 4) { out.push(a.value); i = a.end; continue; }
+      const v = cborItem(b, a.end);
+      out.set(a.value, v.value); i = v.end;
+    }
+    return { value: out, end: i };
+  }
+  if (major === 7 && info >= 20 && info <= 22) return { value: [false, true, null][info - 20], end: i };
+  throw new Error("The CBOR holds an item this page doesn't read.");
+}
+/** The credential a registration's authenticator data attests (WebAuthn §6.1): the relying party's hash, the flags, the credential
+ *  id and its COSE public key; throws when it holds none. */
+function attestedCredential(auth) {
+  if (auth.length < 55) throw new Error("The authenticator data is too short.");
+  const flags = auth[32];
+  if (!(flags & 0x40)) throw new Error("The authenticator data holds no credential.");
+  const idEnd = 55 + ((auth[53] << 8) | auth[54]);
+  if (idEnd > auth.length) throw new Error("The authenticator data is too short.");
+  return { rpIdHash: Uint8Array.prototype.slice.call(auth, 0, 32), flags, credentialId: Uint8Array.prototype.slice.call(auth, 55, idEnd), coseKey: cborItem(auth, idEnd).value };
+}
+/** A COSE key that is ES256 on P-256 (kty 2, alg -7, crv 1, x and y of 32 bytes each) as an uncompressed SEC1 point: 0x04, x, y. */
+function coseP256Point(k) {
+  if (typeof k?.get !== "function" || k.get(1) !== 2 || k.get(3) !== -7 || k.get(-1) !== 1) throw new Error("The passkey's key is not an ES256 (P-256) key.");
+  const x = k.get(-2), y = k.get(-3);
+  if (!ArrayBuffer.isView(x) || !ArrayBuffer.isView(y) || x.length !== 32 || y.length !== 32) throw new Error("The passkey's key is not an ES256 (P-256) key.");
+  const point = new Uint8Array(65);
+  point[0] = 4; point.set(x, 1); point.set(y, 33);
+  return point;
+}
+/** A new passkey's attestation object read: { credentialId, publicKey } as base64url (the key as its SEC1 point), with the relying
+ *  party's hash and the flags. It must hold an ES256 key, and the passkey must have confirmed presence and user verification. */
+function passkeyRegistration(attestationObject) {
+  const bytes = ArrayBuffer.isView(attestationObject) ? new Uint8Array(attestationObject.buffer, attestationObject.byteOffset, attestationObject.byteLength) : new Uint8Array(attestationObject);
+  const o = cborItem(bytes).value, auth = typeof o?.get === "function" ? o.get("authData") : null;
+  if (!ArrayBuffer.isView(auth)) throw new Error("The passkey's answer holds no authenticator data.");
+  const c = attestedCredential(auth);
+  if ((c.flags & 0x05) !== 0x05) throw new Error("The passkey did not confirm presence and user verification.");
+  return { credentialId: b64url(c.credentialId), publicKey: b64url(coseP256Point(c.coseKey)), rpIdHash: c.rpIdHash, flags: c.flags };
+}
+/** The origins a passkey registered here signs from: https://zazzcat.com for zazzcat.com's, else the page's own origin. */
+const passkeyOrigins = (rpId, origin) => (rpId === ZAZZCAT ? [`https://${ZAZZCAT}`] : [origin]);
+/** A person's entry in zizd's `.zazzle/zizd/contributors.json` (core/src/contributors.rs, webauthn.rs): their zeedentity user id,
+ *  kind person, no roles (a repository's owners grant those), and the passkey as a webauthn-es256 key with its site, origins and
+ *  credential id. Their agents' Ed25519 keys go in the same `keys`. */
+function contributorEntry(userId, { publicKey, credentialId, rpId, origins }) {
+  return { id: userId, kind: "person", roles: [], keys: [{ alg: "webauthn-es256", public_key: publicKey, rp_id: rpId, origins, credential_id: credentialId }] };
+}
+
 /** The signature JSON of a passkey's assertion (SPEC.md §2): each part base64url, without padding. */
 const signatureOf = (a) => ({ alg: "webauthn-es256", authenticator_data: b64url(a.authenticatorData), client_data_json: b64url(a.clientDataJSON), signature: b64url(a.signature) });
 /** The body of commit for a prepared change: its parent and changes as prepared, what it does, who signs it and the signature. */
@@ -3710,8 +3822,8 @@ function showMilestones() {
 const ZEERAH_KEY = "cyberspace-explorer:zeerah", ZEERAH_USER_KEY = "cyberspace-explorer:zeerah-user", ZEERAH_FRESH = "cyberspace-explorer:zeerah-fresh";
 const prefGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const prefSet = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* not kept: holds for this page */ } };
-/** The service this browser sends edits to, or null. */
-const zeerahService = () => workServiceUrl(prefGet(ZEERAH_KEY));
+/** The service this browser sends edits to: the one set here, else zazzcat.com's own on zazzcat.com; null otherwise. */
+const zeerahService = () => workServiceUrl(prefGet(ZEERAH_KEY)) ?? (workspace ? null : defaultZeerahService(location));
 /** Where edits go: { service, owner, repo }; null when they can't be made. */
 function workConfig() {
   const service = zeerahService();
@@ -3733,7 +3845,7 @@ const ZEERAH_SIGNIN = "cyberspace-explorer:zeerah-sign-in", ZEERAH_PENDING = "cy
 /** What this tab keeps (sessionStorage, never localStorage), as JSON; null when nothing is or the browser keeps nothing. */
 const tabGet = (k) => { try { return JSON.parse(sessionStorage.getItem(k) ?? "null"); } catch { return null; } };
 const tabSet = (k, v) => { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k); } catch { /* held in memory only */ } };
-const HTTPS_NEEDED = "Editing needs this page served over https (as at cyberspace-explorer.com): opened as a file or in VS Code, it has no address the sign-in to the zeerah service can come back to.";
+const HTTPS_NEEDED = "Editing needs this page served over https (as at zazzcat.com/apps/zspace): opened as a file or in VS Code, it has no address the sign-in to the zeerah service can come back to.";
 
 /** The sign-in to the service, in memory and in this tab: { service, settings, token, user }, or null. */
 let zeerahSession;
@@ -3896,7 +4008,7 @@ async function sendWorkEdit(edit, signer, say) {
     if (crypto.subtle && (await sha256(p.signedText)) !== p.challenge) throw new Error("The service's challenge is not the hash of its signed text. Nothing was signed.");
     say(`Sign “${summary}” with your passkey: it changes ${signedParts(p.signedText).files.map((x) => x.path.split("/").pop()).join(", ")}.`);
     let cred;
-    try { cred = await navigator.credentials.get(passkeyRequest(p)); } catch (e) { throw new Error(e?.name === "NotAllowedError" ? "No passkey was given, so nothing was changed." : `The passkey couldn't sign: ${e?.message ?? e}`); }
+    try { cred = await navigator.credentials.get(passkeyRequest(p, location.hostname)); } catch (e) { throw new Error(e?.name === "NotAllowedError" ? "No passkey was given, so nothing was changed." : `The passkey couldn't sign: ${e?.message ?? e}`); }
     if (!cred?.response?.signature) throw new Error("The passkey gave no signature, so nothing was changed.");
     say("Committing…");
     try { return await workPost(cfg, "commit", commitBody(p, summary, signer, signatureOf(cred.response))); }
@@ -3999,11 +4111,13 @@ document.addEventListener("click", (e) => {
 
 /** The Board's foot: where edits go, and who signs them. */
 function workSettings() {
-  const svc = zeerahService(), gh = repo?.host === github;
+  const svc = zeerahService(), set = !!workServiceUrl(prefGet(ZEERAH_KEY)), gh = repo?.host === github;
   return `<section class="wsettings"><h2>Editing</h2>
     <p>With a <a href="https://github.com/david-brandt-the-icelander/zeerah" target="_blank" rel="noopener">zeerah</a> service, a task's state, assignee and rank, comments, and a new item from a view can be changed here. You sign in to the service with your zeedentity account (in this tab only), and each change is a commit you sign with your passkey; the service prepares and pushes it, and never signs for you. ${gh ? "" : "Only a zspace read from a GitHub repository can be edited."}</p>
-    <div class="wform"><div class="row"><label>zeerah service<input type="url" id="w-service" value="${esc(svc ?? "")}" placeholder="https://zeerah.example.com" spellcheck="false"></label><button type="button" class="quiet" id="w-service-save">Save</button>${svc ? `<button type="button" class="quiet" id="w-service-forget">Forget</button>` : ""}</div>
+    <div class="wform"><div class="row"><label>zeerah service<input type="url" id="w-service" value="${esc(svc ?? "")}" placeholder="https://zeerah.example.com" spellcheck="false"></label><button type="button" class="quiet" id="w-service-save">Save</button>${set ? `<button type="button" class="quiet" id="w-service-forget">Forget</button>` : ""}</div>
+    ${svc && !set ? `<p class="faint" style="margin:6px 0 0">zazzcat.com's own zeerah service, used here unless you give another.</p>` : ""}
     <div class="row" id="w-auth"></div></div>
+    <div class="wpasskey" id="w-passkey"></div>
     <p class="wsay" id="w-settings-say" role="status"></p></section>`;
 }
 function wireWorkSettings() {
@@ -4031,6 +4145,7 @@ async function showWorkAuth() {
       : `<button type="button" class="primary" id="w-signin">Sign in to edit</button><span class="faint">with your zeedentity account, for this tab</span>`;
     $("w-signin")?.addEventListener("click", async () => { try { await startZeerahSignIn(service, auth.settings); } catch (e) { say(e.message); } });
     $("w-signout")?.addEventListener("click", async () => { await signOutZeerah(service); say("Signed out of the zeerah service."); void showWorkAuth(); });
+    showPasskeyRegistration(auth.me?.id ?? null);
     return;
   }
   row.innerHTML = `<label>Your user id, if you aren't signed in here<input type="text" id="w-user-id" value="${esc(prefGet(ZEERAH_USER_KEY) ?? "")}" spellcheck="false" placeholder="zeedentity user id"></label><button type="button" class="quiet" id="w-user-save">Save</button>`;
@@ -4038,6 +4153,44 @@ async function showWorkAuth() {
     const v = $("w-user-id").value.trim();
     if (v && !USER_ID.test(v)) { say("A user id is 1 to 128 letters, digits, '.', '_', ':' and '-'."); return; }
     prefSet(ZEERAH_USER_KEY, v || null); workUser = undefined; say(v ? "Kept in this browser." : "Forgotten.");
+  });
+}
+
+/** The Editing box's passkey registration: for the user id zeerah signed in (GET {service}/v1/me), a new passkey for signing, at
+ *  zazzcat.com when the page is there, and the contributors.json entry that lets it sign. */
+function showPasskeyRegistration(userId) {
+  const box = $("w-passkey");
+  if (!box) return;
+  const rpId = pagePasskeyRp(location.hostname) ?? location.hostname;
+  const elsewhere = rpId !== ZAZZCAT ? `<p class="faint">Here the passkey would be for ${esc(location.host)}: zeerah accepts only passkeys registered at zazzcat.com, so register yours at <a href="https://zazzcat.com/apps/zspace/">zazzcat.com/apps/zspace</a>.</p>` : "";
+  box.innerHTML = `<h3>A passkey for signing</h3>
+    <p>Each change is signed with a passkey that the repository knows you by: your entry in its <code>.zazzle/zizd/contributors.json</code>. Register one here, for ${esc(rpId)}, then add the entry it gives.</p>${elsewhere}
+    <div class="wform"><div class="row">${userId ? `<button type="button" class="quiet" id="w-passkey-new">Register a passkey for signing</button><span class="faint">as <code>${esc(userId)}</code></span>` : `<span class="faint">Sign in to edit first: the passkey carries your zeedentity user id.</span>`}</div></div>
+    <div id="w-passkey-out"></div>`;
+  $("w-passkey-new")?.addEventListener("click", () => { void registerPasskey(userId, rpId); });
+}
+/** Asks the browser for a new signing passkey for the user at `rpId` and shows its contributors.json entry, with a copy button. */
+async function registerPasskey(userId, rpId) {
+  const out = $("w-passkey-out"), say = (t, cls = "") => { out.innerHTML = `<p class="wsay ${cls}">${esc(t)}</p>`; };
+  if (!navigator.credentials?.create || !window.PublicKeyCredential) { say("This browser can't make a passkey here.", "error"); return; }
+  let entry;
+  try {
+    say("Make the passkey in your browser's prompt…");
+    const cred = await navigator.credentials.create(passkeyCreation(userId, rpId, crypto.getRandomValues(new Uint8Array(32))));
+    if (!cred?.response?.attestationObject) throw new Error("The browser gave no passkey.");
+    const reg = passkeyRegistration(cred.response.attestationObject);
+    const want = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rpId)));
+    if (want.some((x, i) => reg.rpIdHash[i] !== x)) throw new Error(`The passkey is not for ${rpId}.`);
+    if (reg.credentialId !== b64url(cred.rawId)) throw new Error("The passkey's id is not the one its answer attests.");
+    entry = contributorEntry(userId, { ...reg, rpId, origins: passkeyOrigins(rpId, location.origin) });
+  } catch (e) { say(e?.name === "NotAllowedError" ? "No passkey was made." : `The passkey couldn't be made: ${e?.message ?? e}`, "error"); return; }
+  const text = JSON.stringify(entry, null, 2);
+  out.innerHTML = `<p class="wsay done">Passkey made. Add this entry to the <code>contributors</code> list of <code>.zazzle/zizd/contributors.json</code> in each repository zeerah serves for you, by a pull request its owners merge; they give you your roles. Already listed? Add the key to your entry's <code>keys</code> instead, beside the Ed25519 keys of the agents that work for you.</p>
+    <pre class="wentry" id="w-passkey-entry" tabindex="0">${esc(text)}</pre>
+    <div class="wform"><div class="row"><button type="button" class="quiet" id="w-passkey-copy">Copy the entry</button><span class="faint" id="w-passkey-copied" role="status"></span></div></div>`;
+  $("w-passkey-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); $("w-passkey-copied").textContent = "Copied."; }
+    catch { getSelection()?.selectAllChildren($("w-passkey-entry")); $("w-passkey-copied").textContent = "Selected: copy it with your keyboard."; }
   });
 }
 

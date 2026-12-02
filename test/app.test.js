@@ -1,9 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHandler, seal, unseal, safeReturn, allowedPath, BASE, HOME } from "../worker/app.js";
+import { createHandler, seal, unseal, safeReturn, allowedPath } from "../worker/app.js";
+
+// cyberspace-explorer.com: the app at the root of its host (test/base-path.test.js has zazzcat.com/apps/zspace).
+const BASE = "", HOME = "/";
 
 const SITE = "https://cyberspace-explorer.com";
-const env = { GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SESSION_SECRET: "s3cret-s3cret", PUBLIC_ORIGIN: SITE };
+const env = { GITHUB_CLIENT_ID: "cid", GITHUB_CLIENT_SECRET: "sec", SESSION_SECRET: "s3cret-s3cret", LEGACY_URLS: SITE };
 const calls = [];
 const fakeFetch = async (url, init = {}) => {
   calls.push({ url: String(url), init });

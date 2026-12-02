@@ -325,7 +325,7 @@
       "type": "feature",
       "status": "done",
       "priority": "medium",
-      "summary": "A reference or a related entry that names another zspace in the same bundle should open it in the explorer, not leave for its repository.",
+      "summary": "A reference or a related entry that names another zspace in the same bundle should open it in zspace, not leave for its repository.",
       "details": "The bundle menu is the way between zspaces now. With the whole collection at hand, a zspace's related entries ({ \"zspace\": \"#api\" }) and its references to another place could be matched to a bundle id and opened as ?bundle=…&space=…, the place after # included. The page does not show related entries at all yet. Done 2026-12-02: the bundle menu marks each zspace that the current one names in `related` as `#id` or `.#id` with its relation; the page still shows no other related entries.",
       "acceptanceCriteria": [
         "A related entry whose zspace is a bundle id appears in the view, and opens that zspace",

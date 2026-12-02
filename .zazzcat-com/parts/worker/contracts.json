@@ -73,7 +73,7 @@
       ],
       "guarantees": [
         "GET /auth/github/start takes return, a path in the app, and private=1 to ask for private repositories.",
-        "The callback is <PUBLIC_ORIGIN>/auth/github/callback.",
+        "The callback is the one of the address the sign-in started at, <origin><base>/auth/github/callback: https://zazzcat.com/apps/zspace/auth/github/callback for its own OAuth App (ZSPACE_GITHUB_CLIENT_ID), https://cyberspace-explorer.com/auth/github/callback for the old one (GITHUB_CLIENT_ID).",
         "A sign-in ends at the return path, or with ?signin=denied when the reader cancelled at GitHub, or at /?signin=failed.",
         "With REQUIRE_SIGN_IN on, a start without an icelander.net sign-in goes there first and comes back to the start.",
         "POST /auth/sign-out from the app's origin signs out."
@@ -139,7 +139,7 @@
       "guarantees": [
         "GET /api/space?url=<address> answers { id, url, kind, label, status, source, scannedAt, stale, paths, staleViews, needsAi, head } for an enabled address, and 404 for any other.",
         "GET /api/space/<id>/files/<path> answers a view file of an enabled address; a path with an empty, . or .. segment, or not ending in .json, is a 400.",
-        "POST /api/space/<id>/approach answers { stale, rescanning }, queues a rescan only when the address is stale and not already queued, and only from the explorer's own origin.",
+        "POST /api/space/<id>/approach answers { stale, rescanning }, queues a rescan only when the address is stale and not already queued, and only from zspace's own origin.",
         "401 with REQUIRE_SIGN_IN on and no icelander.net sign-in; 503 when the crawler's bindings are missing."
       ],
       "compatibility": "Fields are only added. paths are the address's stored files, relative to its zspace; the page reads its entry document, zspace.json, from among them (index.html, crawled).",
@@ -186,16 +186,16 @@
     },
     {
       "id": "identity-routes",
-      "title": "/identity/auth/* and the app explorer",
-      "summary": "What icelander.net's login service relies on to sign readers in to the explorer.",
+      "title": "<base>/identity/auth/* and the app explorer",
+      "summary": "What icelander.net's login service relies on to sign readers in to zspace.",
       "contractType": "http-api",
       "consumers": [
         "icelander.net's login service, where the app explorer is registered with this callback",
-        "worker/admin.html, which sends the admin to /identity/auth/sign-in?return=%2Fadmin on a 401"
+        "worker/admin.html, which sends the admin to <base>/identity/auth/sign-in?return=<base>/admin on a 401"
       ],
       "guarantees": [
-        "The callback is https://cyberspace-explorer.com/identity/auth/callback, and the app id is explorer.",
-        "GET /identity/auth/sign-in?return=<path> starts a sign-in and comes back to that path on this host.",
+        "The callbacks are https://zazzcat.com/apps/zspace/identity/auth/callback and https://cyberspace-explorer.com/identity/auth/callback, each sent from its own address, and the app id is explorer.",
+        "GET <base>/identity/auth/sign-in?return=<path> starts a sign-in and comes back to that path on this host.",
         "The session is the cookie explorer_identity."
       ],
       "compatibility": "The routes and the cookie are the vendored library's; it is updated by copying a new version, never edited here. Moving the callback or renaming the app means changing its registration in the login service first.",
@@ -203,7 +203,7 @@
       "sources": [
         {
           "path": "worker/app.js",
-          "symbol": "identity"
+          "symbol": "identityFor"
         },
         {
           "path": "worker/vendor/icelander-auth/index.js",
