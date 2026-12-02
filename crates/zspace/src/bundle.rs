@@ -17,6 +17,28 @@ pub const DOC_COMMENTS: &str = "doc-comments.json";
 // Source files that can carry XML doc comments: /// above a declaration (C-family, F#), or three single quotes (Visual Basic).
 const DOC_EXTENSIONS: [&str; 9] = ["cs", "csx", "fs", "fsx", "vb", "cpp", "cc", "cxx", "h"];
 
+// The languages whose doc comments a bundle carries. How the page reads the lines follows the file's extension.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Lang {
+    Xml,
+    Js,
+    Rust,
+    Python,
+}
+
+// The language of a file's doc comments, by its extension.
+pub fn doc_lang(path: &str) -> Option<Lang> {
+    let lower = path.to_ascii_lowercase();
+    let (_, ext) = lower.rsplit_once('.')?;
+    match ext {
+        _ if DOC_EXTENSIONS.contains(&ext) || ext == "hpp" => Some(Lang::Xml),
+        "js" | "mjs" | "cjs" | "jsx" | "ts" | "tsx" => Some(Lang::Js),
+        "rs" => Some(Lang::Rust),
+        "py" => Some(Lang::Python),
+        _ => None,
+    }
+}
+
 // Whether a manifest path is relative and stays below the manifest.
 pub fn contained(path: &str) -> bool {
     !path.is_empty()
@@ -30,10 +52,7 @@ pub fn contained(path: &str) -> bool {
 
 // Whether a file name can carry doc comments.
 pub fn has_doc_comments(path: &str) -> bool {
-    let lower = path.to_ascii_lowercase();
-    lower
-        .rsplit_once('.')
-        .is_some_and(|(_, ext)| DOC_EXTENSIONS.contains(&ext) || ext == "hpp")
+    doc_lang(path).is_some()
 }
 
 // Checks a bundle: the manifest's shape, its integrity, and every zspace in it as `validate` checks a zspace.
@@ -231,7 +250,7 @@ pub fn build(
             };
             let mut found = Map::new();
             for symbol in symbols {
-                if let Some(c) = doc_comment(&text, symbol) {
+                if let Some(c) = doc_comment_in(clean, &text, symbol) {
                     found.insert(symbol.clone(), Value::String(c));
                 }
             }
@@ -373,4 +392,196 @@ pub fn doc_comment(source: &str, symbol: &str) -> Option<String> {
         }
     }
     None
+}
+
+// The doc comment of `symbol` in a source file of this path, whatever its language: the comment's lines with the markers taken off.
+// The page reads them as the file's extension says (index.html, docCommentIn).
+pub fn doc_comment_in(path: &str, source: &str, symbol: &str) -> Option<String> {
+    match doc_lang(path)? {
+        Lang::Xml => doc_comment(source, symbol),
+        lang => doc_lines(source, symbol, lang),
+    }
+}
+
+// The name a symbol ends in (`Type.Member`, a signature with arguments), as one word.
+fn symbol_name(symbol: &str) -> Option<&str> {
+    let bare = symbol.split('(').next().unwrap_or_default();
+    let bare = bare.split('<').next().unwrap_or_default();
+    let name = bare
+        .split(|c: char| ".:#".contains(c) || c.is_whitespace())
+        .rfind(|s| !s.is_empty())?;
+    name.chars().all(is_word).then_some(name)
+}
+
+// Takes off the blank lines at both ends; None when nothing is left.
+fn tidy(mut lines: Vec<String>) -> Option<String> {
+    while lines.first().is_some_and(|l| l.trim().is_empty()) {
+        lines.remove(0);
+    }
+    while lines.last().is_some_and(|l| l.trim().is_empty()) {
+        lines.pop();
+    }
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
+// The doc comment of JavaScript and TypeScript (/** */ above), Rust (/// above) and Python (a docstring below): the same search
+// as the page's docLinesOf.
+fn doc_lines(source: &str, symbol: &str, lang: Lang) -> Option<String> {
+    let name = symbol_name(symbol)?;
+    let lines: Vec<&str> = source.lines().collect();
+    for (i, line) in lines.iter().enumerate() {
+        if !has_word(line, name) {
+            continue;
+        }
+        let t = line.trim();
+        let found = match lang {
+            Lang::Rust if !t.starts_with("//") && !t.starts_with('#') => rust_doc(&lines, i),
+            Lang::Js if !t.starts_with("//") && !t.starts_with('*') && !t.starts_with("/*") => {
+                js_doc(&lines, i)
+            }
+            Lang::Python if python_declares(t, name) => python_doc(&lines, i),
+            _ => None,
+        };
+        if found.is_some() {
+            return found;
+        }
+    }
+    None
+}
+
+fn rust_doc(lines: &[&str], i: usize) -> Option<String> {
+    let mut j = i;
+    while j > 0 && {
+        let p = lines[j - 1].trim();
+        p.starts_with("#[") && p.ends_with(']')
+    } {
+        j -= 1;
+    }
+    let mut got = Vec::new();
+    while j > 0 {
+        let Some(rest) = lines[j - 1].trim().strip_prefix("///") else {
+            break;
+        };
+        if rest.starts_with('/') {
+            break;
+        }
+        got.push(rest.strip_prefix(' ').unwrap_or(rest).to_owned());
+        j -= 1;
+    }
+    got.reverse();
+    (!got.is_empty()).then(|| got.join("\n"))
+}
+
+fn js_doc(lines: &[&str], i: usize) -> Option<String> {
+    let mut j = i;
+    while j > 0 && {
+        let p = lines[j - 1].trim();
+        p.strip_prefix('@')
+            .and_then(|r| r.chars().next())
+            .is_some_and(is_word)
+    } {
+        j -= 1;
+    }
+    if j == 0 || !lines[j - 1].trim_end().ends_with("*/") {
+        return None;
+    }
+    let mut k = j - 1;
+    loop {
+        if lines[k].trim().starts_with("/**") {
+            break;
+        }
+        if (k < j - 1 && lines[k].contains("*/")) || k == 0 {
+            return None;
+        }
+        k -= 1;
+    }
+    let joined = lines[k..j].join("\n");
+    let body = joined.trim();
+    let body = body.strip_prefix("/**").unwrap_or(body);
+    let body = body.strip_suffix("*/").unwrap_or(body);
+    let out = body
+        .split('\n')
+        .enumerate()
+        .map(|(n, l)| {
+            if n == 0 {
+                return l.strip_prefix(' ').unwrap_or(l).trim_end().to_owned();
+            }
+            let l = l.trim_start();
+            match l.strip_prefix('*') {
+                Some(r) if !r.starts_with('/') => {
+                    r.strip_prefix(' ').unwrap_or(r).trim_end().to_owned()
+                }
+                _ => l.trim_end().to_owned(),
+            }
+        })
+        .collect();
+    tidy(out)
+}
+
+// Whether a line declares `def name` or `class name`, with `async` before def allowed.
+fn python_declares(t: &str, name: &str) -> bool {
+    let t = match t.strip_prefix("async") {
+        Some(r) if r.starts_with(char::is_whitespace) => r.trim_start(),
+        _ => t,
+    };
+    let Some(rest) = t
+        .strip_prefix("def")
+        .or_else(|| t.strip_prefix("class"))
+        .filter(|r| r.starts_with(char::is_whitespace))
+    else {
+        return false;
+    };
+    rest.trim_start()
+        .strip_prefix(name)
+        .is_some_and(|r| !r.chars().next().is_some_and(is_word))
+}
+
+fn ends_in_colon(line: &str) -> bool {
+    line.match_indices(':').any(|(at, _)| {
+        let rest = line[at + 1..].trim_start();
+        rest.is_empty() || rest.starts_with('#')
+    })
+}
+
+fn leading_space(line: &str) -> usize {
+    line.len() - line.trim_start().len()
+}
+
+fn python_doc(lines: &[&str], i: usize) -> Option<String> {
+    let mut k = i;
+    while k < lines.len() && !ends_in_colon(lines[k]) {
+        k += 1;
+    }
+    let first = lines.get(k + 1)?;
+    let mut t = first.trim();
+    if t.starts_with(['r', 'R', 'u', 'U'])
+        && (t[1..].starts_with("\"\"\"") || t[1..].starts_with("'''"))
+    {
+        t = &t[1..];
+    }
+    let delim = if t.starts_with("\"\"\"") {
+        "\"\"\""
+    } else if t.starts_with("'''") {
+        "'''"
+    } else {
+        return None;
+    };
+    let indent = leading_space(first);
+    let mut got = Vec::new();
+    let mut line = t[3..].to_owned();
+    let mut n = k + 1;
+    loop {
+        if let Some(end) = line.find(delim) {
+            got.push(line[..end].trim_end().to_owned());
+            break;
+        }
+        got.push(line.trim_end().to_owned());
+        if n >= lines.len() {
+            break;
+        }
+        n += 1;
+        let next = lines.get(n).copied().unwrap_or("");
+        line = next[indent.min(leading_space(next))..].to_owned();
+    }
+    tidy(got)
 }

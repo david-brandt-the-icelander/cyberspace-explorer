@@ -111,6 +111,7 @@
   .zmenu-list a:hover, .zmenu-list a:focus-visible { background: color-mix(in srgb, var(--k-component) 14%, transparent); text-decoration: none; outline: none; }
   .zmenu-list a[aria-current="page"] { background: color-mix(in srgb, var(--k-component) 22%, transparent); }
   .zm-d { display: block; margin-top: 2px; font: 400 13px/1.3 var(--sans); color: var(--ink3); }
+  .zm-rel { margin-left: 8px; padding: 2px 6px; border: 1px dashed var(--hot); border-radius: 99px; font: 500 12px/1 var(--semi); color: var(--ink2); }
   .zm-hub { margin-left: 8px; padding: 2px 6px; border: 1px solid var(--rule); border-radius: 99px; font: 500 12px/1 var(--semi); color: var(--ink3); }
   .zmenu-list .sep { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
   .repo .src { font: 500 13px/1 var(--semi); color: var(--ink3); }
@@ -1037,6 +1038,18 @@ function bundledComment(data, path, symbol) {
   if (!data || !Object.hasOwn(data, file) || !Object.hasOwn(data[file] ?? {}, symbol)) return null;
   return typeof data[file][symbol] === "string" ? data[file][symbol] : null;
 }
+/** The entries of a zspace's `related` that name another zspace of the bundle, as { id, relation }: `#api` and `.#api` name the zspace
+ *  with the id `api`. Anything else (another place, a location, an id the bundle lacks, the zspace itself) names none. */
+function bundleRelated(related, b, selfId) {
+  const out = [], seen = new Set();
+  for (const r of Array.isArray(related) ? related.slice(0, 50) : []) {
+    const m = typeof r?.zspace === "string" ? /^\.?#([^#/]+)$/.exec(r.zspace) : null;
+    if (!m || m[1] === selfId || seen.has(m[1]) || !b.zspaces.some((z) => z.id === m[1])) continue;
+    seen.add(m[1]);
+    out.push({ id: m[1], relation: typeof r.relation === "string" ? r.relation : "other" });
+  }
+  return out;
+}
 /* bundle-world:end */
 
 // ── The repository: GitHub or GitLab, from the address given ─────────────
@@ -1343,7 +1356,10 @@ const bundled = {
  *  new tab all work), the way to a repository of one's own, and a link to where the zspace comes from. */
 function showBundleMenu() {
   const z = bundle.current, home = httpUrl(z.source ?? "");
-  const items = bundle.zspaces.map((x) => `<li role="none"><a role="menuitem" href="${esc(bundleQuery(bundle.url, x.id))}"${x === z ? ` aria-current="page"` : ""}>${esc(x.name)}${x.id === bundle.default ? `<span class="zm-hub">hub</span>` : ""}${x.description ? `<span class="zm-d">${esc(x.description)}</span>` : ""}</a></li>`).join("");
+  // The zspaces this one names in `related` carry how they are related, so a link from the zspace to its neighbours is one click.
+  const near = new Map(bundleRelated(z.related, bundle, z.id).map((r) => [r.id, r.relation]));
+  const item = (x) => `<li role="none"><a role="menuitem" href="${esc(bundleQuery(bundle.url, x.id))}"${x === z ? ` aria-current="page"` : ""}>${esc(x.name)}${x.id === bundle.default ? `<span class="zm-hub">hub</span>` : ""}${near.has(x.id) ? `<span class="zm-rel">${esc(near.get(x.id))}</span>` : ""}${x.description ? `<span class="zm-d">${esc(x.description)}</span>` : ""}</a></li>`;
+  const items = bundle.zspaces.map(item).join("");
   $("repo").innerHTML = `<div class="zmenu"><button type="button" class="zmenu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="zmenu-list" title="The zspaces in ${esc(bundle.name)}"><span class="zm-b">${esc(bundle.name)}</span><span class="zm-sl">/</span><span class="zm-z">${esc(z.name)}</span><span class="zm-car" aria-hidden="true">▾</span></button>`
     + `<ul id="zmenu-list" class="zmenu-list" role="menu" aria-label="The zspaces in ${esc(bundle.name)}" hidden>${items}<li role="none" class="sep"><a role="menuitem" href="?">Open a repository…</a></li></ul></div>`
     + (home ? `<a class="src" href="${esc(home)}" target="_blank" rel="noopener" title="Where ${esc(z.name)} comes from">source</a>` : "");
@@ -1440,6 +1456,8 @@ async function load(address) {
     status(`${entry} is zspace ${head?.zspace ?? "?"}${head?.draft != null ? `, draft ${head.draft}` : ""}; this page reads version ${ZSPACE}, draft ${ZSPACE_DRAFT}.`, "error");
     return;
   }
+  // A bundled zspace's `related` entries that name zspaces of the bundle become links in the bundle menu.
+  if (repo.host === bundled) { repo.zspace.related = head.related; showBundleMenu(); }
   const here = entry.includes("/") ? entry.slice(0, entry.lastIndexOf("/") + 1) : "";
   const inside = (p) => { if (/^\/|\\|(^|\/)\.\.(\/|$)/.test(p)) throw new Error("outside the zspace"); return here + p.replace(/^\.\//, ""); };
   const found = [];
@@ -1839,7 +1857,7 @@ function stateModel(d) {
 }
 
 // <doc-comments>
-/** Source files that can carry XML doc comments: /// above a declaration (C-family, F#), or three single quotes (Visual Basic). */
+/** Source files that can carry XML doc comments: /// above a declaration (C-family, F#), or three single quotes (Visual Basic); docLang below says the rest. */
 const DOC_FILE = /\.(cs|csx|fs|fsx|vb|cpp|cc|cxx|h|hpp)$/i;
 const unxml = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 /** The text of one doc tag as a sentence: references become their names, other tags are dropped. */
@@ -1874,6 +1892,121 @@ function docCommentOf(source, symbol) {
   }
   return null;
 }
+
+// Other languages' doc comments: JSDoc (/** */ above a declaration), Rust (/// above it) and Python (the docstring below it). The lines a
+// bundle carries (doc-comments.json) are the comment's text with its markers taken off; which reader they get follows the file's extension.
+/** The language of a file whose doc comments are read, by its extension: "xml" for the C family, F# and Visual Basic, or null. */
+function docLang(path) {
+  const ext = /\.([a-z0-9]+)$/i.exec(String(path ?? ""))?.[1]?.toLowerCase();
+  if (!ext) return null;
+  if (DOC_FILE.test(`.${ext}`)) return "xml";
+  return { js: "js", mjs: "js", cjs: "js", jsx: "js", ts: "js", tsx: "js", rs: "rust", py: "python" }[ext] ?? null;
+}
+const trimEnd = (s) => s.replace(/\s+$/, "");
+/** The doc comment above (or, in Python, below) the declaration of `symbol` in a source file of `lang`: its lines with the markers taken
+ *  off, or null. The same search the generator makes when it builds a bundle (crates/zspace/src/bundle.rs, doc_comment_in). */
+function docLinesOf(source, symbol, lang) {
+  const name = String(symbol ?? "").replace(/\(.*$/s, "").replace(/<.*$/s, "").split(/[.:#\s]+/).filter(Boolean).pop();
+  if (!name || !/^\w+$/.test(name)) return null;
+  const lines = source.split(/\r?\n/), word = new RegExp(`(?<!\\w)${name}(?!\\w)`);
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!word.test(lines[i])) continue;
+    let found = null;
+    if (lang === "rust") {
+      if (t.startsWith("//") || t.startsWith("#")) continue;
+      let j = i;
+      while (j > 0 && /^#\[.*\]$/.test(lines[j - 1].trim())) j--;
+      const got = [];
+      while (j > 0 && /^\/\/\/(?!\/)/.test(lines[j - 1].trim())) got.unshift(lines[--j].trim().replace(/^\/\/\/ ?/, ""));
+      found = got.length ? got : null;
+    } else if (lang === "js") {
+      if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) continue;
+      let j = i;
+      while (j > 0 && /^@\w+/.test(lines[j - 1].trim())) j--;
+      if (j > 0 && trimEnd(lines[j - 1]).endsWith("*/")) {
+        let k = j - 1;
+        while (k >= 0 && !lines[k].trim().startsWith("/**") && !(k < j - 1 && lines[k].includes("*/"))) k--;
+        if (k >= 0 && lines[k].trim().startsWith("/**")) {
+          const body = lines.slice(k, j).join("\n").trim().replace(/^\/\*\*/, "").replace(/\*\/$/, "");
+          found = body.split("\n").map((l, n) => trimEnd(n ? l.replace(/^\s*\*(?!\/) ?/, "") : l.replace(/^ /, "")));
+          while (found.length && !found[0].trim()) found.shift();
+          while (found.length && !found[found.length - 1].trim()) found.pop();
+          if (!found.length) found = null;
+        }
+      }
+    } else if (lang === "python") {
+      if (!new RegExp(`^(?:async\\s+)?(?:def|class)\\s+${name}(?!\\w)`).test(t)) continue;
+      let k = i;
+      while (k < lines.length && !/:\s*(?:#.*)?$/.test(lines[k])) k++;
+      const open = /^[rRuU]?("""|\'\'\')/.exec((lines[k + 1] ?? "").trim());
+      if (!open) continue;
+      const indent = /^\s*/.exec(lines[k + 1])[0].length, got = [];
+      let line = lines[k + 1].trim().slice(open[0].length);
+      for (let n = k + 1; ; line = (lines[++n] ?? "").slice(Math.min(indent, /^\s*/.exec(lines[n] ?? "")[0].length))) {
+        const end = line.indexOf(open[1]);
+        if (end >= 0) { got.push(line.slice(0, end)); break; }
+        got.push(line);
+        if (n >= lines.length) break;
+      }
+      while (got.length && !got[0].trim()) got.shift();
+      while (got.length && !got[got.length - 1].trim()) got.pop();
+      found = got.length ? got.map(trimEnd) : null;
+    }
+    if (found) return found.join("\n");
+  }
+  return null;
+}
+/** The words of a plain comment as one line of text: code and Markdown marks taken off, links reduced to their text. */
+const plainWords = (s) => s.replace(/\{@(?:link|linkcode|linkplain)\s+([^}|\s]+)(?:[|\s]+([^}]*))?\}/g, (_, a, b) => b || a).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]{1,2}(?=\S)([^`*_]*)[`*_]{1,2}/g, "$1").replace(/\s+/g, " ").trim();
+/** Parses the lines of a JSDoc, Rust or Python doc comment into { summary, remarks, returns, params, throws }, or null for an empty one.
+ *  The first paragraph is the summary and the paragraphs after it the remarks; @param, @returns and @throws (JSDoc), :param:, :returns: and
+ *  :raises: (Python) and the sections # Arguments, # Returns, # Errors, # Panics (Rust) fill the rest. */
+function parseDocPlain(text, lang) {
+  const doc = { summary: "", remarks: "", returns: "", params: [], throws: [] };
+  const paras = [[]];
+  let into = null, fence = false;
+  const add = (list, n, t) => { list.push([n, t]); into = list[list.length - 1]; };
+  for (const raw of String(text).split("\n")) {
+    const line = raw.trim();
+    if (/^(```|~~~)/.test(line)) { fence = !fence; into = null; continue; }
+    if (fence) continue;
+    let m;
+    if (lang === "js" && (m = /^@(param|arg|argument)\s+(?:\{[^}]*\}\s*)?\[?([\w$.]+)[^\s]*\s*-?\s*(.*)$/.exec(line))) { add(doc.params, m[2], m[3]); continue; }
+    if (lang === "js" && (m = /^@(returns?)\s+(?:\{[^}]*\}\s*)?(.*)$/.exec(line))) { doc.returns = m[2]; into = "returns"; continue; }
+    if (lang === "js" && (m = /^@(throws?|exception)\s+(?:\{([^}]*)\}\s*)?(.*)$/.exec(line))) { add(doc.throws, m[2] ?? "", m[3]); continue; }
+    if (lang === "js" && /^@\w+/.test(line)) { into = "skip"; continue; }
+    if (lang === "python" && (m = /^:param\s+(?:\S+\s+)?(\w+):\s*(.*)$/.exec(line))) { add(doc.params, m[1], m[2]); continue; }
+    if (lang === "python" && (m = /^:returns?:\s*(.*)$/.exec(line))) { doc.returns = m[1]; into = "returns"; continue; }
+    if (lang === "python" && (m = /^:raises?\s+(\w+):\s*(.*)$/.exec(line))) { add(doc.throws, m[1], m[2]); continue; }
+    if (lang === "rust" && (m = /^#+\s+(Arguments|Returns|Errors|Panics)\s*$/i.exec(line))) { into = m[1].toLowerCase(); if (into === "errors" || into === "panics") add(doc.throws, m[1], ""); continue; }
+    if (lang === "rust" && /^#+\s/.test(line)) { into = "skip"; continue; }
+    if (!line) { if (into === null && paras[paras.length - 1].length) paras.push([]); else if (into && typeof into !== "string") into = null; continue; }
+    if (into === "skip") continue;
+    if (into === "returns") { doc.returns = `${doc.returns} ${line}`.trim(); continue; }
+    if (into === "arguments") { if ((m = /^[-*]\s+`?([\w$]+)`?\s*[-:–]?\s*(.*)$/.exec(line))) add(doc.params, m[1], m[2]); continue; }
+    if (into === "errors" || into === "panics") { into = doc.throws[doc.throws.length - 1]; }
+    if (Array.isArray(into)) { into[1] = `${into[1]} ${line}`.trim(); continue; }
+    paras[paras.length - 1].push(line);
+  }
+  const [first, ...rest] = paras.filter((p) => p.length).map((p) => plainWords(p.join(" ")));
+  doc.summary = first ?? "";
+  doc.remarks = rest.join(" ");
+  if (doc.returns) doc.returns = plainWords(doc.returns);
+  doc.params = doc.params.map(([n, t]) => [n, plainWords(t)]);
+  doc.throws = doc.throws.map(([n, t]) => [n, plainWords(t)]).filter(([, t]) => t);
+  return doc.summary || doc.remarks || doc.returns || doc.params.length || doc.throws.length ? doc : null;
+}
+/** The doc comment of `symbol` in a source file of this `path`, parsed, whatever its language; null when there is none. */
+function docCommentIn(source, symbol, path) {
+  const lang = docLang(path);
+  if (!lang) return null;
+  if (lang === "xml") return docCommentOf(source, symbol);
+  const lines = docLinesOf(source, symbol, lang);
+  return lines ? parseDocPlain(lines, lang) : null;
+}
+/** A comment a bundle carries, parsed as its file's language reads it. */
+const parseDocFor = (lines, path) => (docLang(path) === "xml" ? parseDoc(lines) : docLang(path) ? parseDocPlain(lines, docLang(path)) : null);
 // </doc-comments>
 
 /** The doc comments a bundled zspace carries, read once (null when it has none or they can't be read): { path: { symbol: lines } }. */
@@ -1883,7 +2016,7 @@ const bundledDoc = async (path, symbol) => {
   if (!file) return null;
   bundledComments ??= fetch(new URL(file, repo.bundle.url).href).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const text = bundledComment(await bundledComments, path, symbol);
-  return text ? parseDoc(text) : null;
+  return text ? parseDocFor(text, path) : null;
 };
 const sourceText = new Map();
 /** A repository file's text, read once; null when it can't be read. */
@@ -1896,7 +2029,7 @@ function readSource(path) {
   return sourceText.get(p);
 }
 /** A placeholder that shows the doc comment of a source reference once the file has been read; nothing for a reference that can't have one. */
-const docSlot = (path, symbol) => (DOC_FILE.test(String(path)) && symbol ? `<span class="xdoc" data-path="${esc(path)}" data-symbol="${esc(symbol)}" hidden></span>` : "");
+const docSlot = (path, symbol) => (docLang(path) && symbol ? `<span class="xdoc" data-path="${esc(path)}" data-symbol="${esc(symbol)}" hidden></span>` : "");
 function docHtml(d) {
   const row = (label, items) => items.length ? `<dt>${label}</dt><dd>${items.map(([n, t]) => `${n ? `<code>${esc(n)}</code> ` : ""}${esc(t)}`).join("<br>")}</dd>` : "";
   const more = [row("Returns", d.returns ? [["", d.returns]] : []), row("Parameters", d.params), row("Throws", d.throws), row("Remarks", d.remarks ? [["", d.remarks]] : [])].join("");
@@ -1906,7 +2039,7 @@ async function fillDoc(el) {
   el.dataset.done = "1";
   let doc;
   if (repo.host === bundled) doc = await bundledDoc(el.dataset.path, el.dataset.symbol);
-  else { const text = await readSource(el.dataset.path); doc = text ? docCommentOf(text, el.dataset.symbol) : null; }
+  else { const text = await readSource(el.dataset.path); doc = text ? docCommentIn(text, el.dataset.symbol, el.dataset.path) : null; }
   if (!doc) return;
   el.innerHTML = docHtml(doc);
   el.hidden = false;

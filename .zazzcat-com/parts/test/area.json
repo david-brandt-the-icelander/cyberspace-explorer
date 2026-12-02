@@ -52,6 +52,9 @@
         },
         {
           "path": "test/signin.test.js"
+        },
+        {
+          "path": "test/doc-languages.test.js"
         }
       ]
     }

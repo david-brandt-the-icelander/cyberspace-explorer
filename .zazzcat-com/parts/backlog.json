@@ -253,10 +253,10 @@
       "id": "bundle-links-between-zspaces",
       "title": "Open a related zspace of the bundle from a link in a view",
       "type": "feature",
-      "status": "proposed",
+      "status": "done",
       "priority": "medium",
       "summary": "A reference or a related entry that names another zspace in the same bundle should open it in the explorer, not leave for its repository.",
-      "details": "The bundle menu is the way between zspaces now. With the whole collection at hand, a zspace's related entries ({ \"zspace\": \"#api\" }) and its references to another place could be matched to a bundle id and opened as ?bundle=…&space=…, the place after # included. The page does not show related entries at all yet.",
+      "details": "The bundle menu is the way between zspaces now. With the whole collection at hand, a zspace's related entries ({ \"zspace\": \"#api\" }) and its references to another place could be matched to a bundle id and opened as ?bundle=…&space=…, the place after # included. The page does not show related entries at all yet. Done 2026-12-02: the bundle menu marks each zspace that the current one names in `related` as `#id` or `.#id` with its relation; the page still shows no other related entries.",
       "acceptanceCriteria": [
         "A related entry whose zspace is a bundle id appears in the view, and opens that zspace",
         "A reference that names no zspace of the bundle behaves as it does now"
@@ -266,7 +266,16 @@
         "by": "agent",
         "date": "2026-12-01"
       },
-      "evidenceStatus": "proposed"
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "bundleRelated"
+        },
+        {
+          "path": "test/bundle.test.js"
+        }
+      ]
     },
     {
       "id": "bundle-switch-in-place",
@@ -275,7 +284,7 @@
       "status": "proposed",
       "priority": "low",
       "summary": "Choosing another zspace in the bundle menu loads the page again; the bundle's manifest is read again and nothing is kept.",
-      "details": "Clearing what load() fills (byFolder, byPath, the tree, the inspector and the Cyberspace stage) and loading the next zspace in place would make the switch instant and could keep each zspace's documents once read. Done only if the reload is felt to be slow.",
+      "details": "Clearing what load() fills (byFolder, byPath, the tree, the inspector and the Cyberspace stage) and loading the next zspace in place would make the switch instant and could keep each zspace's documents once read. Done only if the reload is felt to be slow. Not done: switching reloads the manifest and one zspace, and nothing shows that this is felt to be slow.",
       "acceptanceCriteria": [
         "Switching zspaces keeps Back and Forward, History and the theme",
         "No state of the previous zspace shows in the next"
@@ -291,10 +300,10 @@
       "id": "bundle-doc-comments-more-languages",
       "title": "Doc comments of other languages in a bundle",
       "type": "feature",
-      "status": "proposed",
+      "status": "done",
       "priority": "low",
       "summary": "A bundle carries the XML doc comments of C-family, F# and Visual Basic sources; JSDoc, Rust and Python doc comments are not extracted.",
-      "details": "The page shows a doc comment only for the extensions DOC_FILE names, and the generator extracts only those. Another language needs both sides to learn it, and the format of the comment lines in doc-comments.json to say which language they are.",
+      "details": "The page shows a doc comment only for the extensions DOC_FILE names, and the generator extracts only those. Another language needs both sides to learn it, and the format of the comment lines in doc-comments.json to say which language they are. Done 2026-12-02: JavaScript and TypeScript (JSDoc), Rust and Python; the lines in doc-comments.json stay the comment's text with its markers off, and how they are read follows the file's extension.",
       "acceptanceCriteria": [
         "The generator extracts the comments of the language",
         "The page shows them the same way, in a bundle and from a repository"
@@ -304,7 +313,20 @@
         "by": "agent",
         "date": "2026-12-01"
       },
-      "evidenceStatus": "proposed"
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "index.html",
+          "symbol": "docCommentIn"
+        },
+        {
+          "path": "crates/zspace/src/bundle.rs",
+          "symbol": "doc_comment_in"
+        },
+        {
+          "path": "test/doc-languages.test.js"
+        }
+      ]
     }
   ]
 }

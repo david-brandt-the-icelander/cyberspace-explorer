@@ -9,7 +9,7 @@ const block = html.match(/\/\* bundle-world:start \*\/([\s\S]*?)\/\* bundle-worl
 assert.ok(block, "index.html has no bundle-world block");
 const context = vm.createContext({ URL, URLSearchParams });
 vm.runInContext(block[1], context);
-const f = vm.runInContext("({ bundleUrl, parseBundle, pickZspace, bundleQuery, bundleIdentity, addressQuery, sourceBlob, httpUrl, bundledComment, bundlePathOk, BUNDLE_ADDRESS })", context);
+const f = vm.runInContext("({ bundleUrl, parseBundle, pickZspace, bundleRelated, bundleQuery, bundleIdentity, addressQuery, sourceBlob, httpUrl, bundledComment, bundlePathOk, BUNDLE_ADDRESS })", context);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 const fixture = JSON.parse(await readFile(new URL("./fixtures/bundle/bundle.json", import.meta.url), "utf8"));
@@ -127,4 +127,14 @@ test("the doc comments of the fixture are those the page parses", async () => {
   assert.equal(parsed.returns, "The stored order.");
   assert.deepEqual(parsed.params, [["cart", "What the customer chose, and the pickup time."]]);
   assert.deepEqual(parsed.throws, [["CardDeclined", "The card was refused."]]);
+});
+
+test("a related entry that names a zspace of the bundle is a link to it; any other names none", () => {
+  const b = f.parseBundle(fixture, "https://x.test/b/bundle.json");
+  const ids = b.zspaces.map((z) => z.id), other = ids.find((i) => i !== ids[0]);
+  assert.deepEqual(plain(f.bundleRelated([{ zspace: `#${other}`, relation: "service" }], b, ids[0])), [{ id: other, relation: "service" }]);
+  assert.deepEqual(plain(f.bundleRelated([{ zspace: `.#${other}` }, { zspace: `#${other}`, relation: "sibling" }], b, ids[0])), [{ id: other, relation: "other" }]);
+  for (const r of [{ zspace: `#${ids[0]}` }, { zspace: "#nothing" }, { zspace: `api#${other}` }, { zspace: "#a/b" }, { location: "https://x.test/z.json" }, { zspace: 3 }, null]) assert.deepEqual(plain(f.bundleRelated([r], b, ids[0])), [], JSON.stringify(r));
+  assert.deepEqual(plain(f.bundleRelated(undefined, b, ids[0])), []);
+  assert.deepEqual(plain(f.bundleRelated("#api", b, ids[0])), []);
 });
