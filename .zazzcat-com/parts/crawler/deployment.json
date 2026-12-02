@@ -85,6 +85,12 @@
       "description": "DNS over HTTPS and registration data."
     },
     {
+      "id": "public-sources",
+      "name": "crt.sh and index.commoncrawl.org",
+      "kind": "external-service",
+      "description": "Certificate Transparency's hostnames and Common Crawl's index of archived pages."
+    },
+    {
       "id": "anthropic",
       "name": "Anthropic API",
       "kind": "external-service",
@@ -183,6 +189,12 @@
     {
       "from": "crawler",
       "to": "dns",
+      "kind": "connects-to",
+      "description": "HTTPS."
+    },
+    {
+      "from": "crawler",
+      "to": "public-sources",
       "kind": "connects-to",
       "description": "HTTPS."
     },

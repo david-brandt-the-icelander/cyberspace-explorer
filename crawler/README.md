@@ -20,13 +20,13 @@ It is a Cloudflare Worker of its own, with no public routes:
 
 **Websites** are read as the [zspace standard](../docs/standard/zspace-metadata-standard.md) describes:
 - `/.well-known/zazzcat-com/zspace.json` first. A site that publishes it is shown as it describes itself: the entry document and the files it names are kept as they are. A site cannot be listed, so its documents are embedded or named by `file`.
-- Otherwise robots.txt, its sitemaps, the front page, a sample of each section's pages, DNS and RDAP.
+- Otherwise robots.txt, its sitemaps, the front page, a sample of each section's pages, DNS and RDAP, and the hostnames Certificate Transparency (crt.sh) knows under its domain, asked once a week at most. A site that keeps the crawler out (robots.txt disallows its front page, or the server answers 401, 403 or 451) shows instead the interior Common Crawl's latest crawls saw, asked once a month at most and marked with the crawl; its pages are not read, only their addresses.
 
 Every request goes through `src/fetcher.js`, which does four things:
 - obeys robots.txt;
 - honours `Cache-Control`, `Expires`, `ETag` and `Last-Modified`, and revalidates instead of refetching;
 - spaces requests to one host;
-- stops at a budget of requests per run (`pages_per_scan` plus an allowance for robots.txt, sitemaps, DNS and RDAP). A site that needs more continues in a later run from where it stopped.
+- stops at a budget of requests per run (`pages_per_scan` plus an allowance for robots.txt, sitemaps, DNS, RDAP, Certificate Transparency and Common Crawl). A site that needs more continues in a later run from where it stopped.
 
 ## The AI step
 

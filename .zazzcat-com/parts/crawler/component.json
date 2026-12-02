@@ -66,7 +66,7 @@
     {
       "id": "web",
       "name": "Web source",
-      "responsibility": "Reads /.well-known/zazzcat-com/zspace.json first (src/wellknown.js) and keeps a cooperating site's entry document and the files it names; otherwise robots.txt, sitemaps, the front page, a sample of each section, DNS and RDAP, kept for the AI step.",
+      "responsibility": "Reads /.well-known/zazzcat-com/zspace.json first (src/wellknown.js) and keeps a cooperating site's entry document and the files it names; otherwise robots.txt, sitemaps, the front page, a sample of each section, DNS and RDAP, the hostnames Certificate Transparency knows (once a week at most) and, for a site that keeps the crawler out, its interior as Common Crawl last saw it (once a month at most), kept for the AI step (src/sources.js).",
       "area": "crawler/src"
     },
     {
@@ -128,6 +128,12 @@
       "id": "dns",
       "name": "DNS over HTTPS and RDAP",
       "responsibility": "cloudflare-dns.com and rdap.org: a site's records and registration.",
+      "external": true
+    },
+    {
+      "id": "public-sources",
+      "name": "Certificate Transparency and Common Crawl",
+      "responsibility": "crt.sh, for the hostnames certificates were issued for, and index.commoncrawl.org, for the pages of a site that its crawls saw.",
       "external": true
     },
     {
@@ -227,6 +233,12 @@
       "to": "dns",
       "kind": "depends-on",
       "description": "Records and registration."
+    },
+    {
+      "from": "fetcher",
+      "to": "public-sources",
+      "kind": "depends-on",
+      "description": "Certificate names, and the archive's index of a site that keeps the crawler out."
     },
     {
       "from": "scan",

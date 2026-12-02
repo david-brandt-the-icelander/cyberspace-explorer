@@ -429,6 +429,46 @@
           "symbol": "shape each section's building"
         }
       ]
+    },
+    {
+      "id": "public-source-lookups",
+      "title": "Certificate Transparency and Common Crawl are asked sparingly, through the fetcher",
+      "summary": "crt.sh once a week and Common Crawl's index once a month for a site that keeps the crawler out, each by one to three requests of the scan's budget, with no page of the walled site read.",
+      "status": "accepted",
+      "context": "The backlog item more-web-sources asked for both sources. Both are third parties that do not belong to the site, crt.sh is slow and Common Crawl's index is public but shared.",
+      "decision": "A scan that finishes asks crt.sh for the hostnames under the site's registrable domain when its last answer is a week old, and, when the front page is refused by robots.txt (or answers 401, 403 or 451), asks Common Crawl's index API (the list of crawls, then the index of the newest two until one has pages) when its last answer is a month old. The answers are kept in the site's raw data and shown in the views, marked with the crawl; the AI step reads the archived sections from their addresses alone, so no page of the walled site is requested and no archived page is fetched.",
+      "rationale": "Both go through the fetcher, so the honest user agent, the pause and the request budget apply, and a lookup that fails leaves the older answer. Reading addresses only keeps a walled site's text out of the AI step, as its owner asked by walling it off.",
+      "options": [
+        {
+          "title": "The CDX index API, kept for a month",
+          "consequences": "One list of crawls and one or two small queries; the interior is addresses and capture dates, not text. Chosen."
+        },
+        {
+          "title": "Byte-range binary search over Common Crawl's index files, as the Festi prototype did",
+          "consequences": "More requests and code for the same list of addresses."
+        },
+        {
+          "title": "Also read the archived pages from the WARC files",
+          "consequences": "Gives the AI step text, but fetches and decompresses pages of a site that asked not to be crawled."
+        }
+      ],
+      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedOn": "2026-12-02",
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-02"
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "crawler/src/sources.js"
+        },
+        {
+          "path": "crawler/src/web.js",
+          "symbol": "scanWeb"
+        }
+      ]
     }
   ]
 }

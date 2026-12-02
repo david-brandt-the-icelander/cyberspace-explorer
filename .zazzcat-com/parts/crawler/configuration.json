@@ -147,7 +147,7 @@
     {
       "id": "pages-per-scan",
       "title": "Pages per run",
-      "summary": "How many requests a run may make besides its allowance of 40 for robots.txt, sitemaps, the entry document, DNS and RDAP.",
+      "summary": "How many requests a run may make besides its allowance of 46 for robots.txt, sitemaps, the entry document, DNS, RDAP, Certificate Transparency and Common Crawl.",
       "key": "pages_per_scan",
       "type": "integer",
       "sensitive": false,

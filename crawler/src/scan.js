@@ -7,7 +7,7 @@ import { scanWeb } from "./web.js";
 import * as store from "./store.js";
 import { runAi } from "./ai.js";
 
-const OVERHEAD = 40; // requests a scan needs besides pages: robots.txt, sitemaps, DNS, RDAP, the well-known file
+const OVERHEAD = 46; // requests a scan needs besides pages: robots.txt, sitemaps, DNS, RDAP, the well-known file, Certificate Transparency and Common Crawl
 
 /** The user agent the crawler sends: its name, version and where to read about it. */
 export const userAgent = (env) => env.USER_AGENT ?? "cyberspace-crawler/1.0 (+https://cyberspace-explorer.com/crawler)";
