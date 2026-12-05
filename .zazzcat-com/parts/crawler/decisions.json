@@ -452,7 +452,7 @@
           "consequences": "Gives the AI step text, but fetches and decompresses pages of a site that asked not to be crawled."
         }
       ],
-      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedBy": "the owner, 2026-12-05",
       "decidedOn": "2026-12-02",
       "origin": {
         "kind": "conversation",
@@ -492,7 +492,7 @@
       ],
       "decision": "The setting ai_budget_tokens (0: none) is the month's budget, and the use is counted in ai_used_YYYY-MM, added to by one statement after each answer. runAi checks it before every answer; at or over the budget it asks nothing, a scan sends no AI message, and the address keeps needing the AI step until a month with room.",
       "rationale": "The simplest limit that stops the spending and says why readings are missing.",
-      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedBy": "the owner, 2026-12-05",
       "decidedOn": "2026-12-02",
       "origin": {
         "kind": "conversation",

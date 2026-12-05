@@ -282,7 +282,7 @@
       ],
       "decision": "isAdmin(user, env) is true for a user holding the role explorer:admin, and also, when the Worker's variable ADMIN_TENANT names a tenant (t-…), for a user who is an admin or owner of that tenant, as the login service reports it. Without ADMIN_TENANT, or for a user whose session reports no such tenant, nothing changes. The variable is not set in wrangler.jsonc: the owner sets it, and has the login service report tenants to the app explorer.",
       "rationale": "The owner's single-tenant rule gives one place to keep who may administer zspace, and the login service already knows it; the role stays for whoever the login service grants it.",
-      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedBy": "the owner, 2026-12-05",
       "decidedOn": "2026-12-02",
       "origin": {
         "kind": "conversation",
