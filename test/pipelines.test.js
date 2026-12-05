@@ -28,12 +28,18 @@ test("every step names a folder with a Dockerfile and a run.sh, under a path the
   }
 });
 
-test("only the last step of a pipeline deploys, and a deploying step names the key it needs", () => {
+test("one step starts the deploy phase, and every deploy-phase step names the key it needs", () => {
   for (const [name, p] of Object.entries(pipelines)) {
     const deploying = p.steps.filter((s) => s.deploys);
-    assert.deepEqual(deploying.map((s) => s.name), [p.steps.at(-1).name], name);
+    assert.equal(deploying.length, 1, name);
   }
-  for (const n of ["site", "crawler"]) assert.deepEqual(pipelines[n].steps.at(-1).config, ["CLOUDFLARE_API_TOKEN"], n);
+  assert.deepEqual(pipelines.generator.steps.filter((s) => s.deploys).map((s) => s.name), ["release"]);
+  for (const n of ["site", "crawler"]) {
+    const steps = pipelines[n].steps, first = steps.findIndex((s) => s.deploys);
+    assert.deepEqual(steps.slice(first).map((s) => s.name), ["provision", "deploy"], n);
+    assert.equal(steps[first].path, ".zazzle/zizd/provision", n);
+    for (const s of steps.slice(first)) assert.deepEqual(s.config, ["CLOUDFLARE_API_TOKEN"], `${n}/${s.name}`);
+  }
   assert.deepEqual(pipelines.generator.environments.release.config, { release: ["GITHUB_RELEASE_TOKEN"] });
   assert.equal(pipelines.generator.environments.release.branch, "release/generator");
 });
@@ -48,5 +54,17 @@ test("the README's pipeline files are the ones in this folder", async () => {
     const block = readme.match(new RegExp("`" + name + "`:\\n\\n```json\\n([\\s\\S]*?)\\n```"))?.[1];
     assert.ok(block, `README has ${name}`);
     assert.deepEqual(JSON.parse(block), p, name);
+  }
+});
+
+test("provision creates the resources both Workers' configurations name", async () => {
+  const run = await readFile(new URL(".zazzle/zizd/provision/run.sh", root), "utf8");
+  const names = (re) => [...run.matchAll(re)].map((m) => m[1]);
+  const [db] = names(/^db=(\S+)/gm), [bucket] = names(/ bucket=(\S+)/gm), [queues] = names(/ queues="([^"]+)"/gm);
+  for (const f of ["wrangler.jsonc", "crawler/wrangler.jsonc"]) {
+    const c = await readFile(new URL(f, root), "utf8");
+    assert.match(c, new RegExp(`"database_name": "${db}"`), f);
+    assert.match(c, new RegExp(`"bucket_name": "${bucket}"`), f);
+    for (const q of [...c.matchAll(/"(?:queue|dead_letter_queue)": "([^"]+)"/g)].map((m) => m[1])) assert.ok(queues.split(" ").includes(q), `${f}: ${q}`);
   }
 });

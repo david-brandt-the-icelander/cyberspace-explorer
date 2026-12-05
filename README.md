@@ -135,9 +135,11 @@ The session is `explorer_session`, `Path=<base or />; HttpOnly; Secure; SameSite
 - **A repository** is reread by its git history: only the zspace documents that changed since the last commit it read.
 - **A website** is reread by its own caching headers. A site that publishes a zspace at [`/.well-known/zazzcat-com/zspace.json`](docs/cyberspace-protocol.md) is shown as it describes itself. For any other site, the crawler collects what the site makes public (robots.txt, sitemaps, a sample of its pages, DNS and registration), for an AI step to turn into zspace documents.
 
-It obeys robots.txt and keeps to a budget of requests per run. It needs a database, a bucket and queues that the owner creates once ([crawler/README.md](crawler/README.md), "Setting it up once").
+It obeys robots.txt and keeps to a budget of requests per run. It needs a database, a bucket and queues, which its zizd deploy creates when they are missing ([crawler/README.md](crawler/README.md), "Setting it up once").
 
 ## Deploying
+
+The zizd pipelines in [`.zazzle/zizd/`](.zazzle/zizd/README.md) build and deploy this repository, creating the Cloudflare resources they need. The legacy container below keeps running until the cutover.
 
 This repository has no GitHub Actions. Its CI, deploys and releases run in a Docker container defined in [`cyberspace-explorer/` of continuous_integration_and_delivery](https://github.com/david-brandt-the-icelander/continuous_integration_and_delivery/tree/main/cyberspace-explorer), a **private** repository; its README says how to set it up and run it by hand. The container polls this repository ([pipeline](.zazzcat-com/parts/pipeline.json), [decision `leave-github-actions`](.zazzcat-com/parts/decisions.json)):
 

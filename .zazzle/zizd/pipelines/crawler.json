@@ -7,6 +7,7 @@
     "crawler",
     "package.json",
     ".zazzle/zizd/test",
+    ".zazzle/zizd/provision",
     ".zazzle/zizd/crawler"
   ],
   "steps": [
@@ -19,12 +20,19 @@
       "path": ".zazzle/zizd/crawler/build"
     },
     {
-      "name": "deploy",
-      "path": ".zazzle/zizd/crawler/deploy",
+      "name": "provision",
+      "path": ".zazzle/zizd/provision",
       "config": [
         "CLOUDFLARE_API_TOKEN"
       ],
       "deploys": true
+    },
+    {
+      "name": "deploy",
+      "path": ".zazzle/zizd/crawler/deploy",
+      "config": [
+        "CLOUDFLARE_API_TOKEN"
+      ]
     }
   ],
   "supersede": true,

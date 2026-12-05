@@ -60,34 +60,11 @@ Changed from `/admin`, stored in the `settings` table:
 
 ## Setting it up once (the owner)
 
-The crawler needs Workers Paid for Queues. Run these from the repository root.
+The crawler needs Workers Paid for Queues.
 
-1. Create the database, the bucket and the queues. The first command prints the database id: put it in `crawler/wrangler.jsonc` and `wrangler.jsonc`, in place of `REPLACE-WITH-D1-DATABASE-ID`.
-
-   ```bash
-   npx wrangler@4.156.1 d1 create cyberspace
-   ```
-
-   ```bash
-   npx wrangler@4.156.1 r2 bucket create cyberspace
-   ```
-
-   ```bash
-   npx wrangler@4.156.1 queues create cyberspace-scans
-   ```
-
-   ```bash
-   npx wrangler@4.156.1 queues create cyberspace-scans-failed
-   ```
-
-2. Create the tables:
-
-   ```bash
-   npx wrangler@4.156.1 d1 execute cyberspace --remote --file crawler/schema.sql -c crawler/wrangler.jsonc
-   ```
-
-3. Give the deploy's Cloudflare API token these permissions as well: **Account → D1: Edit**, **Account → Workers R2 Storage: Edit** and **Account → Queues: Edit**. It is the CI/CD container's secret file `secrets/cloudflare_api_token` (the README's "Deploying"), not a repository secret.
-4. Set the crawler's secrets (after its first deploy). `ANTHROPIC_API_KEY` is needed for the AI step; the two tokens are optional, read-only, and only raise the hosts' rate limits.
+1. The database, the bucket and the queues are created by the zizd pipelines' `provision` step (`.zazzle/zizd/README.md`) whenever one is missing, and `crawler/schema.sql` is applied on every deploy. Nothing to do by hand. The database id in `crawler/wrangler.jsonc` and `wrangler.jsonc` is only for running by hand: a deploy writes the real one over it.
+2. The deploy's Cloudflare API token, `CLOUDFLARE_API_TOKEN` in the tenant's zeecrets bundle `zizd-shared-deploy`, needs **Account → D1: Edit**, **Account → Workers R2 Storage: Edit** and **Account → Queues: Edit** besides the Worker permissions (`.zazzle/zizd/README.md`, "Config keys").
+3. Set the crawler's secrets (after its first deploy). `ANTHROPIC_API_KEY` is needed for the AI step; the two tokens are optional, read-only, and only raise the hosts' rate limits.
 
    ```bash
    npx wrangler@4.156.1 secret put ANTHROPIC_API_KEY -c crawler/wrangler.jsonc
@@ -97,7 +74,7 @@ The crawler needs Workers Paid for Queues. Run these from the repository root.
    npx wrangler@4.156.1 secret put GITHUB_TOKEN -c crawler/wrangler.jsonc
    ```
 
-5. Let the admins into `/admin`. It is for readers signed in to icelander.net who hold its role `explorer:admin`. That role has to exist in icelander.net's login service (`ROLES` in its `accounts/src/config.js`), and its `accounts` Worker has to be deployed with the app `explorer` (README.md, "Setting it up once", step 0). The owners hold every role; grant it to anyone else on the login service's admin page. Alternatively set the Worker's variable `ADMIN_TENANT` (in `wrangler.jsonc`) to the explorer's tenant id (`t-…`) and have the login service report tenants to the app `explorer`: the tenant's admins and owners then open `/admin` too. Until one of the two is set up nobody gets in, not even the owner.
+4. Let the admins into `/admin`. It is for readers signed in to icelander.net who hold its role `explorer:admin`. That role has to exist in icelander.net's login service (`ROLES` in its `accounts/src/config.js`), and its `accounts` Worker has to be deployed with the app `explorer` (README.md, "Setting it up once", step 0). The owners hold every role; grant it to anyone else on the login service's admin page. Alternatively set the Worker's variable `ADMIN_TENANT` (in `wrangler.jsonc`) to the explorer's tenant id (`t-…`) and have the login service report tenants to the app `explorer`: the tenant's admins and owners then open `/admin` too. Until one of the two is set up nobody gets in, not even the owner.
 
 ## Tests
 

@@ -1,13 +1,13 @@
 # Deploy zspace's Worker from the build step's artifacts, as the legacy runner's deploy.sh does for it:
-#   1. refuse without CLOUDFLARE_API_TOKEN, without the artifacts, with the crawler's database placeholder still in
-#      wrangler.jsonc, or with a custom build command in it;
+#   1. refuse without CLOUDFLARE_API_TOKEN, without the artifacts, without the provision step's database id, or with a
+#      custom build command in wrangler.jsonc; the database id is set to the provisioned one;
 #   2. wrangler deploy of the bundle as it is (--no-bundle);
 #   3. smoke, at both addresses (decision zazzcat-home): https://zazzcat.com/apps/zspace/ and https://cyberspace-explorer.com/
 #      say "<title>zspace</title>" and their /auth/me answers, and /crawler says "cyberspace-crawler";
 #   4. if the smoke test fails, wrangler rollback, and the step fails.
 # A halt request (ZAZZLE_HALT_FILE) is honoured before the deploy, with exit 75. Once the Worker is deployed the smoke
-# test and its rollback always run: they decide whether what was just deployed may stay. No migrations: the crawler's
-# schema (crawler/schema.sql) is applied by the owner, never from a pipeline, as today.
+# test and its rollback always run: they decide whether what was just deployed may stay. The database, bucket and
+# queues are created, and the crawler's schema (crawler/schema.sql) applied, by the `provision` step before this one.
 #
 # DEPLOY_DRY_RUN=1, for trying the step by hand only (no pipeline names it): no credentials needed,
 # `wrangler deploy --dry-run` instead of the deploy, the smoke test reads the live site, and a rollback is only logged.
@@ -24,9 +24,11 @@ for f in worker/index.js wrangler.jsonc; do
 done
 rm -rf /tmp/deploy && cp -R "$art" /tmp/deploy
 cd /tmp/deploy
-if grep -q REPLACE-WITH-D1-DATABASE-ID wrangler.jsonc; then
-  echo "refusing: wrangler.jsonc still holds REPLACE-WITH-D1-DATABASE-ID (crawler/README.md, \"Setting it up once\")" >&2; exit 1
-fi
+# The database is the one `provision` found or created, whatever id the repository's configuration holds.
+dbid=$(cat "${ZAZZLE_ARTIFACTS:-/zazzle/input/artifacts}/provision/DATABASE_ID" 2>/dev/null || true)
+case $dbid in ""|*[!0-9a-f-]*) echo "refusing: no database id from the provision step" >&2; exit 1 ;; esac
+sed -i -E "s/(\"database_id\"[[:space:]]*:[[:space:]]*\")[^\"]*\"/\\1$dbid\"/" wrangler.jsonc
+grep -q "\"database_id\": *\"$dbid\"" wrangler.jsonc || { echo "refusing: could not set the database id in wrangler.jsonc" >&2; exit 1; }
 if grep -qE '"build"[[:space:]]*:' wrangler.jsonc; then echo "refusing: wrangler.jsonc has a build command" >&2; exit 1; fi
 echo "deploying cyberspace-explorer $(cat BUILD 2>/dev/null || echo '?') with wrangler $(wrangler --version)${dry:+ (dry run)}"
 
