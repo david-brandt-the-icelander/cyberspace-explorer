@@ -40,7 +40,7 @@ test("one step starts the deploy phase, and every deploy-phase step names the ke
     assert.equal(steps[first].path, ".zazzle/zizd/provision", n);
     for (const s of steps.slice(first)) assert.deepEqual(s.config, ["CLOUDFLARE_API_TOKEN"], `${n}/${s.name}`);
   }
-  assert.deepEqual(pipelines.generator.environments.release.config, { release: ["GITHUB_RELEASE_TOKEN"] });
+  assert.deepEqual(pipelines.generator.environments.release.config, { release: ["GITHUB_TOKEN"] });
   assert.equal(pipelines.generator.environments.release.branch, "release/generator");
 });
 

@@ -37,7 +37,7 @@ Every Rust step keeps cargo's registry and target directory in `/tmp`. Every ste
 
 The deploy and release steps:
 
-- **Credentials.** They refuse without their credentials (`CLOUDFLARE_API_TOKEN`, or `GITHUB_RELEASE_TOKEN`) and
+- **Credentials.** They refuse without their credentials (`CLOUDFLARE_API_TOKEN`, or `GITHUB_TOKEN`) and
   without the build's artifacts. The release step also refuses outside the `release` environment, artifacts of another
   commit, and binaries that do not match the build's `SHA256SUMS`.
 - **Never rebuild.** They deploy what `/zazzle/input/artifacts/build/` holds and nothing else. The Worker steps also
@@ -134,7 +134,7 @@ step publishes in one go.
     { "name": "release", "path": ".zazzle/zizd/generator/release", "deploys": true }
   ],
   "environments": {
-    "release": { "branch": "release/generator", "config": { "release": ["GITHUB_RELEASE_TOKEN"] } }
+    "release": { "branch": "release/generator", "config": { "release": ["GITHUB_TOKEN"] } }
   },
   "supersede": true,
   "halt": { "deployment": "should" }
@@ -164,7 +164,7 @@ These are names only. The values are in the tenant's zeecrets, which zazzle read
 | Key | Steps | zeecrets bundle | What it needs |
 |---|---|---|---|
 | `CLOUDFLARE_API_TOKEN` | `site` and `crawler`: `provision`, `deploy` | `zizd-shared-deploy` (every deployer of the tenant; no builder) | Account: Workers Scripts, D1, Workers R2 Storage and Queues: Edit. Zone: Workers Routes: Edit on cyberspace-explorer.com and zazzcat.com, DNS: Edit on cyberspace-explorer.com. |
-| `GITHUB_RELEASE_TOKEN` | `generator` → `release`, in `release` | the pipeline's deploy bundle, `zizd-p-H-deploy` | Contents: write on this repository, to create the tag and the release. |
+| `GITHUB_TOKEN` | `generator` → `release`, in `release` | `zizd-shared`, the tenant-wide bundle (a `GITHUB_RELEASE_TOKEN` given to the pipeline wins) | Contents: write on this repository, to create the tag and the release. |
 
 `CLOUDFLARE_ACCOUNT_ID` is not needed, because both configurations name `account_id`. The build-phase steps need no
 key: the repository is public and every dependency comes from public registries. The builder's own `GITHUB_TOKEN` and
