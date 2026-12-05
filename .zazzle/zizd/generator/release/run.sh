@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Release cyberspace-generator from the build step's artifacts, in the `release` environment only:
-#   1. refuse outside the release environment, without GITHUB_TOKEN (or GITHUB_RELEASE_TOKEN), or without the build's artifacts (and
+#   1. do nothing outside the release environment; refuse without GITHUB_TOKEN (or GITHUB_RELEASE_TOKEN), or without the build's artifacts (and
 #      refuse artifacts of another commit, or binaries that do not match their SHA256SUMS);
 #   2. the version is [workspace.package] version in the repository's Cargo.toml, and must be the build's VERSION;
 #      the tag is generator-v<version>;
@@ -30,7 +30,12 @@ say() { printf '%s\n' "$*"; }
 refuse() { say "refusing: $*" >&2; exit 1; }
 halted() { if [ -n "${ZAZZLE_HALT_FILE:-}" ] && [ -f "$ZAZZLE_HALT_FILE" ]; then say "halting before $1: $(cat "$ZAZZLE_HALT_FILE")"; exit 75; fi; }
 
-[ "${ZAZZLE_ENV:-}" = release ] || refuse "cyberspace-generator is released from the release environment only (ZAZZLE_ENV=${ZAZZLE_ENV:-none})"
+# The base pipeline (main) deploys too, since a deployer may serve every pipeline: there is nothing to release there, as
+# the build step built nothing, so it says so and succeeds.
+if [ "${ZAZZLE_ENV:-}" != release ]; then
+  say "not the release environment (ZAZZLE_ENV=${ZAZZLE_ENV:-none}): cyberspace-generator is released from release/generator only; nothing to do"
+  exit 0
+fi
 # The tenant's GITHUB_TOKEN from zeecrets (bundle zizd-shared); a GITHUB_RELEASE_TOKEN given to the pipeline wins.
 token=${GITHUB_RELEASE_TOKEN:-${GITHUB_TOKEN:-}}
 [ -n "$token" ] || [ -n "$dry" ] || refuse "GITHUB_TOKEN (or GITHUB_RELEASE_TOKEN) is needed"
