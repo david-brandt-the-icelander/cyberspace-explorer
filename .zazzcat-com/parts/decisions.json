@@ -1713,7 +1713,7 @@
       ],
       "decision": "The status line says it: with a repository shown, a sign-in that comes back with `signin=denied` or `signin=failed` beside `?url=` puts GitHub's sentence (\"GitHub sign-in was cancelled.\" or \"GitHub sign-in didn't work. Try again.\") ahead of what the loader says, in the error colour, and the page drops `signin` from its address so a reload does not say it again.",
       "rationale": "The smallest of the two options: one sentence, no new element, and a cancelled or failed sign-in is never silent.",
-      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedBy": "the owner, 2026-12-05",
       "decidedOn": "2026-12-02"
     },
     {
