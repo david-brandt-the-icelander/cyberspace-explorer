@@ -38,7 +38,7 @@ Every Rust step keeps cargo's registry and target directory in `/tmp`. Every ste
 The deploy and release steps:
 
 - **Credentials.** They refuse without their credentials (`CLOUDFLARE_API_TOKEN`, or `GITHUB_TOKEN`) and
-  without the build's artifacts. The release step also refuses outside the `release` environment, artifacts of another
+  without the build's artifacts. Outside the `release` environment the release step does nothing and succeeds. It refuses artifacts of another
   commit, and binaries that do not match the build's `SHA256SUMS`.
 - **Never rebuild.** They deploy what `/zazzle/input/artifacts/build/` holds and nothing else. The Worker steps also
   refuse without `provision`'s `DATABASE_ID`, or a configuration with a custom `build` command, which wrangler would
@@ -154,7 +154,7 @@ Notes on these files:
   - `david-brandt-the-icelander/cyberspace-explorer:crawler`
   - `david-brandt-the-icelander/cyberspace-explorer:generator@release`
 
-  It does not serve the base `generator`, whose release step would only refuse.
+  A deployer that also serves the base `generator` (one serving `*/*:*`) runs its release step, which does nothing and succeeds.
 
 ## Config keys
 
