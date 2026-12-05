@@ -14,6 +14,7 @@
     "vscode",
     "package.json",
     ".zazzle/zizd/test",
+    ".zazzle/zizd/provision",
     ".zazzle/zizd/site"
   ],
   "steps": [
@@ -26,12 +27,19 @@
       "path": ".zazzle/zizd/site/build"
     },
     {
-      "name": "deploy",
-      "path": ".zazzle/zizd/site/deploy",
+      "name": "provision",
+      "path": ".zazzle/zizd/provision",
       "config": [
         "CLOUDFLARE_API_TOKEN"
       ],
       "deploys": true
+    },
+    {
+      "name": "deploy",
+      "path": ".zazzle/zizd/site/deploy",
+      "config": [
+        "CLOUDFLARE_API_TOKEN"
+      ]
     }
   ],
   "supersede": true,

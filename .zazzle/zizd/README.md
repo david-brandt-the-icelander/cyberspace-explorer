@@ -14,8 +14,8 @@ Registering them is the owner's: copy each file to the orchestrator's path above
 
 | Pipeline | Builds | Deploys | Steps |
 |---|---|---|---|
-| `site` | `main` | zspace's Worker (`wrangler.jsonc`) to zazzcat.com/apps/zspace and cyberspace-explorer.com | `test` → `build` → `deploy` |
-| `crawler` | `main` | the cyberspace-crawler Worker (`crawler/wrangler.jsonc`) | `test` → `build` → `deploy` |
+| `site` | `main` | zspace's Worker (`wrangler.jsonc`) to zazzcat.com/apps/zspace and cyberspace-explorer.com | `test` → `build` → `provision` → `deploy` |
+| `crawler` | `main` | the cyberspace-crawler Worker (`crawler/wrangler.jsonc`) | `test` → `build` → `provision` → `deploy` |
 | `generator` | `main`, and `release/generator` as the environment `release` | in `release` only: the tag `generator-v<version>` and the GitHub release with the Linux binaries | `check` → `build` → `release` |
 
 ## The steps
@@ -24,9 +24,10 @@ Registering them is the owner's: copy each file to the orchestrator's path above
 |---|---|---|---|---|
 | `test` | build | `node:22.21.1-bookworm-slim`, python3 with jsonschema 4.26.0 | `npm test`: the Worker, the page's pure functions, the VS Code extension and the crawler (whose tests check its views against the skills' schemas with Python's jsonschema) | nothing |
 | `site/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `wrangler deploy --dry-run --outdir` of `wrangler.jsonc` | `worker/` (the bundle: `index.js` and the modules it imports as text), `wrangler.jsonc`, `BUILD` |
-| `site/deploy` | deploy (`deploys: true`) | the same, with curl | from the build's artifacts only: `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`https://zazzcat.com/apps/zspace/` and `https://cyberspace-explorer.com/` say `<title>zspace</title>` and their `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
+| `provision` | deploy (`deploys: true`) | the same as the deploy steps | creates what the two Workers share if it is missing: the D1 database `cyberspace`, the R2 bucket `cyberspace`, the queues `cyberspace-scans` and `cyberspace-scans-failed`; then applies `crawler/schema.sql` (every statement `IF NOT EXISTS`). A second run changes nothing | `DATABASE_ID` |
+| `site/deploy` | deploy | the same, with curl | from the build's artifacts only: `provision`'s `DATABASE_ID` written into `wrangler.jsonc`, `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`https://zazzcat.com/apps/zspace/` and `https://cyberspace-explorer.com/` say `<title>zspace</title>` and their `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
 | `crawler/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `npm ci --prefix crawler`, then `wrangler deploy --dry-run --outdir` of `crawler/wrangler.jsonc` | `src/` (the bundle, with `@anthropic-ai/sdk` inside it), `wrangler.jsonc` (the crawler's), `BUILD` |
-| `crawler/deploy` | deploy (`deploys: true`) | the same | from the build's artifacts only: `wrangler deploy src/index.js --no-bundle` | nothing |
+| `crawler/deploy` | deploy | the same | from the build's artifacts only: `provision`'s `DATABASE_ID` written into `wrangler.jsonc`, `wrangler deploy src/index.js --no-bundle` | nothing |
 | `generator/check` | build | `rust:1.100.0-slim-bookworm`, clippy, rustfmt, Python's jsonschema 4.26.0 | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cyberspace-generator validate` | nothing |
 | `generator/build` | build | `rust:1.100.0-slim-bookworm`, musl-tools, zig 0.17.1, cargo-zigbuild 0.24.1 | in `release` only: the static Linux binaries for both CPU types (the machine's own musl target with cargo, the other with cargo-zigbuild), each checked for its CPU and for static linking, and `--version` checked. On `main` it builds nothing. | `dist/cyberspace-generator-{x86_64,aarch64}-unknown-linux-musl`, `dist/SHA256SUMS`, `VERSION`, `BUILD` |
 | `generator/release` | deploy (`deploys: true`) | `debian:12.12-slim`, curl, jq | in `release` only, from the build's artifacts: reads the version from `Cargo.toml` (it must be the build's), creates the tag `generator-v<version>` at the commit, creates the draft release with generated notes, uploads the two Linux binaries, merges their lines into `SHA256SUMS`, and publishes the draft once all four binaries are there | nothing |
@@ -40,15 +41,16 @@ The deploy and release steps:
   without the build's artifacts. The release step also refuses outside the `release` environment, artifacts of another
   commit, and binaries that do not match the build's `SHA256SUMS`.
 - **Never rebuild.** They deploy what `/zazzle/input/artifacts/build/` holds and nothing else. The Worker steps also
-  refuse a configuration that still holds `REPLACE-WITH-D1-DATABASE-ID`, or one with a custom `build` command, which
-  wrangler would run with the token.
+  refuse without `provision`'s `DATABASE_ID`, or a configuration with a custom `build` command, which wrangler would
+  run with the token.
 - **Halting.** They check `ZAZZLE_HALT_FILE` before each sub-step and exit **75** when asked to halt.
   - `site/deploy`: before the deploy. Once the Worker is deployed, the smoke test and its rollback always run, because
     they decide whether what was just deployed may stay.
   - `crawler/deploy`: before the deploy.
   - `generator/release`: before the tag, the draft, the uploads and publishing. A rerun picks up where it stopped.
-- **No migrations.** None are applied, as today: the crawler's `crawler/schema.sql` is applied by the owner, never
-  from a pipeline.
+- **Provisioning.** `provision` creates whatever of the database, bucket and queues is missing and applies
+  `crawler/schema.sql`, whose statements are all `IF NOT EXISTS`. A changed column is a new statement there, applied on
+  the next deploy; a rollback does not undo it.
 - **Dry runs.** With `DEPLOY_DRY_RUN=1` (by hand only: no pipeline names it), they need no credentials and change
   nothing.
   - The Worker steps run `wrangler deploy --dry-run` on the artifacts. `site/deploy` smoke-tests the live site and only
@@ -89,12 +91,12 @@ step publishes in one go.
 {
   "id": "david-brandt-the-icelander/cyberspace-explorer:site",
   "repos": ["https://github.com/david-brandt-the-icelander/cyberspace-explorer.git"],
-  "paths": ["index.html", "worker", "wrangler.jsonc", "docs/cyberspace-protocol.md", "crawler/src", "crawler/test",
-            "test", "vscode", "package.json", ".zazzle/zizd/test", ".zazzle/zizd/site"],
+  "paths": ["index.html", "worker", "wrangler.jsonc", "docs/cyberspace-protocol.md", "crawler/src", "crawler/test", "test", "vscode", "package.json", ".zazzle/zizd/test", ".zazzle/zizd/provision", ".zazzle/zizd/site"],
   "steps": [
     { "name": "test", "path": ".zazzle/zizd/test" },
     { "name": "build", "path": ".zazzle/zizd/site/build" },
-    { "name": "deploy", "path": ".zazzle/zizd/site/deploy", "config": ["CLOUDFLARE_API_TOKEN"], "deploys": true }
+    { "name": "provision", "path": ".zazzle/zizd/provision", "config": ["CLOUDFLARE_API_TOKEN"], "deploys": true },
+    { "name": "deploy", "path": ".zazzle/zizd/site/deploy", "config": ["CLOUDFLARE_API_TOKEN"] }
   ],
   "supersede": true,
   "halt": { "deployment": "should" }
@@ -107,11 +109,12 @@ step publishes in one go.
 {
   "id": "david-brandt-the-icelander/cyberspace-explorer:crawler",
   "repos": ["https://github.com/david-brandt-the-icelander/cyberspace-explorer.git"],
-  "paths": ["crawler", "package.json", ".zazzle/zizd/test", ".zazzle/zizd/crawler"],
+  "paths": ["crawler", "package.json", ".zazzle/zizd/test", ".zazzle/zizd/provision", ".zazzle/zizd/crawler"],
   "steps": [
     { "name": "test", "path": ".zazzle/zizd/test" },
     { "name": "build", "path": ".zazzle/zizd/crawler/build" },
-    { "name": "deploy", "path": ".zazzle/zizd/crawler/deploy", "config": ["CLOUDFLARE_API_TOKEN"], "deploys": true }
+    { "name": "provision", "path": ".zazzle/zizd/provision", "config": ["CLOUDFLARE_API_TOKEN"], "deploys": true },
+    { "name": "deploy", "path": ".zazzle/zizd/crawler/deploy", "config": ["CLOUDFLARE_API_TOKEN"] }
   ],
   "supersede": true,
   "halt": { "deployment": "should" }
@@ -145,7 +148,7 @@ Notes on these files:
   `cyberspace-generator validate` checks the one and carries the other's schemas.
 - **Order between the Workers.** The two Workers' pipelines are independent. The legacy runner deployed the explorer
   first and then the crawler, but neither needs the other to be deployed first: they share a database, a bucket and a
-  queue, which the owner created once.
+  queue, which whichever pipeline deploys first creates in its `provision` step.
 - **Deployers.** A deployer for this repository serves these three pipeline ids:
   - `david-brandt-the-icelander/cyberspace-explorer:site`
   - `david-brandt-the-icelander/cyberspace-explorer:crawler`
@@ -155,13 +158,13 @@ Notes on these files:
 
 ## Config keys
 
-These are names only. The values are in the orchestrator's config files (later zeecrets), never here.
+These are names only. The values are in the tenant's zeecrets, which zazzle reads with the tenant key (zazzle's
+`pipeline-spec.md`, "Sources"), never here.
 
-| Key | Step | File | Where it goes |
+| Key | Steps | zeecrets bundle | What it needs |
 |---|---|---|---|
-| `CLOUDFLARE_API_TOKEN` | `site` → `deploy` | `config/david-brandt-the-icelander/cyberspace-explorer/site.json` | `deploy_keys`. It needs Workers Scripts: Edit on the account, and Workers Routes: Edit on cyberspace-explorer.com and zazzcat.com, and DNS: Edit on cyberspace-explorer.com (README.md, "Setting it up once", step 3). |
-| `CLOUDFLARE_API_TOKEN` | `crawler` → `deploy` | `config/david-brandt-the-icelander/cyberspace-explorer/crawler.json` | `deploy_keys`. It is the same token, which also needs D1: Edit, Workers R2 Storage: Edit and Queues: Edit (crawler/README.md, step 3). |
-| `GITHUB_RELEASE_TOKEN` | `generator` → `release`, in `release` | `config/david-brandt-the-icelander/cyberspace-explorer/generator@release.json` | `deploy_keys`. It needs Contents: write on this repository, to create the tag and the release. |
+| `CLOUDFLARE_API_TOKEN` | `site` and `crawler`: `provision`, `deploy` | `zizd-shared-deploy` (every deployer of the tenant; no builder) | Account: Workers Scripts, D1, Workers R2 Storage and Queues: Edit. Zone: Workers Routes: Edit on cyberspace-explorer.com and zazzcat.com, DNS: Edit on cyberspace-explorer.com. |
+| `GITHUB_RELEASE_TOKEN` | `generator` → `release`, in `release` | the pipeline's deploy bundle, `zizd-p-H-deploy` | Contents: write on this repository, to create the tag and the release. |
 
 `CLOUDFLARE_ACCOUNT_ID` is not needed, because both configurations name `account_id`. The build-phase steps need no
 key: the repository is public and every dependency comes from public registries. The builder's own `GITHUB_TOKEN` and

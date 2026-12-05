@@ -1,5 +1,6 @@
 // cyberspace-crawler: a Worker with no public routes, on Workers Paid (Queues). Deployed after the explorer's Worker by the CI/CD container (README.md, "Deploying").
-// The database, bucket and queues are created once by the owner (crawler/README.md, "Setting it up once"); their ids go below.
+// The database, bucket and queues are created by the zizd pipelines' `provision` step if missing; the deploy writes the
+// database's real id over the one below, which is only for running by hand.
 // No secrets belong in this file.
 {
   "name": "cyberspace-crawler",
