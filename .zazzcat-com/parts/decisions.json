@@ -1974,6 +1974,36 @@
           "description": "Where each secret and var of the crawler comes from."
         }
       ]
+    },
+    {
+      "id": "zspace-tenant",
+      "title": "Which tenant holds cyberspace-explorer's secrets and configuration?",
+      "summary": "t-zazzcat: the zeecrets bundles zspace and cyberspace-crawler and the zeeconfig buckets of the same names belong to the zazzcat tenant, because cyberspace-explorer is to become zspace.",
+      "status": "accepted",
+      "decidedBy": "the owner, 2026-12-06",
+      "decidedOn": "2026-12-06",
+      "context": "The repository belongs to david-brandt-the-icelander, whose other apps use t-icelander, but its pipelines are in zazzcat-zizd and it is going to become zspace, a z* service.",
+      "options": [
+        {
+          "title": "t-zazzcat",
+          "consequences": "Its pipelines in zazzcat-zizd read the bundles and buckets with the zazzcat tenant key, like the other z* services."
+        },
+        {
+          "title": "t-icelander",
+          "consequences": "Its stores would sit with the owner's personal apps and move again when it becomes zspace."
+        }
+      ],
+      "decision": "t-zazzcat.",
+      "rationale": "cyberspace-explorer is becoming zspace.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/site/zeecrets/manifest.json"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeecrets/manifest.json"
+        }
+      ]
     }
   ]
 }
