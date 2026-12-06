@@ -1,0 +1,12 @@
+{
+  "bucket": "cyberspace-crawler",
+  "environments": {
+    "": "production",
+    "production": "production"
+  },
+  "vars": {
+    "flatten": "none",
+    "z3": "skip"
+  },
+  "redeployOnChange": false
+}

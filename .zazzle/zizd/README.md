@@ -23,11 +23,11 @@ Registering them is the owner's: copy each file to the orchestrator's path above
 | Step folder | Phase | Image | What it does | Leaves in `/zazzle/output` |
 |---|---|---|---|---|
 | `test` | build | `node:22.21.1-bookworm-slim`, python3 with jsonschema 4.26.0 | `npm test`: the Worker, the page's pure functions, the VS Code extension and the crawler (whose tests check its views against the skills' schemas with Python's jsonschema) | nothing |
-| `site/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `wrangler deploy --dry-run --outdir` of `wrangler.jsonc` | `worker/` (the bundle: `index.js` and the modules it imports as text), `wrangler.jsonc`, `BUILD` |
+| `site/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `wrangler deploy --dry-run --outdir` of `wrangler.jsonc` | `worker/` (the bundle: `index.js` and the modules it imports as text), `wrangler.jsonc`, `zeeconfig.schema.json`, `zeecrets.schema.json`, `BUILD` |
 | `provision` | deploy (`deploys: true`) | the same as the deploy steps | creates what the two Workers share if it is missing: the D1 database `cyberspace`, the R2 bucket `cyberspace`, the queues `cyberspace-scans` and `cyberspace-scans-failed`; then applies `crawler/schema.sql` (every statement `IF NOT EXISTS`). A second run changes nothing | `DATABASE_ID` |
-| `site/deploy` | deploy | the same, with curl | from the build's artifacts only: `provision`'s `DATABASE_ID` written into `wrangler.jsonc`, `wrangler deploy worker/index.js --no-bundle`, then the smoke test (`https://zazzcat.com/apps/zspace/` and `https://cyberspace-explorer.com/` say `<title>zspace</title>` and their `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
-| `crawler/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `npm ci --prefix crawler`, then `wrangler deploy --dry-run --outdir` of `crawler/wrangler.jsonc` | `src/` (the bundle, with `@anthropic-ai/sdk` inside it), `wrangler.jsonc` (the crawler's), `BUILD` |
-| `crawler/deploy` | deploy | the same | from the build's artifacts only: `provision`'s `DATABASE_ID` written into `wrangler.jsonc`, `wrangler deploy src/index.js --no-bundle` | nothing |
+| `site/deploy` | deploy | the same, with curl | from the build's artifacts only: `provision`'s `DATABASE_ID` written into `wrangler.jsonc`, `wrangler deploy worker/index.js --no-bundle` with the zeeconfig vars and zeecrets secrets (below, "Configuration and secrets"), then the smoke test (`https://zazzcat.com/apps/zspace/` and `https://cyberspace-explorer.com/` say `<title>zspace</title>` and their `/auth/me` answers, `/crawler` says "cyberspace-crawler"), and `wrangler rollback` if it fails | nothing |
+| `crawler/build` | build | `node:22.21.1-bookworm-slim`, wrangler 4.156.1 | `npm ci --prefix crawler`, then `wrangler deploy --dry-run --outdir` of `crawler/wrangler.jsonc` | `src/` (the bundle, with `@anthropic-ai/sdk` inside it), `wrangler.jsonc` (the crawler's), `zeeconfig.schema.json`, `zeecrets.schema.json`, `BUILD` |
+| `crawler/deploy` | deploy | the same | from the build's artifacts only: `provision`'s `DATABASE_ID` written into `wrangler.jsonc`, `wrangler deploy src/index.js --no-bundle` with the zeeconfig vars and zeecrets secrets | nothing |
 | `generator/check` | build | `rust:1.100.0-slim-bookworm`, clippy, rustfmt, Python's jsonschema 4.26.0 | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, `cargo test --workspace --locked`, `cyberspace-generator validate` | nothing |
 | `generator/build` | build | `rust:1.100.0-slim-bookworm`, musl-tools, zig 0.17.1, cargo-zigbuild 0.24.1 | in `release` only: the static Linux binaries for both CPU types (the machine's own musl target with cargo, the other with cargo-zigbuild), each checked for its CPU and for static linking, and `--version` checked. On `main` it builds nothing. | `dist/cyberspace-generator-{x86_64,aarch64}-unknown-linux-musl`, `dist/SHA256SUMS`, `VERSION`, `BUILD` |
 | `generator/release` | deploy (`deploys: true`) | `debian:12.12-slim`, curl, jq | in `release` only, from the build's artifacts: reads the version from `Cargo.toml` (it must be the build's), creates the tag `generator-v<version>` at the commit, creates the draft release with generated notes, uploads the two Linux binaries, merges their lines into `SHA256SUMS`, and publishes the draft once all four binaries are there | nothing |
@@ -96,7 +96,8 @@ step publishes in one go.
     { "name": "test", "path": ".zazzle/zizd/test" },
     { "name": "build", "path": ".zazzle/zizd/site/build" },
     { "name": "provision", "path": ".zazzle/zizd/provision", "config": ["CLOUDFLARE_API_TOKEN"], "deploys": true },
-    { "name": "deploy", "path": ".zazzle/zizd/site/deploy", "config": ["CLOUDFLARE_API_TOKEN"] }
+    { "name": "deploy", "path": ".zazzle/zizd/site/deploy", "config": ["CLOUDFLARE_API_TOKEN"],
+      "zeeconfig": ".zazzle/zizd/site/zeeconfig", "zeecrets": ".zazzle/zizd/site/zeecrets" }
   ],
   "supersede": true,
   "halt": { "deployment": "should" }
@@ -114,7 +115,8 @@ step publishes in one go.
     { "name": "test", "path": ".zazzle/zizd/test" },
     { "name": "build", "path": ".zazzle/zizd/crawler/build" },
     { "name": "provision", "path": ".zazzle/zizd/provision", "config": ["CLOUDFLARE_API_TOKEN"], "deploys": true },
-    { "name": "deploy", "path": ".zazzle/zizd/crawler/deploy", "config": ["CLOUDFLARE_API_TOKEN"] }
+    { "name": "deploy", "path": ".zazzle/zizd/crawler/deploy", "config": ["CLOUDFLARE_API_TOKEN"],
+      "zeeconfig": ".zazzle/zizd/crawler/zeeconfig", "zeecrets": ".zazzle/zizd/crawler/zeecrets" }
   ],
   "supersede": true,
   "halt": { "deployment": "should" }
@@ -155,6 +157,35 @@ Notes on these files:
   - `david-brandt-the-icelander/cyberspace-explorer:generator@release`
 
   A deployer that also serves the base `generator` (one serving `*/*:*`) runs its release step, which does nothing and succeeds.
+
+## Configuration and secrets
+
+The Workers' own configuration is in zeeconfig and their secrets in zeecrets, for the tenant `t-zazzcat` (the tenant
+whose deployers run these pipelines; icelander.net `docs/zeeconfig.md`, "How a service uses it" and "zizd
+registration"). Each Worker pipeline's deploy step names its two folders, and zizd's `config` step fetches and validates
+both before anything is built.
+
+| Pipeline | zeeconfig bucket: keys | zeecrets bundle: names |
+|---|---|---|
+| `site` (`site/zeeconfig`, `site/zeecrets`) | `zspace`: `PUBLIC_URL`, `LEGACY_URLS`, `REQUIRE_SIGN_IN`, `ACCOUNTS_JWKS`, `ADMIN_TENANT` (optional) | `zspace`: `SESSION_SECRET` (required), `ZSPACE_GITHUB_CLIENT_ID` + `ZSPACE_GITHUB_CLIENT_SECRET`, `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` (each pair optional) |
+| `crawler` (`crawler/zeeconfig`, `crawler/zeecrets`) | `cyberspace-crawler`: `USER_AGENT`, `AI_MODEL`, `PAUSE_MS` (optional) | `cyberspace-crawler`: `ANTHROPIC_API_KEY`, `GITHUB_TOKEN`, `GITLAB_TOKEN` (all optional) |
+
+- **Deploy-time only.** The build copies both schemas into its artifacts. The deploy step passes the rendered vars
+  (`$ZAZZLE_INPUT/zeeconfig/vars.json`) as `wrangler deploy --var`, over the vars baked into `wrangler.jsonc`. It uploads
+  the secrets the step was given (`$ZAZZLE_INPUT/secrets/.all.json`) with the version, through `--secrets-file`, which adds
+  to the existing secrets and never removes one. In both cases it takes only the names in the schema, so the deploy's own
+  `CLOUDFLARE_API_TOKEN` never becomes a Worker secret. Neither Worker reads zeeconfig at runtime.
+- **The baked vars are the bootstrap.** Without rendered vars, the deploy uploads the values in `wrangler.jsonc`.
+  `test/pipelines.test.js` checks those values against the schemas.
+- **The crawler's `GITHUB_TOKEN` is its own** read-only token, from its bundle. It is not the builder's `GITHUB_TOKEN`,
+  and not the `generator` release's, which comes from `zizd-shared`.
+- **What stays in the wrangler configurations, and why:** `account_id`, the routes, the service binding `ACCOUNTS`,
+  the D1 database, the R2 bucket, the queues, the crons and the CPU limit. Wrangler needs these Cloudflare bindings and
+  deployment settings at build time, and they do not vary by environment (decision `zeecrets-zeeconfig`).
+  `DEV_SIGN_IN` is never set in a deployment: it works only on a local host, in a git-ignored `.dev.vars`.
+- **Local development.** `wrangler dev` reads the secrets from a git-ignored `.dev.vars`. To fill it from the bundle
+  with a key that may read it: `zeecrets get --bundle zspace --env production --format env > .dev.vars` (for the crawler,
+  `--bundle cyberspace-crawler`, and `crawler/.dev.vars`).
 
 ## Config keys
 

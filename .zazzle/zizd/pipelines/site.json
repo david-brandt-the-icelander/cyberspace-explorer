@@ -39,7 +39,9 @@
       "path": ".zazzle/zizd/site/deploy",
       "config": [
         "CLOUDFLARE_API_TOKEN"
-      ]
+      ],
+      "zeeconfig": ".zazzle/zizd/site/zeeconfig",
+      "zeecrets": ".zazzle/zizd/site/zeecrets"
     }
   ],
   "supersede": true,

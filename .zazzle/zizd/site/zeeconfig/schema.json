@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "zspace's Worker (wrangler.jsonc): configuration, zeeconfig bucket zspace of the tenant t-zazzcat. The vars baked into wrangler.jsonc are the bootstrap; test/pipelines.test.js checks them against this schema.",
+  "type": "object",
+  "properties": {
+    "PUBLIC_URL": {
+      "type": "string",
+      "pattern": "^https://[^\\s/]+(/[^\\s]*[^\\s/])?$",
+      "description": "zspace's origin and base path, no trailing slash (https://zazzcat.com/apps/zspace)."
+    },
+    "LEGACY_URLS": {
+      "type": "string",
+      "pattern": "^(https://[^\\s/,]+(/[^\\s,]*[^\\s/,])?)?(,https://[^\\s/,]+(/[^\\s,]*[^\\s/,])?)*$",
+      "description": "The old addresses served the same, comma-separated (https://cyberspace-explorer.com)."
+    },
+    "REQUIRE_SIGN_IN": {
+      "type": "string",
+      "enum": [
+        "true",
+        "false"
+      ],
+      "description": "\"true\": the page, /api/space and the GitHub routes need an icelander.net sign-in."
+    },
+    "ACCOUNTS_JWKS": {
+      "type": "string",
+      "minLength": 2,
+      "description": "The login service's public keys, a JWKS as JSON text."
+    },
+    "ADMIN_TENANT": {
+      "type": "string",
+      "pattern": "^t-[a-z0-9][a-z0-9-]{1,38}$",
+      "description": "Optional: the tenant whose admins and owners may open /admin besides the role explorer:admin."
+    }
+  },
+  "required": [
+    "PUBLIC_URL",
+    "REQUIRE_SIGN_IN",
+    "ACCOUNTS_JWKS"
+  ],
+  "additionalProperties": false
+}

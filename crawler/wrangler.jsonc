@@ -30,7 +30,8 @@
     "USER_AGENT": "cyberspace-crawler/1.0 (+https://cyberspace-explorer.com/crawler)",
     "AI_MODEL": "claude-haiku-5-5"
   },
-  // Secrets, set with `npx wrangler secret put … -c crawler/wrangler.jsonc`, never here:
+  // The vars above are the bootstrap; zeeconfig bucket cyberspace-crawler (.zazzle/zizd/crawler/zeeconfig) overrides them at deploy.
+  // Secrets, never here: zeecrets bundle cyberspace-crawler (tenant t-zazzcat, .zazzle/zizd/crawler/zeecrets), uploaded by the deploy:
   //   ANTHROPIC_API_KEY   the AI step; without it addresses are scanned but nothing is turned into views
   //   GITHUB_TOKEN        optional: raises GitHub's limit from 60 to 5,000 requests an hour; read-only, public repositories
   //   GITLAB_TOKEN        optional: the same for gitlab.com

@@ -1,0 +1,7 @@
+{
+  "bundle": "zspace",
+  "environments": {
+    "": "production",
+    "production": "production"
+  }
+}

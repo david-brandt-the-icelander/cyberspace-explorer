@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cyberspace-crawler (crawler/wrangler.jsonc): secrets, zeecrets bundle cyberspace-crawler of the tenant t-zazzcat. All optional: without ANTHROPIC_API_KEY addresses are scanned but not turned into views; the two tokens only raise the hosts' rate limits. GITHUB_TOKEN here is the crawler's read-only token, not zizd's.",
+  "type": "object",
+  "properties": {
+    "ANTHROPIC_API_KEY": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The AI step's key."
+    },
+    "GITHUB_TOKEN": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Read-only, public repositories: GitHub's limit from 60 to 5,000 requests an hour."
+    },
+    "GITLAB_TOKEN": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Read-only: the same for gitlab.com."
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

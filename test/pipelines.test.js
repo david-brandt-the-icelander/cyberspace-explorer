@@ -68,3 +68,33 @@ test("provision creates the resources both Workers' configurations name", async 
     for (const q of [...c.matchAll(/"(?:queue|dead_letter_queue)": "([^"]+)"/g)].map((m) => m[1])) assert.ok(queues.split(" ").includes(q), `${f}: ${q}`);
   }
 });
+
+// zeeconfig and zeecrets (.zazzle/zizd/README.md, "Configuration and secrets"): each Worker's deploy step names its
+// folders, and the vars baked into its wrangler configuration, the bootstrap, satisfy its zeeconfig schema.
+const jsonc = (text) => JSON.parse(text.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"));
+for (const [name, config] of [["site", "wrangler.jsonc"], ["crawler", "crawler/wrangler.jsonc"]]) {
+  test(`${name}: the deploy step names its zeeconfig and zeecrets folders, and the baked vars satisfy the schema`, async () => {
+    const deploy = pipelines[name].steps.find((s) => s.name === "deploy");
+    assert.equal(deploy.zeeconfig, `.zazzle/zizd/${name}/zeeconfig`);
+    assert.equal(deploy.zeecrets, `.zazzle/zizd/${name}/zeecrets`);
+    const json = async (p) => JSON.parse(await readFile(new URL(p, root), "utf8"));
+    for (const p of ["zeeconfig/manifest.json", "zeeconfig/schema.json", "zeecrets/manifest.json", "zeecrets/schema.json"]) assert.ok(await exists(`.zazzle/zizd/${name}/${p}`), p);
+    assert.deepEqual((await json(`.zazzle/zizd/${name}/zeeconfig/manifest.json`)).environments[""], "production");
+    const schema = await json(`.zazzle/zizd/${name}/zeeconfig/schema.json`);
+    const secrets = await json(`.zazzle/zizd/${name}/zeecrets/schema.json`);
+    const vars = jsonc(await readFile(new URL(config, root), "utf8")).vars;
+    for (const k of schema.required) assert.ok(k in vars, `${config} bakes ${k}`);
+    for (const [k, v] of Object.entries(vars)) {
+      const p = schema.properties[k];
+      assert.ok(p, `${config}: ${k} is in the zeeconfig schema`);
+      assert.equal(typeof v, "string", k);
+      if (p.enum) assert.ok(p.enum.includes(v), k);
+      if (p.pattern) assert.match(v, new RegExp(p.pattern), k);
+      if (p.minLength) assert.ok(v.length >= p.minLength, k);
+    }
+    for (const k of Object.keys(schema.properties)) {
+      assert.doesNotMatch(k, /_TOKEN$|_SECRET$|_KEY$|PASSWORD/i, `${k} is configuration, not a secret`);
+      assert.ok(!(k in secrets.properties), `${k} is in one place only`);
+    }
+  });
+}
