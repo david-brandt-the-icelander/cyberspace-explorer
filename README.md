@@ -103,29 +103,14 @@ The session is `explorer_session`, `Path=<base or />; HttpOnly; Secure; SameSite
 1. On GitHub, **Settings → Developer settings → OAuth Apps → New OAuth App**, once per address:
    - **zspace** (zazzcat.com): homepage `https://zazzcat.com/apps/zspace/`, authorization callback URL `https://zazzcat.com/apps/zspace/auth/github/callback`; its client id and a new client secret become `ZSPACE_GITHUB_CLIENT_ID` and `ZSPACE_GITHUB_CLIENT_SECRET`.
    - **zspace-explorer** (cyberspace-explorer.com, the one that exists): homepage `https://cyberspace-explorer.com`, callback `https://cyberspace-explorer.com/auth/github/callback`; `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. It is deleted when the old address redirects.
-2. Put the secrets on the Worker (the first deploy creates it; run these after it, or deploy once by hand):
-
-   ```bash
-   npx wrangler secret put ZSPACE_GITHUB_CLIENT_ID -c wrangler.jsonc
-   ```
-
-   ```bash
-   npx wrangler secret put ZSPACE_GITHUB_CLIENT_SECRET -c wrangler.jsonc
-   ```
-
-   ```bash
-   npx wrangler secret put GITHUB_CLIENT_ID -c wrangler.jsonc
-   ```
-
-   ```bash
-   npx wrangler secret put GITHUB_CLIENT_SECRET -c wrangler.jsonc
-   ```
-
-   ```bash
-   npx wrangler secret put SESSION_SECRET -c wrangler.jsonc
-   ```
+2. Put the secrets in zeecrets, bundle `zspace` of the tenant `t-zazzcat` (its schema is
+   `.zazzle/zizd/site/zeecrets/schema.json`): `SESSION_SECRET`, `ZSPACE_GITHUB_CLIENT_ID`, `ZSPACE_GITHUB_CLIENT_SECRET`,
+   `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. The `site` pipeline's deploy uploads them with the Worker
+   (`.zazzle/zizd/README.md`, "Configuration and secrets"). Nobody runs `wrangler secret put` by hand.
 
    `SESSION_SECRET` is any long random string (for example `openssl rand -base64 48`). Changing it signs everyone out.
+   The Worker's vars (`PUBLIC_URL`, `LEGACY_URLS`, `REQUIRE_SIGN_IN`, `ACCOUNTS_JWKS`, `ADMIN_TENANT`) come from zeeconfig,
+   bucket `zspace`. The values in `wrangler.jsonc` are the bootstrap, deployed when zeeconfig gives nothing.
 3. Give the CI/CD container (below, "Deploying") a Cloudflare API token, as its secret file `secrets/cloudflare_api_token`: **Account → Workers Scripts: Edit**, **Zone → Workers Routes: Edit** for cyberspace-explorer.com and zazzcat.com (the route `zazzcat.com/apps/zspace*`), and **Zone → DNS: Edit** for cyberspace-explorer.com, and the crawler's permissions ([crawler/README.md](crawler/README.md), step 3). It is not a repository secret.
 4. **Editing work from zazzcat.com**: zeerah's service needs a public OAuth client for the redirect URI `https://zazzcat.com/apps/zspace/` (the page's own address, which the sign-in comes back to), given by its `GET /v1/oauth` there; that is set in zeerah. People's passkeys are then registered at zazzcat.com (README "Using it", "A passkey for signing").
 

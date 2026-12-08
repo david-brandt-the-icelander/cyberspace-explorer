@@ -1919,6 +1919,91 @@
           "description": "Passkeys for zazzcat.com."
         }
       ]
+    },
+    {
+      "id": "zeecrets-zeeconfig",
+      "title": "Secrets in zeecrets, configuration in zeeconfig, bindings in wrangler",
+      "summary": "Both Workers take their secrets from zeecrets and their vars from zeeconfig, tenant t-zazzcat, at deploy time. Cloudflare bindings and deployment settings stay in the wrangler configurations.",
+      "status": "open",
+      "decidedBy": "agent, pending the owner's confirmation",
+      "decidedOn": "2026-12-06",
+      "context": "The owner's rule: every secret is stored in zeecrets and every configuration value in zeeconfig, associated with a tenant, and code holding the tenant key reads them from there. The secrets were put on Cloudflare by hand with wrangler secret put, and the vars were baked into wrangler.jsonc and crawler/wrangler.jsonc. The contract is icelander.net docs/zeeconfig.md, \"How a service uses it\" and \"zizd registration\".",
+      "options": [
+        {
+          "title": "Deploy-time: zizd fetches both, and the deploy step hands them to wrangler",
+          "consequences": "Nothing new runs in the Workers. A changed value goes live at the next deploy. The vars in wrangler.jsonc stay as the bootstrap."
+        },
+        {
+          "title": "Runtime: the Workers read zeeconfig through a binding",
+          "consequences": "Changes show without a deploy, but each Worker needs the ZEECONFIG binding and icelander-config, and an outage of zeeconfig reaches readers."
+        }
+      ],
+      "decision": "Deploy-time. The site pipeline's deploy step names .zazzle/zizd/site/zeeconfig (bucket zspace: PUBLIC_URL, LEGACY_URLS, REQUIRE_SIGN_IN, ACCOUNTS_JWKS, ADMIN_TENANT) and .zazzle/zizd/site/zeecrets (bundle zspace: SESSION_SECRET, ZSPACE_GITHUB_CLIENT_ID/SECRET, GITHUB_CLIENT_ID/SECRET). The crawler's deploy step names .zazzle/zizd/crawler/zeeconfig (bucket cyberspace-crawler: USER_AGENT, AI_MODEL, PAUSE_MS) and .zazzle/zizd/crawler/zeecrets (bundle cyberspace-crawler: ANTHROPIC_API_KEY, GITHUB_TOKEN, GITLAB_TOKEN). The deploy passes the rendered vars as --var and the secrets as --secrets-file, taking only the names in the schemas. The GitHub OAuth client ids stay with their secrets in zeecrets: they are Worker secrets today, and a var cannot have the name of an existing secret. These stay outside zeecrets and zeeconfig: account_id, routes, the ACCOUNTS service binding, the D1 database, R2 bucket and queues, the crawler's crons and CPU limit (Cloudflare bindings and settings wrangler needs at build time); DEV_SIGN_IN (local development only); the crawler's settings in its database, which /admin edits; the pipelines' own keys (CLOUDFLARE_API_TOKEN, GITHUB_TOKEN for the release), which are zizd's, in the tenant's zizd-shared bundles.",
+      "rationale": "Deploy-time is the contract's default, needs no change to the Workers' code, and the bootstrap keeps a deploy working before the bucket and bundle are populated.",
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-06",
+        "description": "The owner's rule, carried out by an agent across the owner's repositories."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "Configuration and secrets"
+        },
+        {
+          "path": ".zazzle/zizd/site/deploy/run.sh"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/deploy/run.sh"
+        },
+        {
+          "path": "test/pipelines.test.js"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": "worker#configuration",
+          "description": "Where each secret and var of the Worker comes from."
+        },
+        {
+          "relation": "affects",
+          "ref": "crawler#configuration",
+          "description": "Where each secret and var of the crawler comes from."
+        }
+      ]
+    },
+    {
+      "id": "zspace-tenant",
+      "title": "Which tenant holds cyberspace-explorer's secrets and configuration?",
+      "summary": "t-zazzcat: the zeecrets bundles zspace and cyberspace-crawler and the zeeconfig buckets of the same names belong to the zazzcat tenant, because cyberspace-explorer is to become zspace.",
+      "status": "accepted",
+      "decidedBy": "the owner, 2026-12-06",
+      "decidedOn": "2026-12-06",
+      "context": "The repository belongs to david-brandt-the-icelander, whose other apps use t-icelander, but its pipelines are in zazzcat-zizd and it is going to become zspace, a z* service.",
+      "options": [
+        {
+          "title": "t-zazzcat",
+          "consequences": "Its pipelines in zazzcat-zizd read the bundles and buckets with the zazzcat tenant key, like the other z* services."
+        },
+        {
+          "title": "t-icelander",
+          "consequences": "Its stores would sit with the owner's personal apps and move again when it becomes zspace."
+        }
+      ],
+      "decision": "t-zazzcat.",
+      "rationale": "cyberspace-explorer is becoming zspace.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/site/zeecrets/manifest.json"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeecrets/manifest.json"
+        }
+      ]
     }
   ]
 }

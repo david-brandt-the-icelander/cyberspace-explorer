@@ -8,7 +8,7 @@ zspace (once the zspace-explorer): a page (`index.html`) that shows a system's z
 - `vscode/` is the VS Code extension: plain JavaScript, no build, hosting `index.html` in a webview through `window.cyberspaceWorkspace`. A change to how the page starts, loads or themes itself must keep it working there (`vscode/README.md`).
 - Every colour of Flat is a token with a light value in `:root` and a dark one in the dark block, `:root[data-theme="dark"], :root.space` (decision `theme-switch`). Cyberspace is always dark: its `--space-*` tokens have one value, the dark one, and while it shows `html.space` takes the dark block (decision `space-gibson-look`).
 - `crates/` is the Rust workspace for `cyberspace-generator` and the `zspace` crate it is built on, which checks a zspace (its conformance tests are the validation companion's cases): run `cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace` after changing it. When `docs/standard/tools/check.py` or the standard's schemas change, change `crates/zspace` to match and add a case to `crates/zspace/tests/conformance.rs`.
-- No secrets in the repository: the Worker's secrets are set on Cloudflare (`wrangler.jsonc` names them).
+- No secrets in the repository: the Workers' secrets are in zeecrets and their configuration in zeeconfig, tenant `t-zazzcat` (bundles and buckets `zspace` and `cyberspace-crawler`). The deploy steps hand them to wrangler ([`.zazzle/zizd/README.md`](.zazzle/zizd/README.md), "Configuration and secrets"). The vars in the wrangler configurations are the bootstrap; keep them valid against `.zazzle/zizd/*/zeeconfig/schema.json`.
 
 ## The zspace: this repository's description of itself
 

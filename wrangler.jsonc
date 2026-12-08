@@ -42,8 +42,10 @@
   "d1_databases": [{ "binding": "DB", "database_name": "cyberspace", "database_id": "e1a30fa2-23bf-4ecc-9555-862455ca55c2" }],
   "r2_buckets": [{ "binding": "SPACE", "bucket_name": "cyberspace" }],
   "queues": { "producers": [{ "binding": "SCANS", "queue": "cyberspace-scans" }] },
-  // Secrets, set with `wrangler secret put … -c wrangler.jsonc`, never here. GitHub allows one callback per OAuth App, so
-  // each address has its own; "connect your repositories" is off at an address without its pair:
+  // Secrets, never here: zeecrets bundle zspace (tenant t-zazzcat, .zazzle/zizd/site/zeecrets), uploaded by the deploy.
+  // The vars above are the bootstrap; zeeconfig bucket zspace (.zazzle/zizd/site/zeeconfig) overrides them at deploy.
+  // GitHub allows one callback per OAuth App, so each address has its own; "connect your repositories" is off at an
+  // address without its pair:
   //   ZSPACE_GITHUB_CLIENT_ID, ZSPACE_GITHUB_CLIENT_SECRET   the OAuth App of PUBLIC_URL (zazzcat.com/apps/zspace)
   //   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET                 the OAuth App of cyberspace-explorer.com
   //   SESSION_SECRET                                         a long random string that seals the cookies

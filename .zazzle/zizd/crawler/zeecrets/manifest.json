@@ -1,0 +1,7 @@
+{
+  "bundle": "cyberspace-crawler",
+  "environments": {
+    "": "production",
+    "production": "production"
+  }
+}

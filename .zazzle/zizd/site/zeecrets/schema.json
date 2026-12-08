@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "zspace's Worker (wrangler.jsonc): secrets, zeecrets bundle zspace of the tenant t-zazzcat. The deploy step uploads them with the Worker (wrangler deploy --secrets-file, additive). A client id goes with its secret: GitHub OAuth App pairs, one per address.",
+  "type": "object",
+  "properties": {
+    "SESSION_SECRET": {
+      "type": "string",
+      "minLength": 32,
+      "description": "Any long random string; the cookies' AES-GCM key is derived from it. Changing it signs everyone out."
+    },
+    "ZSPACE_GITHUB_CLIENT_ID": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The GitHub OAuth App of PUBLIC_URL (zazzcat.com/apps/zspace): client id."
+    },
+    "ZSPACE_GITHUB_CLIENT_SECRET": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The GitHub OAuth App of PUBLIC_URL: client secret."
+    },
+    "GITHUB_CLIENT_ID": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The GitHub OAuth App of cyberspace-explorer.com: client id."
+    },
+    "GITHUB_CLIENT_SECRET": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The GitHub OAuth App of cyberspace-explorer.com: client secret."
+    }
+  },
+  "required": [
+    "SESSION_SECRET"
+  ],
+  "dependentRequired": {
+    "ZSPACE_GITHUB_CLIENT_ID": [
+      "ZSPACE_GITHUB_CLIENT_SECRET"
+    ],
+    "ZSPACE_GITHUB_CLIENT_SECRET": [
+      "ZSPACE_GITHUB_CLIENT_ID"
+    ],
+    "GITHUB_CLIENT_ID": [
+      "GITHUB_CLIENT_SECRET"
+    ],
+    "GITHUB_CLIENT_SECRET": [
+      "GITHUB_CLIENT_ID"
+    ]
+  },
+  "additionalProperties": false
+}

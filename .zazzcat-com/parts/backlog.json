@@ -418,6 +418,51 @@
           "description": "More languages' doc comments shown beside the sources."
         }
       ]
+    },
+    {
+      "id": "zeecrets-zeeconfig-setup",
+      "title": "Populate the zeecrets bundles and zeeconfig buckets, and register the pipelines' references",
+      "type": "chore",
+      "status": "proposed",
+      "priority": "medium",
+      "summary": "Create and fill the bundles and buckets zspace and cyberspace-crawler for t-zazzcat. Then update the orchestrator's site and crawler pipeline files so their deploy steps name the zeeconfig and zeecrets folders.",
+      "details": "The owner's work, and work in zazzcat-zizd: (1) create zeeconfig buckets zspace and cyberspace-crawler for t-zazzcat, seed them from the vars of wrangler.jsonc and crawler/wrangler.jsonc, and publish .zazzle/zizd/*/zeeconfig/schema.json; (2) create the zeecrets bundles zspace and cyberspace-crawler for t-zazzcat with the values now set on Cloudflare (they cannot be read back from Cloudflare, so they come from the GitHub OAuth Apps, a new SESSION_SECRET, which signs everyone out, and the providers' consoles); (3) copy .zazzle/zizd/pipelines/site.json and crawler.json to zazzcat-zizd's .zazzle/zizd/pipelines/david-brandt-the-icelander/cyberspace-explorer/, whose deploy steps do not name the folders yet, and give CLOUDFLARE_API_TOKEN and GITHUB_TOKEN as zeecrets: references. Until then the deploy changes nothing: no rendered vars means the baked ones, and no secrets means Cloudflare keeps those it has.",
+      "origin": {
+        "kind": "conversation",
+        "by": "agent",
+        "date": "2026-12-06"
+      },
+      "sources": [
+        {
+          "path": ".zazzle/zizd/site/zeecrets/schema.json"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeecrets/schema.json"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeeconfig/schema.json"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeeconfig/schema.json"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "affects",
+          "ref": ".#component/worker",
+          "description": "Its secrets and vars come from the bundle and bucket zspace."
+        },
+        {
+          "relation": "affects",
+          "ref": ".#component/crawler",
+          "description": "Its secrets and vars come from the bundle and bucket cyberspace-crawler."
+        },
+        {
+          "relation": "relates-to",
+          "ref": ".#decisions/zeecrets-zeeconfig",
+          "description": "What the decision needs before it is in effect."
+        }
+      ]
     }
   ]
 }

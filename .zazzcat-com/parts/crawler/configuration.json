@@ -12,7 +12,7 @@
       "default": "cyberspace-crawler/1.0 (+https://cyberspace-explorer.com/crawler)",
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "A var in crawler/wrangler.jsonc. The product token, cyberspace-crawler, is what robots.txt groups match.",
+      "details": "A var in crawler/wrangler.jsonc. The product token, cyberspace-crawler, is what robots.txt groups match. Its value comes from zeeconfig, bucket cyberspace-crawler of the tenant t-zazzcat, passed by the crawler pipeline's deploy step as --var; the value in crawler/wrangler.jsonc is the bootstrap.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -22,6 +22,10 @@
         {
           "path": "crawler/wrangler.jsonc",
           "symbol": "vars"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeeconfig/schema.json",
+          "symbol": "USER_AGENT"
         }
       ]
     },
@@ -35,12 +39,16 @@
       "default": "claude-haiku-5-5",
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "Chosen by the owner on 2026-11-19 (decision ai-model).",
+      "details": "Chosen by the owner on 2026-11-19 (decision ai-model). Its value comes from zeeconfig, bucket cyberspace-crawler of the tenant t-zazzcat, passed by the crawler pipeline's deploy step as --var; the value in crawler/wrangler.jsonc is the bootstrap.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "crawler/wrangler.jsonc",
           "symbol": "vars"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeeconfig/schema.json",
+          "symbol": "AI_MODEL"
         }
       ]
     },
@@ -53,7 +61,7 @@
       "sensitive": true,
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "A Worker secret, named in a comment of crawler/wrangler.jsonc. Without it addresses are scanned, no ai message is sent, and inferred addresses have no zspace.",
+      "details": "A Worker secret, named in a comment of crawler/wrangler.jsonc. Without it addresses are scanned, no ai message is sent, and inferred addresses have no zspace. Kept in zeecrets, bundle cyberspace-crawler of the tenant t-zazzcat, and uploaded by the crawler pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -63,6 +71,10 @@
         {
           "path": "crawler/src/ai.js",
           "symbol": "claudeAsker"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeecrets/schema.json",
+          "symbol": "ANTHROPIC_API_KEY"
         }
       ]
     },
@@ -75,12 +87,16 @@
       "sensitive": true,
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "Optional, read-only, for public repositories; sent to github.com only (decision tokens-per-host).",
+      "details": "Optional, read-only, for public repositories; sent to github.com only (decision tokens-per-host). Kept in zeecrets, bundle cyberspace-crawler of the tenant t-zazzcat, and uploaded by the crawler pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "crawler/src/scan.js",
           "symbol": "runScan"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeecrets/schema.json",
+          "symbol": "GITHUB_TOKEN"
         }
       ]
     },
@@ -93,12 +109,16 @@
       "sensitive": true,
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "Optional; sent to gitlab.com only.",
+      "details": "Optional; sent to gitlab.com only. Kept in zeecrets, bundle cyberspace-crawler of the tenant t-zazzcat, and uploaded by the crawler pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "crawler/src/scan.js",
           "symbol": "runScan"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeecrets/schema.json",
+          "symbol": "GITLAB_TOKEN"
         }
       ]
     },
@@ -177,12 +197,16 @@
       "default": 250,
       "scope": "the crawler Worker",
       "takesEffect": "next scan",
-      "details": "Optional var; tests set it to 0.",
+      "details": "Optional var; tests set it to 0. In a deployment it comes from zeeconfig, bucket cyberspace-crawler of the tenant t-zazzcat (unset there: the default).",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "crawler/src/fetcher.js",
           "symbol": "Fetcher"
+        },
+        {
+          "path": ".zazzle/zizd/crawler/zeeconfig/schema.json",
+          "symbol": "PAUSE_MS"
         }
       ]
     },

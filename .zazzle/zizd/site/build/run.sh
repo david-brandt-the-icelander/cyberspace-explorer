@@ -3,6 +3,8 @@
 #                  (index.html, worker/admin.html, docs/cyberspace-protocol.md). wrangler.jsonc's main is worker/index.js,
 #                  so the copy below names the bundle without a change.
 #   wrangler.jsonc the repository's configuration
+#   zeeconfig.schema.json, zeecrets.schema.json  .zazzle/zizd/site/zeeconfig/schema.json and zeecrets/schema.json:
+#                  `deploy` takes only the rendered vars and the secrets they name
 #   BUILD          the commit
 set -eu
 export HOME=/tmp npm_config_cache=/tmp/.npm CI=1 WRANGLER_SEND_METRICS=false
@@ -17,6 +19,8 @@ echo "bundling the explorer's Worker with wrangler $(wrangler --version)"
 wrangler deploy --dry-run -c wrangler.jsonc --outdir "$out/worker"
 rm -f "$out/worker/README.md"   # wrangler's note about the folder, not part of the Worker
 cp wrangler.jsonc "$out/"
+cp .zazzle/zizd/site/zeeconfig/schema.json "$out/zeeconfig.schema.json"
+cp .zazzle/zizd/site/zeecrets/schema.json "$out/zeecrets.schema.json"
 git -c safe.directory='*' rev-parse HEAD >"$out/BUILD" 2>/dev/null || echo "${ZAZZLE_COMMIT:-unknown}" >"$out/BUILD"
 ls -lR "$out"
 echo "the explorer's Worker is built"

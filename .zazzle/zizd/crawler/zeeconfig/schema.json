@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cyberspace-crawler (crawler/wrangler.jsonc): configuration, zeeconfig bucket cyberspace-crawler of the tenant t-zazzcat. The vars baked into crawler/wrangler.jsonc are the bootstrap. The crawler's settings (intervals, pages per scan, the AI step's switch and budget) are in its database, edited from /admin, not here.",
+  "type": "object",
+  "properties": {
+    "USER_AGENT": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The crawler's User-Agent."
+    },
+    "AI_MODEL": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The Claude model the AI step asks."
+    },
+    "PAUSE_MS": {
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "description": "Optional: milliseconds between two requests to the same host (default 250)."
+    }
+  },
+  "required": [
+    "USER_AGENT",
+    "AI_MODEL"
+  ],
+  "additionalProperties": false
+}

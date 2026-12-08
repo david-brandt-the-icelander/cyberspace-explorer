@@ -32,7 +32,9 @@
       "path": ".zazzle/zizd/crawler/deploy",
       "config": [
         "CLOUDFLARE_API_TOKEN"
-      ]
+      ],
+      "zeeconfig": ".zazzle/zizd/crawler/zeeconfig",
+      "zeecrets": ".zazzle/zizd/crawler/zeecrets"
     }
   ],
   "supersede": true,

@@ -11,7 +11,7 @@
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "Set as a Worker secret (README.md, \"Setting it up once (the owner)\"), though it is not secret: it is in the address the reader is sent to at GitHub.",
+      "details": "Set as a Worker secret (README.md, \"Setting it up once (the owner)\"), though it is not secret: it is in the address the reader is sent to at GitHub. Kept in zeecrets, bundle zspace of the tenant t-zazzcat, and uploaded by the site pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -25,6 +25,10 @@
         {
           "path": "wrangler.jsonc",
           "symbol": "GITHUB_CLIENT_ID"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeecrets/schema.json",
+          "symbol": "GITHUB_CLIENT_ID"
         }
       ]
     },
@@ -37,7 +41,7 @@
       "sensitive": true,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "A Worker secret, set with wrangler secret put. Sent only to GitHub's token endpoint.",
+      "details": "A Worker secret, kept in zeecrets (bundle zspace, tenant t-zazzcat) and uploaded by the site pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\"). Sent only to GitHub's token endpoint.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -47,6 +51,10 @@
         {
           "path": "worker/app.js",
           "symbol": "callback"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeecrets/schema.json",
+          "symbol": "GITHUB_CLIENT_SECRET"
         }
       ]
     },
@@ -59,7 +67,7 @@
       "sensitive": true,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "Any long random string. Every pending sign-in and every session is sealed with a key derived from it, so changing it signs everyone out.",
+      "details": "Any long random string. Every pending sign-in and every session is sealed with a key derived from it, so changing it signs everyone out. Kept in zeecrets, bundle zspace of the tenant t-zazzcat, and uploaded by the site pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -73,6 +81,10 @@
         {
           "path": "worker/app.js",
           "symbol": "configured"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeecrets/schema.json",
+          "symbol": "SESSION_SECRET"
         }
       ]
     },
@@ -86,7 +98,7 @@
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "at-deploy",
-      "details": "Set in wrangler.jsonc under vars, beside the route zazzcat.com/apps/zspace*. Its GitHub OAuth App's registered callback is this URL followed by /auth/github/callback; icelander.net's callback is this URL followed by /identity/auth/callback, which zeedentity's app explorer must have registered.",
+      "details": "Set in wrangler.jsonc under vars, beside the route zazzcat.com/apps/zspace*. Its GitHub OAuth App's registered callback is this URL followed by /auth/github/callback; icelander.net's callback is this URL followed by /identity/auth/callback, which zeedentity's app explorer must have registered. Its value comes from zeeconfig, bucket zspace of the tenant t-zazzcat, passed by the site pipeline's deploy step as --var; the value in wrangler.jsonc is the bootstrap, checked against .zazzle/zizd/site/zeeconfig/schema.json by test/pipelines.test.js.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -100,6 +112,10 @@
         {
           "path": "worker/app.js",
           "symbol": "githubApp"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeeconfig/schema.json",
+          "symbol": "PUBLIC_URL"
         }
       ]
     },
@@ -113,7 +129,7 @@
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "at-deploy",
-      "details": "Their GitHub OAuth App is the one in GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, whose callback is https://cyberspace-explorer.com/auth/github/callback. The Origin that sign-out, the admin API's changes and approaches must come from is the address's own origin.",
+      "details": "Their GitHub OAuth App is the one in GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, whose callback is https://cyberspace-explorer.com/auth/github/callback. The Origin that sign-out, the admin API's changes and approaches must come from is the address's own origin. Its value comes from zeeconfig, bucket zspace of the tenant t-zazzcat, passed by the site pipeline's deploy step as --var; the value in wrangler.jsonc is the bootstrap, checked against .zazzle/zizd/site/zeeconfig/schema.json by test/pipelines.test.js.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -123,6 +139,10 @@
         {
           "path": "worker/app.js",
           "symbol": "mountOf"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeeconfig/schema.json",
+          "symbol": "LEGACY_URLS"
         }
       ]
     },
@@ -135,7 +155,7 @@
       "sensitive": false,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "A Worker secret, though it is not secret: it is in the address the reader is sent to at GitHub. GitHub allows one callback URL per OAuth App, so zazzcat.com has its own, with the callback https://zazzcat.com/apps/zspace/auth/github/callback (README.md, \"Setting it up once (the owner)\").",
+      "details": "A Worker secret, though it is not secret: it is in the address the reader is sent to at GitHub. GitHub allows one callback URL per OAuth App, so zazzcat.com has its own, with the callback https://zazzcat.com/apps/zspace/auth/github/callback (README.md, \"Setting it up once (the owner)\"). Kept in zeecrets, bundle zspace of the tenant t-zazzcat, and uploaded by the site pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\").",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -144,6 +164,10 @@
         },
         {
           "path": "wrangler.jsonc",
+          "symbol": "ZSPACE_GITHUB_CLIENT_ID"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeecrets/schema.json",
           "symbol": "ZSPACE_GITHUB_CLIENT_ID"
         }
       ]
@@ -157,7 +181,7 @@
       "sensitive": true,
       "scope": "the Worker",
       "takesEffect": "per-request",
-      "details": "A Worker secret, set with wrangler secret put. Sent only to GitHub's token endpoint, for a sign-in that started at zazzcat.com/apps/zspace.",
+      "details": "A Worker secret, kept in zeecrets (bundle zspace, tenant t-zazzcat) and uploaded by the site pipeline's deploy step (.zazzle/zizd/README.md, \"Configuration and secrets\"). Sent only to GitHub's token endpoint, for a sign-in that started at zazzcat.com/apps/zspace.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
@@ -167,6 +191,10 @@
         {
           "path": "worker/app.js",
           "symbol": "callback"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeecrets/schema.json",
+          "symbol": "ZSPACE_GITHUB_CLIENT_SECRET"
         }
       ]
     },
@@ -206,12 +234,16 @@
       "default": "unset: only the role opens /admin",
       "scope": "this Worker's vars (wrangler.jsonc), set by the owner",
       "takesEffect": "on the next deploy; then at once, as the Worker asks the login service on every request",
-      "details": "Only a session the login service reports with that tenant counts, and only for an app it lists as tenant-aware, so the owner also has it report tenants to the app explorer. Not set in the repository.",
+      "details": "Only a session the login service reports with that tenant counts, and only for an app it lists as tenant-aware, so the owner also has it report tenants to the app explorer. Not set in the repository. Its value comes from zeeconfig, bucket zspace of the tenant t-zazzcat, passed by the site pipeline's deploy step as --var; the value in wrangler.jsonc is the bootstrap, checked against .zazzle/zizd/site/zeeconfig/schema.json by test/pipelines.test.js.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "worker/space.js",
           "symbol": "isAdmin"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeeconfig/schema.json",
+          "symbol": "ADMIN_TENANT"
         }
       ]
     },
@@ -267,10 +299,14 @@
         {
           "path": "worker/app.js",
           "symbol": "signInRequired"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeeconfig/schema.json",
+          "symbol": "REQUIRE_SIGN_IN"
         }
       ],
       "default": "off (unset); wrangler.jsonc sets \"false\"",
-      "details": "Deployed as \"false\" until icelander.net's accounts Worker is deployed with the app explorer ([blocker](worker#blockers/require-sign-in-off)); while it is on, the page is served with Cache-Control: private, no-store."
+      "details": "Deployed as \"false\" until icelander.net's accounts Worker is deployed with the app explorer ([blocker](worker#blockers/require-sign-in-off)); while it is on, the page is served with Cache-Control: private, no-store. Its value comes from zeeconfig, bucket zspace of the tenant t-zazzcat, passed by the site pipeline's deploy step as --var; the value in wrangler.jsonc is the bootstrap, checked against .zazzle/zizd/site/zeeconfig/schema.json by test/pipelines.test.js."
     },
     {
       "id": "accounts-binding",
@@ -298,9 +334,13 @@
         {
           "path": "worker/app.js",
           "symbol": "identityFor"
+        },
+        {
+          "path": ".zazzle/zizd/site/zeeconfig/schema.json",
+          "symbol": "ACCOUNTS_JWKS"
         }
       ],
-      "details": "The library is configured as `createAuth({ app: \"explorer\", cookie: \"explorer_identity\", basePath: `${base}/identity/auth`, cookiePath: base || \"/\", home: `${base}/` })`, one per address (identityFor), so its callback is the address's own and its cookie is scoped to the base. ACCOUNTS_JWKS holds only public keys, which check the tokens the login service signs; no secret is needed for the sign-in. Without either, sign-in answers 503 and nobody is signed in."
+      "details": "The library is configured as `createAuth({ app: \"explorer\", cookie: \"explorer_identity\", basePath: `${base}/identity/auth`, cookiePath: base || \"/\", home: `${base}/` })`, one per address (identityFor), so its callback is the address's own and its cookie is scoped to the base. ACCOUNTS_JWKS holds only public keys, which check the tokens the login service signs; no secret is needed for the sign-in. Without either, sign-in answers 503 and nobody is signed in. ACCOUNTS_JWKS comes from zeeconfig, bucket zspace of the tenant t-zazzcat (deploy-time, as --var; wrangler.jsonc's value is the bootstrap). The binding ACCOUNTS stays in wrangler.jsonc."
     },
     {
       "id": "dev-sign-in",
